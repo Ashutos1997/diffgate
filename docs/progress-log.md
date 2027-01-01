@@ -135,9 +135,9 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
   - **dev.to (production data engineering):** Validated *"the agent grades its own homework"* and browser-local WASM execution. Flagged two gaps:
     - *Gap #1 — Fixed (`006d6df`):* Exported `ro-crate-metadata.json` now includes **`evaluatedRules`** (all 12 core rules with `pass` / `fail` / `warn` + `violationCount`) and **`numericStats`**.
     - *Gap #2 — Fingerprints shipped (`23605ce`):* Added **`p25`**, **`p75`**, **`null_rate`** to numeric stats and **`categoricalStats`** (`top_k` counts for low-cardinality columns) inside `ro-crate-metadata.json` (**`13/13` core tests passing**, zero new UI). User-declared tolerance bands remain on the v2 roadmap.
-  - **Reddit `r/bioinformatics` (`Deto`, PhD | Industry):**
-    - Messaging lesson: lead with the **concrete failure** (*"AI script exits 0 but silently drops 6 viral rows and flips a label"*), not abstract framing (*"trust and control"*).
-    - Workflow/spec objection: emphasize **`diffgate` CLI & MCP server** (`diffgate lock`, `diffgate run`, `diffgate mcp`) first and frame the browser UI as a zero-install sandbox; highlight **auto-generated safe defaults** (no manual spec required to start).
+  - **Reddit (`Deto`, PhD | Industry):**
+    - `r/bioinformatics` messaging lesson: lead with the **concrete failure** (*"AI script exits 0 but silently drops 6 viral rows and flips a label"*), not abstract framing (*"trust and control"*).
+    - `r/bioinformaticstools` workflow/spec objection: emphasize **`diffgate` CLI & MCP server** (`diffgate lock`, `diffgate run`, `diffgate mcp`) first and frame the browser UI as a zero-install sandbox; highlight **auto-generated safe defaults** (no manual spec required to start).
     - Channel note: `r/bioinformatics` Rule 4 prohibits AI posts; target **`r/bioinformaticstools`** for future outreach.
 - Logged full QA & external feedback in `docs/ux-testing.md` (`5f6ffeb`, `3861fc4`, `c0605a1`).
 - Verified **`diffgate` CLI** end-to-end (`python3 -m diffgate.cli.main lock` + `run` on rogue ProteinGym CSV → **`exit code 2`**, output safely blocked, RO-Crate exported; flags match `Copy CLI` verbatim).
