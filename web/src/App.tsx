@@ -187,6 +187,53 @@ export default function App() {
   const [rightTab, setRightTab] = useState<RightTab>('checks');
   const tabsRef = useRef<HTMLDivElement | null>(null);
   const [tabIndicator, setTabIndicator] = useState<{ left: number; width: number }>({ left: 4, width: 0 });
+  const workbenchRef = useRef<HTMLElement | null>(null);
+  const [isResizing, setIsResizing] = useState(false);
+
+  function handleResizerPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    const wb = workbenchRef.current;
+    if (!wb) return;
+    const centerPane = wb.querySelector<HTMLElement>('.pane-center');
+    const rightPane = wb.querySelector<HTMLElement>('.pane-right');
+    if (!centerPane || !rightPane) return;
+
+    e.preventDefault();
+    const target = e.currentTarget;
+    target.setPointerCapture(e.pointerId);
+    setIsResizing(true);
+
+    const startX = e.clientX;
+    const startCenterW = centerPane.getBoundingClientRect().width;
+    const totalSplitW = startCenterW + rightPane.getBoundingClientRect().width;
+
+    const onMove = (ev: PointerEvent) => {
+      const dx = ev.clientX - startX;
+      const minCenter = 460;
+      const minRight = 460;
+      const maxCenter = Math.max(minCenter, totalSplitW - minRight);
+      const nextCenterW = Math.max(minCenter, Math.min(maxCenter, startCenterW + dx));
+      wb.style.setProperty('--center-col', `${Math.round(nextCenterW)}px`);
+      wb.style.setProperty('--right-col', '1fr');
+    };
+
+    const onUp = () => {
+      setIsResizing(false);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+
+  function handleResizerDoubleClick() {
+    const wb = workbenchRef.current;
+    if (!wb) return;
+    wb.style.removeProperty('--center-col');
+    wb.style.removeProperty('--right-col');
+  }
   const [wrapDiff, setWrapDiff] = useState(true);
   const [wrapCode, setWrapCode] = useState(false);
   const [crateView, setCrateView] = useState<'formatted' | 'raw'>('formatted');
@@ -842,7 +889,7 @@ export default function App() {
       </header>
 
       {/* 3 Soft Rounded Panes (10px gutters) */}
-      <main className="workbench">
+      <main ref={workbenchRef} className={`workbench ${isResizing ? 'is-resizing' : ''}`}>
         {/* LEFT PANE: Recessed #fafafa Rail — Datasets, Inset Protections Card, Dropzone & Pinned SHA-256 */}
         <aside
           className="pane pane-left"
@@ -1404,8 +1451,10 @@ export default function App() {
           )}
         </aside>
 
+        <div className="pane-spacer" aria-hidden="true" />
+
         {/* CENTER PANE: transform.py + Prompt + Claimed Summary + Console */}
-        <section className="pane" aria-label="Transform script editor">
+        <section className="pane pane-center" aria-label="Transform script editor">
           <div className="pane-head pane-center-head">
             <div className="pane-title">
               <FileCode size={16} weight="regular" />
@@ -1595,7 +1644,7 @@ export default function App() {
               id="dg-claimed-summary"
               name="claimed_summary"
               className={`claim-input ${hasClaimMismatch ? 'struck' : ''}`}
-              rows={2}
+              rows={1}
               value={claimedSummary}
               onChange={(e) => setClaimedSummary(e.target.value)}
               placeholder="e.g. All assays preserved with zero rows dropped."
@@ -1632,8 +1681,19 @@ export default function App() {
           </div>
         </section>
 
+        <div
+          className="pane-resizer"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize editor and verification panes"
+          title="Drag to resize · Double-click to reset"
+          tabIndex={0}
+          onPointerDown={handleResizerPointerDown}
+          onDoubleClick={handleResizerDoubleClick}
+        />
+
         {/* RIGHT PANE: Verdict, Checks / Diff / RO-Crate & Sticky Footer */}
-        <section className="pane" aria-label="Verification results">
+        <section className="pane pane-right" aria-label="Verification results">
           {execError ? (
             <>
               <div className="review-head">
