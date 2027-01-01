@@ -58,13 +58,8 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 
 ## How It Works
 
-```text
-1. Lock Input           →  SHA-256 hash + starter invariant contract (Protections)
-2. Generate / Edit      →  Write transform.py manually, pick a demo, or draft with Gemini
-3. Sandboxed Execution  →  Runs transform(raw_text) locally inside Pyodide WASM (no upload)
-4. Deterministic Gate   →  Zero-LLM pure Python checks IDs, subsets, lengths, labels & claim
-5. Verdict & Provenance →  BLOCKED (fix / override / receipt) or VERIFIED (output + RO-Crate 1.1)
-```
+![DiffGate — Complete UX Flow & State Machine (DS v2.4)](./assets/ux-flow.jpg)
+<sub>Every AI-generated or repaired script always re-enters the deterministic pure-Python gate before export can unlock.</sub>
 
 - **Containment ≠ proof:** Running an agent in a container protects your host OS, not the integrity of your scientific dataset inside `/workspace`.
 - **Never ask an LLM to approve itself:** Python decides `Blocked` vs. `Verified`. Gemini only proposes scripts, explains diffs read-only, or drafts repair patches — and every repair **always re-runs through the deterministic verifier**.

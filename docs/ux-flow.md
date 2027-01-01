@@ -58,5 +58,5 @@ flowchart TD
 1. **Deterministic gate always runs last:** Even after **Gemini Generate** or **Gemini Auto-Fix**, the output *always* re-enters step **04 (Deterministic Verifier)** before it can pass.
 2. **Gemini explains; Python decides:** `Explain w/ Gemini` is strictly read-only and can never flip `BLOCKED` to `PASS`.
 3. **No dead ends on `BLOCKED`:** Every blocked run gives 3 clear exits — **Auto-Fix**, **Signed Human Override**, or **Export Blocked Receipt**.
-4. **Contract edits are live:** Changing `preserve_id_patterns`, `immutable_columns`, or toggles re-evaluates immediately against the locked SHA-256 input.
+4. **Contract edits are explicit:** Changing `preserve_id_patterns`, `immutable_columns`, or rule toggles reveals the sticky **`Rules changed → Verify`** bar (or click **Apply & verify** inside the Edit drawer) to re-run deterministic checks against the locked SHA-256 input.
 5. **Zero dashboard state:** The user moves *through* a linear proof workflow, not into an overview/analytics home screen.
