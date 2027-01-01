@@ -380,6 +380,7 @@ export default function App() {
     setRawText(text);
     const starter = `import csv, io\n\ndef transform(raw_text: str) -> str:\n    # Return modified dataset text\n    return raw_text\n`;
     setScript(starter);
+    setInstruction(`Transform ${file.name} while preserving all record IDs, sequence lengths, and locked columns.`);
     setClaimedSummary('Transformed dataset; all records preserved.');
     await inspectDataset(file.name, text);
     setConsoleLog(`[lock] Local file ${file.name} (${text.length} bytes) locked in browser memory.`);
@@ -1024,7 +1025,12 @@ export default function App() {
                           {datasetName}
                         </span>
                         <span className="dataset-meta">
-                          {preview.format.toUpperCase()} · {preview.record_count} rows
+                          {datasetName.toLowerCase().endsWith('.tsv')
+                            ? 'TSV'
+                            : preview.format === 'sft_jsonl'
+                              ? 'JSONL'
+                              : preview.format.toUpperCase()}{' '}
+                          · {preview.record_count} {preview.format === 'fasta' ? 'seqs' : 'rows'}
                         </span>
                       </div>
                     </div>
