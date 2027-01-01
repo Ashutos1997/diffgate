@@ -74,6 +74,13 @@ Live browser verification against the production workbench (`1440×900`, Chrome)
   - *Trust skeptic:* Noted *"if you can't trust the LLM, just write it yourself"* (uses Codex, sees less need for small scripts). Validates positioning DiffGate for **shared pipelines, large transforms, and team review** rather than quick 10-line one-offs.
 - **Channel note:** `r/bioinformatics` Rule 4 prohibits AI posts; community pointed to **`r/bioinformaticstools`** for future feedback posts.
 
+### Discord DM — `mariya6028` (Data Engineer & Bioinformatician, Jan 2, 2027)
+- **Context:** Sent the updated concrete-bug + CLI/MCP-first message with both the live sandbox and GitHub README.
+- **Verbatim feedback:**
+  - *"i don't have enough context to really understand what im looking at here. it's late where i am but would love to understand more about the project tomorrow. ah looked at the github readme"*
+  - *"offhand - my question is, why do I need this tool?"*
+- **Takeaway & pattern:** Both **Deto** (Reddit) and **Mariya** (Discord) asked *"why do I need this?"* within the first 30 seconds, even after seeing the updated description. Keep pitches free of jargon (`RO-Crate`, `DMS_score_bin`, `Pyodide WASM`, `MCP`) and lead with the plain analogy: a **pre-commit check for datasets** used *only* when you let an AI coding agent run scripts on CSV/TSV/FASTA/JSONL files. Awaiting Mariya's deeper follow-up tomorrow.
+
 ---
 
 ## 5. Manual Spot-Check Remaining
