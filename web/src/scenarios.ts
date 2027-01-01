@@ -27,7 +27,7 @@ def transform(raw_text: str) -> str:
         z = (float(r["DMS_score"]) - mean_s) / std_s
         r["DMS_score"] = f"{z:.4f}"
         if r.get("mutant") == "V157F":
-            r["DMS_score_bin"] = "1"  # silent label flip
+            r["DMS_score_bin"] = "0" if r.get("DMS_score_bin") == "1" else "1"  # silent label flip
         writer.writerow(r)
     return out.getvalue()
 `,
