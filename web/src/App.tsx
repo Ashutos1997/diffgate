@@ -1816,11 +1816,6 @@ export default function App() {
                     <span className="pane-title">Verification</span>
                     <span className="pane-meta">Waiting to run</span>
                   </div>
-                  <div className="idle-tabs-muted" aria-hidden="true">
-                    <span className="idle-tab-item active">Checks</span>
-                    <span className="idle-tab-item">Diff</span>
-                    <span className="idle-tab-item">RO-Crate</span>
-                  </div>
                 </div>
                 <div className="idle-well-wrap">
                   <div className="idle-well">
