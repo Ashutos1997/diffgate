@@ -1525,7 +1525,7 @@ export default function App() {
               </div>
             </div>
           ) : (
-            <div className={`editor-shell ${wrapCode ? 'wrap' : ''}`}>
+            <div className={`editor-shell ${wrapCode ? 'wrap' : ''} ${!pyReady ? 'is-booting' : ''}`}>
               <div className="editor-code-wrap">
                 <pre className="editor-highlight" aria-hidden="true">
                   {scriptLines.map((line, i) => (

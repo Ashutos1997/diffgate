@@ -509,12 +509,12 @@ pre,
   color: var(--ink-muted);
 }
 
-/* Destructive Secondary (Hairline Oxblood footer button — DS v2.4) */
+/* Destructive Secondary (Quiet neutral escape hatch at rest; Oxblood cue on hover — DS v2.4) */
 .btn-destructive-secondary {
-  background: var(--bg-sheet);
-  border-color: var(--rose-deep);
-  color: var(--oxblood);
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+  background: transparent;
+  border-color: var(--border-hairline);
+  color: var(--ink-secondary);
+  box-shadow: none;
 }
 .btn-destructive-secondary:hover:not(:disabled) {
   background: var(--rose-soft);
@@ -1040,12 +1040,19 @@ pre,
   padding: 1px 6px;
   border-radius: var(--radius-badge);
   background: var(--rose-soft);
+  border: 1px solid #e5b8b3;
   color: var(--oxblood);
   font-weight: 600;
 }
 
 .spec-token-plain {
-  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--radius-badge);
+  background: var(--bg-code);
+  border: 1px solid transparent;
+  color: var(--ink-muted);
 }
 
 .spec-empty {
@@ -1241,6 +1248,11 @@ pre,
   box-shadow: inset 0 1px 2px rgba(24, 24, 27, 0.03);
   margin: 12px 16px;
   overflow: auto;
+  transition: opacity 220ms var(--ease-ui);
+}
+
+.editor-shell.is-booting {
+  opacity: 0.6;
 }
 
 .editor-code-wrap {
@@ -2292,7 +2304,7 @@ pre,
   line-height: 20px;
   padding: 4px 12px;
   white-space: pre;
-  color: var(--ink-secondary);
+  color: #71717a;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -2308,7 +2320,7 @@ pre,
 .diff-gutter-num {
   width: 22px;
   text-align: right;
-  color: var(--ink-muted);
+  color: #a1a1aa;
   flex-shrink: 0;
   user-select: none;
 }
