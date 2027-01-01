@@ -38,7 +38,7 @@ Built for the **Google DeepMind × Cerebral Valley — Build the future with the
 
 | Track / Constraint | AI & Sandbox Stack | Supported Formats | Web Footprint |
 |---|---|---|---|
-| **Gemini API Hackathon** · Zero dashboards | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **TSV** · **FASTA** · **Mutation SFT JSONL** | **`79.12 KB`** JS gz · **`7.29 KB`** CSS gz · `4.21 KB` worker |
+| **Gemini API Hackathon** · Zero dashboards | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **TSV** · **FASTA** · **Mutation SFT JSONL** | **`79.12 KB`** JS gz · **`7.34 KB`** CSS gz · `4.21 KB` worker |
 
 ---
 
@@ -48,9 +48,9 @@ Open the workbench locally (`http://localhost:5173/`) — it **auto-runs the Pro
 
 | Demo Dataset | Hidden Bug Caught (Exit Code `0`!) | What DiffGate Surfaces |
 |---|---|---|
-| **ProteinGym DMS CSV** *(default)* | Silently drops 6 viral assays (`SARS`, `HIV`, `IAV`) & flips `DMS_score_bin` `0 → 1` on `TP53_HUMAN_2018::V157F` | `Blocked` (`16 → 10`), grouped `SARS -2 / HIV -2 / IAV -2` chips, struck-through `Claimed summary` |
+| **ProteinGym DMS CSV** *(default — real ProteinGym + UniProtKB)* | Silently drops 6 viral assays (`SARS`, `HIV`, `IAV`) & flips `DMS_score_bin` on `TP53_HUMAN_2018::V157F` | `Blocked` (`16 → 10`), grouped `SARS -2 / HIV -2 / IAV -2` chips, struck-through `Claimed summary` |
 | **Protein Panel (FASTA)** *(real UniProtKB/Swiss-Prot)* | Drops a viral motif sequence & silently truncates sequences past 65 aa | Sequence length mismatch, missing ID, claim contradiction |
-| **Mutation SFT (JSONL)** | Omits viral training records while claiming *"no records dropped"* | Removed record IDs, subset loss, IUPAC alphabet validation |
+| **Mutation SFT (JSONL)** *(real UniProtKB/Swiss-Prot)* | Omits viral training records while claiming *"no records dropped"* | Removed record IDs, subset loss, IUPAC alphabet validation |
 
 Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** file onto the left rail — **raw bytes stay strictly inside browser memory**. Data provenance & licenses are documented in [`examples/SOURCES.md`](./examples/SOURCES.md).
 
