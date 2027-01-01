@@ -1660,6 +1660,28 @@ export default function App() {
                     RO-Crate
                   </button>
                 </div>
+
+                {!report.passed && (
+                  <button
+                    type="button"
+                    className="btn btn-ai btn-sm"
+                    disabled={busy}
+                    title="Explain with Gemini (read-only) — verdict stays deterministic"
+                    onClick={() => void handleAuditGemini()}
+                  >
+                    {busyMode === 'explain' ? (
+                      <>
+                        <span className="spinner dark" aria-hidden="true" />
+                        <span>Explaining…</span>
+                      </>
+                    ) : (
+                      <>
+                        <GeminiLogo size={13} />
+                        <span>Explain</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
 
               {rightTab === 'checks' ? (
@@ -1851,29 +1873,6 @@ export default function App() {
                         </div>
                       );
                     })}
-
-                    {!report.passed && (
-                      <div className="explain-action-row">
-                        <button
-                          type="button"
-                          className="btn btn-ai btn-sm"
-                          disabled={busy}
-                          onClick={() => void handleAuditGemini()}
-                        >
-                          {busyMode === 'explain' ? (
-                            <>
-                              <span className="spinner dark" aria-hidden="true" />
-                              <span>Explaining…</span>
-                            </>
-                          ) : (
-                            <>
-                              <GeminiLogo size={14} />
-                              <span>Explain with Gemini (read-only)</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    )}
 
                     {report.mutated_cells.length > 0 && (
                       <div className="mutations-wrap">
