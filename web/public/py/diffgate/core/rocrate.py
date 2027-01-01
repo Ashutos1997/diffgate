@@ -9,6 +9,25 @@ from typing import Any
 from .hashlock import sha256_text
 from .verifier import VerificationReport
 
+# Known source citations for bundled example datasets (surfaced inside RO-Crate JSON-LD).
+_DATASET_CITATIONS: dict[str, dict[str, str]] = {
+    "protein_panel.fasta": {
+        "source": "UniProtKB / Swiss-Prot (CC BY 4.0)",
+        "accessions": "P04637, P42212, P62593, P00698, P0CG47, P0DTC2, P03452, P04578",
+        "url": "https://www.uniprot.org/",
+    },
+    "proteingym_dms_sample.csv": {
+        "source": "ProteinGym DMS schema (Notin et al., NeurIPS 2023) + UniProtKB sequences",
+        "accessions": "P04637, P38398, P42212, P62593, P0DTC2, P03452, P04578",
+        "url": "https://proteingym.org/",
+    },
+    "mutation_sft_sample.jsonl": {
+        "source": "UniProtKB / Swiss-Prot reviewed sequences + mutation benchmark prompts",
+        "accessions": "P04637, P38398, P42212, P62593, P0DTC2, P03452, P04578, P0CG47",
+        "url": "https://www.uniprot.org/",
+    },
+}
+
 
 def build_rocrate_metadata(
     report: VerificationReport,
@@ -25,6 +44,19 @@ def build_rocrate_metadata(
     """Build a standards-aligned RO-Crate 1.1 JSON-LD manifest for reproducible science."""
     now = timestamp or datetime.now(timezone.utc).isoformat()
     script_hash = sha256_text(script_code)
+    citation = _DATASET_CITATIONS.get(report.dataset_name)
+    input_props: list[dict[str, Any]] = [
+        {"@type": "PropertyValue", "name": "recordCount", "value": report.row_count_before},
+        {"@type": "PropertyValue", "name": "idColumn", "value": report.id_column},
+    ]
+    if citation:
+        input_props.extend(
+            [
+                {"@type": "PropertyValue", "name": "sourceDataset", "value": citation["source"]},
+                {"@type": "PropertyValue", "name": "uniprotAccessions", "value": citation["accessions"]},
+                {"@type": "PropertyValue", "name": "sourceUrl", "value": citation["url"]},
+            ]
+        )
 
     graph: list[dict[str, Any]] = [
         {
@@ -58,10 +90,7 @@ def build_rocrate_metadata(
             "name": f"{report.dataset_name} (locked input)",
             "encodingFormat": report.dataset_format,
             "sha256": report.input_sha256,
-            "additionalProperty": [
-                {"@type": "PropertyValue", "name": "recordCount", "value": report.row_count_before},
-                {"@type": "PropertyValue", "name": "idColumn", "value": report.id_column},
-            ],
+            "additionalProperty": input_props,
         },
         {
             "@id": f"#output-{report.output_sha256[:12]}",

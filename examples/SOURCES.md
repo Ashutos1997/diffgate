@@ -21,5 +21,11 @@ All real biological sequences in `examples/protein_panel.fasta` were fetched dir
 
 ## 2. `examples/proteingym_dms_sample.csv` & `examples/mutation_sft_sample.jsonl`
 
-- **Status:** Compact synthetic benchmark fixtures modeled after the schema of [ProteinGym DMS](https://proteingym.org/) (Notin et al., NeurIPS 2023) to reproduce silent viral-assay removal and label-flip bugs cleanly in the browser.
+- **Sequences:** All sequence strings match reviewed **UniProtKB / Swiss-Prot** entries (`P04637`, `P38398` BRCA1, `P42212`, `P62593`, `P0CG47`, `P0DTC2`, `P03452`, `P04578`).
+- **Benchmark schema:** Aligned to [ProteinGym DMS](https://proteingym.org/) (`OATML-Markslab/ProteinGym`, Notin et al., NeurIPS 2023; `217` official substitution assays in `reference_files/DMS_substitutions.csv`). Compact 16-row / 8-row fixtures keep browser Pyodide execution instant.
+- **RO-Crate provenance:** Exported `ro-crate-metadata.json` receipts automatically attach `sourceDataset`, `uniprotAccessions`, and `sourceUrl` on `#input-<hash>` for all 3 bundled examples.
 - **No medical advice or patient data:** Strictly public protein/benchmark metadata for data-integrity verification.
+
+## 3. `examples/messy_upload_sample.tsv`
+
+- Tiny tab-delimited (`\t`), CRLF (`\r\n`) fixture for testing drag-and-drop custom uploads via **`+ Add`** in the web workbench or local CLI.
