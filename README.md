@@ -38,7 +38,7 @@ Built for the **Google DeepMind × Cerebral Valley — Build the future with the
 
 | Track / Constraint | AI & Sandbox Stack | Supported Formats | Web Footprint |
 |---|---|---|---|
-| **Gemini API Hackathon** · Zero dashboards | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **TSV** · **FASTA** · **Mutation SFT JSONL** | **`80.22 KB`** JS gz · **`8.14 KB`** CSS gz · `4.21 KB` worker |
+| **Gemini API Hackathon** · Zero dashboards | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **TSV** · **FASTA** · **Mutation SFT JSONL** | **`82.06 KB`** JS gz · **`8.38 KB`** CSS gz · `4.21 KB` worker |
 
 ---
 

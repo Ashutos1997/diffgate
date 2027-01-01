@@ -131,7 +131,7 @@ Keep everyday UI motion in crisp CSS; reserve **Rive (`@rive-app/react-canvas`)*
   - Inline `Diff` token highlight settle (`420ms`) on `diff-tok-del` / `diff-tok-add`
   - Verdict card & `Protections` hit-chip color cross-fade (`200–220ms`)
   - Staggered `check-row` entrance (`30ms` step), `state-icon-well` pop (`180ms`), `payload` drawer reveal (`160ms`), locked-width `Copy → Copied ✓` pop (`140ms`)
-  - `6px` translucent slim scrollbars, tactile `:active` press on buttons/tabs/rows, delta-based center ↔ right pane resizer (`min 460px` each, double-click reset), and working `⌘+Enter` / `Ctrl+Enter` `Run` shortcut
+  - `6px` translucent slim scrollbars, tactile `:active` press on buttons/tabs/rows, subtle top-to-bottom sheen on primary Botanical buttons (`#285540 → #234D39`), unified `16px` pane padding & `56px` pane headers, polished `Gemini API settings` modal (`Server proxy active` / `0 raw rows sent` strip, `Eye` toggle, docked `60px` footer, `2px` backdrop blur), delta-based center ↔ right pane resizer (`min 460px` each, double-click reset), and working `⌘+Enter` / `Ctrl+Enter` `Run` shortcut
 
 ### Rive State-Machine Assets (`web/public/rive/`)
 | Asset | Screen(s) | State Machine | Inputs | Motion (`180–400ms`) | Static Fallback |
