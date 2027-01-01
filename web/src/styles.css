@@ -2459,14 +2459,16 @@ pre,
 .skeleton-stack {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 10px;
   width: 100%;
   max-width: 340px;
-  margin-top: 8px;
+  margin: 8px auto 0;
 }
 
 .skeleton-bar {
   height: 12px;
+  width: 100%;
   border-radius: var(--radius-badge);
   background: var(--bg-canvas);
   animation: dg-skeleton 1.4s ease-in-out infinite;
