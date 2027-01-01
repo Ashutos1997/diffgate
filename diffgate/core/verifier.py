@@ -56,6 +56,7 @@ class VerificationReport:
     contract_name: str
     blocking_count: int
     warning_count: int
+    categorical_stats: dict[str, dict[str, int]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -78,26 +79,59 @@ def _column_numeric_summary(records: list[dict[str, str]], col: str) -> dict[str
         except ValueError:
             nans += 1
 
+    total = len(vals) + nans
     if not vals:
         return {
             "count": 0,
             "nan_count": nans,
+            "null_rate": round(nans / total, 4) if total else 0.0,
             "mean": None,
             "median": None,
+            "p25": None,
+            "p75": None,
             "std": None,
             "min": None,
             "max": None,
         }
 
+    svals = sorted(vals)
+
+    def _pct(q: float) -> float:
+        if len(svals) == 1:
+            return svals[0]
+        pos = (len(svals) - 1) * q
+        lo = int(math.floor(pos))
+        hi = int(math.ceil(pos))
+        if lo == hi:
+            return svals[lo]
+        return svals[lo] + (svals[hi] - svals[lo]) * (pos - lo)
+
     return {
         "count": len(vals),
         "nan_count": nans,
+        "null_rate": round(nans / total, 4) if total else 0.0,
         "mean": round(statistics.fmean(vals), 6),
-        "median": round(statistics.median(vals), 6),
+        "median": round(statistics.median(svals), 6),
+        "p25": round(_pct(0.25), 6),
+        "p75": round(_pct(0.75), 6),
         "std": round(statistics.pstdev(vals), 6) if len(vals) > 1 else 0.0,
-        "min": round(min(vals), 6),
-        "max": round(max(vals), 6),
+        "min": round(svals[0], 6),
+        "max": round(svals[-1], 6),
     }
+
+
+def _column_categorical_summary(
+    records: list[dict[str, str]],
+    col: str,
+    top_k: int = 5,
+) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for rec in records:
+        val = (rec.get(col) or "").strip()
+        key = val if val and val.lower() not in _MISSING_TOKENS else "<missing>"
+        counts[key] = counts.get(key, 0) + 1
+    ordered = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    return dict(ordered[:top_k])
 
 
 def _check_claim_contradictions(
@@ -356,7 +390,7 @@ def verify_transform(
             )
         )
 
-    # 6. Numeric stats & NaN delta checks
+    # 6. Numeric & categorical distribution fingerprints + NaN delta checks
     numeric_stats: dict[str, dict[str, float | int | None]] = {}
     for col in before_ds.numeric_columns:
         if col not in after_cols:
@@ -412,6 +446,23 @@ def verify_transform(
                 )
             )
 
+    categorical_stats: dict[str, dict[str, int]] = {}
+    numeric_set = set(before_ds.numeric_columns)
+    skip_cols = {before_ds.id_column, "sequence", "mutated_sequence", "prompt"}
+    for col in before_ds.columns:
+        if len(categorical_stats) >= 16:
+            break
+        if col in numeric_set or col in skip_cols or col not in after_cols:
+            continue
+        distinct = {
+            (r.get(col) or "").strip()
+            for r in before_ds.records
+            if (r.get(col) or "").strip().lower() not in _MISSING_TOKENS
+        }
+        if 1 <= len(distinct) <= 12:
+            categorical_stats[f"{col}.before"] = _column_categorical_summary(before_ds.records, col)
+            categorical_stats[f"{col}.after"] = _column_categorical_summary(after_ds.records, col)
+
     blocking_count = sum(1 for v in violations if v.severity == "block")
     warning_count = sum(1 for v in violations if v.severity == "warn")
     passed = blocking_count == 0
@@ -443,4 +494,5 @@ def verify_transform(
         contract_name=active_contract.name,
         blocking_count=blocking_count,
         warning_count=warning_count,
+        categorical_stats=categorical_stats,
     )

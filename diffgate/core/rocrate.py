@@ -200,6 +200,11 @@ def build_rocrate_metadata(
                 },
                 {
                     "@type": "PropertyValue",
+                    "name": "categoricalStats",
+                    "value": json.dumps(report.categorical_stats),
+                },
+                {
+                    "@type": "PropertyValue",
                     "name": "claimContradictions",
                     "value": json.dumps(report.claim_contradictions),
                 },

@@ -295,3 +295,7 @@ def test_rocrate_includes_evaluated_rules_and_numeric_stats():
     assert by_rule["no_duplicate_ids"] == "pass"
     stats = json.loads(props["numericStats"])
     assert "DMS_score.before" in stats and "DMS_score.after" in stats
+    assert {"null_rate", "p25", "p75", "median", "std"}.issubset(stats["DMS_score.before"].keys())
+    cat_stats = json.loads(props["categoricalStats"])
+    assert cat_stats["taxon.before"].get("virus", 0) == 6
+    assert cat_stats["taxon.after"].get("virus", 0) == 0
