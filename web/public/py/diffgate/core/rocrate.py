@@ -29,6 +29,42 @@ _DATASET_CITATIONS: dict[str, dict[str, str]] = {
 }
 
 
+_CORE_RULES: tuple[str, ...] = (
+    "preserve_all_ids",
+    "max_row_drop_pct",
+    "preserve_id_patterns",
+    "no_duplicate_ids",
+    "preserve_columns",
+    "immutable_columns",
+    "preserve_sequence_lengths",
+    "min_seq_length",
+    "allowed_alphabet",
+    "max_new_nans",
+    "max_mean_shift_std",
+    "claim_vs_diff_contradiction",
+)
+
+
+def _build_evaluated_rules(report: VerificationReport) -> list[dict[str, Any]]:
+    """Summarize every core invariant evaluated, including rules that passed."""
+    by_rule: dict[str, list[dict[str, Any]]] = {}
+    for v in report.violations:
+        rule_name = str(v.get("rule", ""))
+        by_rule.setdefault(rule_name, []).append(v)
+
+    evaluated: list[dict[str, Any]] = []
+    for rule in _CORE_RULES:
+        hits = by_rule.get(rule, [])
+        if not hits:
+            status = "pass"
+        elif any(h.get("severity") == "block" for h in hits):
+            status = "fail"
+        else:
+            status = "warn"
+        evaluated.append({"rule": rule, "status": status, "violationCount": len(hits)})
+    return evaluated
+
+
 def build_rocrate_metadata(
     report: VerificationReport,
     instruction: str,
@@ -152,6 +188,21 @@ def build_rocrate_metadata(
                 {"@type": "PropertyValue", "name": "blockingViolations", "value": report.blocking_count},
                 {"@type": "PropertyValue", "name": "warningViolations", "value": report.warning_count},
                 {"@type": "PropertyValue", "name": "violations", "value": json.dumps(report.violations)},
+                {
+                    "@type": "PropertyValue",
+                    "name": "evaluatedRules",
+                    "value": json.dumps(_build_evaluated_rules(report)),
+                },
+                {
+                    "@type": "PropertyValue",
+                    "name": "numericStats",
+                    "value": json.dumps(report.numeric_stats),
+                },
+                {
+                    "@type": "PropertyValue",
+                    "name": "categoricalStats",
+                    "value": json.dumps(report.categorical_stats),
+                },
                 {
                     "@type": "PropertyValue",
                     "name": "claimContradictions",
