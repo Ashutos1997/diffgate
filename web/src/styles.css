@@ -1814,14 +1814,14 @@ pre,
 
 /* Checks list (incident.io soft-tinted square badges) */
 .checks-body {
-  padding: 12px 24px 24px;
+  padding: 4px 24px 24px;
   display: flex;
   flex-direction: column;
   animation: dg-tab-in 160ms var(--ease-ui);
 }
 
 .diff-body {
-  padding: 16px 24px 24px;
+  padding: 4px 24px 24px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1829,7 +1829,7 @@ pre,
 }
 
 .crate-card {
-  margin: 12px 24px 20px;
+  margin: 4px 24px 20px;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   background: var(--bg-code);
@@ -2013,7 +2013,7 @@ pre,
 
 /* Gemini Read-Only Explanation Card (DS v2.4 — uniform border, whisper elevation, zero left stripe) */
 .explain-card {
-  margin: 12px 0 8px;
+  margin: 0 0 8px;
   padding: 16px;
   background: var(--bg-sheet);
   border: 1px solid var(--sage-border);
@@ -2181,7 +2181,7 @@ pre,
 
 /* Diff tab (DS v2.4 — Framed card, dual gutter, two-tier token pills, hunk jump) */
 .diff-body {
-  padding: 12px 24px 20px;
+  padding: 4px 24px 20px;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -2380,7 +2380,7 @@ pre,
 
 /* RO-Crate deliverable card (DS v2.4 — connected header + body) */
 .crate-card {
-  margin: 12px 24px 20px;
+  margin: 4px 24px 20px;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   background: var(--bg-code);

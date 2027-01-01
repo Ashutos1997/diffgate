@@ -1746,7 +1746,7 @@ export default function App() {
                 <div className="pane-scroll">
                   <div className="checks-body">
                     {geminiError && (
-                      <div className="state-card error" style={{ margin: '8px 0 12px' }}>
+                      <div className="state-card error" style={{ margin: '0 0 12px' }}>
                         <div className="state-icon-well error">
                           <WarningCircle size={20} weight="regular" />
                         </div>
@@ -1844,7 +1844,7 @@ export default function App() {
                     )}
 
                     {report.passed && report.violations.length === 0 ? (
-                      <div className="state-card pass" style={{ margin: '8px 0 12px' }}>
+                      <div className="state-card pass" style={{ margin: '0 0 12px' }}>
                         <div className="state-icon-well pass">
                           <Check size={20} weight="regular" />
                         </div>
@@ -1967,7 +1967,7 @@ export default function App() {
                 <div className="pane-scroll">
                   <div className={`diff-body ${wrapDiff ? 'wrap' : ''}`}>
                     {diffLines.length === 0 ? (
-                      <div className="state-card" style={{ margin: '12px 0' }}>
+                      <div className="state-card" style={{ margin: 0 }}>
                         <div className="state-icon-well">
                           <Equals size={20} weight="regular" />
                         </div>
