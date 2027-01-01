@@ -2573,6 +2573,64 @@ pre,
   width: 54%;
 }
 
+/* Left-pane cold-boot skeleton (Protections card + bottom SHA chip) */
+.protections-card.is-skeleton {
+  pointer-events: none;
+}
+
+.protections-skeleton-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 14px 14px;
+}
+
+.protections-skeleton-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.protections-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.skeleton-square {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: var(--bg-canvas);
+  animation: dg-skeleton 1.4s ease-in-out infinite;
+}
+
+.protections-skeleton-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.protections-skeleton-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.skeleton-pill {
+  height: 20px;
+  border-radius: var(--radius-badge);
+  background: var(--bg-canvas);
+  animation: dg-skeleton 1.4s ease-in-out infinite;
+}
+
+.sha-joined-chip.is-skeleton {
+  pointer-events: none;
+}
+
 @keyframes dg-skeleton {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 1; }
@@ -2595,6 +2653,8 @@ pre,
   .spinner,
   .progress-bar,
   .skeleton-bar,
+  .skeleton-square,
+  .skeleton-pill,
   .explain-card,
   .protections-body,
   .protections-dirty-bar,

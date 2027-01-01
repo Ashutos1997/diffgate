@@ -962,7 +962,7 @@ export default function App() {
             </div>
 
             {/* Inset Protections Card (DS v2.4) */}
-            {contract && (
+            {contract ? (
               <div className="protections-card">
                 <div className="protections-card-head">
                   <div className="protections-title-wrap">
@@ -1271,6 +1271,51 @@ export default function App() {
                   </>
                 )}
               </div>
+            ) : (
+              <div className="protections-card is-skeleton" aria-hidden="true">
+                <div className="protections-card-head">
+                  <div className="skeleton-bar" style={{ width: '44%', height: 14 }} />
+                  <div className="skeleton-bar" style={{ width: '24%', height: 14 }} />
+                </div>
+                <div className="protections-skeleton-body">
+                  <div className="protections-skeleton-rules">
+                    <div className="protections-skeleton-row">
+                      <div className="skeleton-square" />
+                      <div className="skeleton-bar" style={{ width: '58%' }} />
+                    </div>
+                    <div className="protections-skeleton-row">
+                      <div className="skeleton-square" />
+                      <div className="skeleton-bar" style={{ width: '68%' }} />
+                    </div>
+                    <div className="protections-skeleton-row">
+                      <div className="skeleton-square" />
+                      <div className="skeleton-bar" style={{ width: '62%' }} />
+                    </div>
+                    <div className="protections-skeleton-row">
+                      <div className="skeleton-square" />
+                      <div className="skeleton-bar" style={{ width: '74%' }} />
+                    </div>
+                  </div>
+                  <div className="protections-skeleton-group">
+                    <div className="skeleton-bar" style={{ width: '56%', height: 10 }} />
+                    <div className="protections-skeleton-pills">
+                      <div className="skeleton-pill" style={{ width: 42 }} />
+                      <div className="skeleton-pill" style={{ width: 34 }} />
+                      <div className="skeleton-pill" style={{ width: 38 }} />
+                      <div className="skeleton-pill" style={{ width: 36 }} />
+                      <div className="skeleton-pill" style={{ width: 40 }} />
+                    </div>
+                  </div>
+                  <div className="protections-skeleton-group">
+                    <div className="skeleton-bar" style={{ width: '48%', height: 10 }} />
+                    <div className="protections-skeleton-pills">
+                      <div className="skeleton-pill" style={{ width: 54 }} />
+                      <div className="skeleton-pill" style={{ width: 64 }} />
+                      <div className="skeleton-pill" style={{ width: 88 }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
             )}
           </div>
 
@@ -1290,7 +1335,7 @@ export default function App() {
           )}
 
           {/* Bottom-pinned joined Input SHA-256 chip (DS v2.4) */}
-          {preview && (
+          {preview ? (
             <div className="sha-footer">
               <div className="sha-joined-chip">
                 <div className="sha-chip-main">
@@ -1313,6 +1358,18 @@ export default function App() {
                 >
                   {copiedSha ? <Check size={14} weight="regular" /> : <Copy size={14} weight="regular" />}
                 </button>
+              </div>
+            </div>
+          ) : (
+            <div className="sha-footer" aria-hidden="true">
+              <div className="sha-joined-chip is-skeleton">
+                <div className="sha-chip-main">
+                  <div className="skeleton-square" style={{ borderRadius: 999 }} />
+                  <div className="skeleton-bar" style={{ width: '58%' }} />
+                </div>
+                <div className="sha-copy-btn">
+                  <div className="skeleton-square" />
+                </div>
               </div>
             </div>
           )}
