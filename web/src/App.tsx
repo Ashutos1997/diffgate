@@ -566,6 +566,21 @@ export default function App() {
     }
   }
 
+  const runSandboxRef = useRef(runSandbox);
+  runSandboxRef.current = runSandbox;
+
+  useEffect(() => {
+    const onRunShortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        if (showKeyModal || !pyReady || busy) return;
+        e.preventDefault();
+        void runSandboxRef.current();
+      }
+    };
+    window.addEventListener('keydown', onRunShortcut);
+    return () => window.removeEventListener('keydown', onRunShortcut);
+  }, [showKeyModal, pyReady, busy]);
+
   useEffect(() => {
     if (!showKeyModal) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1459,6 +1474,8 @@ export default function App() {
                 type="button"
                 className="btn btn-primary btn-sm"
                 disabled={!pyReady || busy}
+                aria-keyshortcuts="Meta+Enter Control+Enter"
+                title="Run transform in sandbox (⌘↵ / Ctrl+↵)"
                 onClick={() => void runSandbox()}
               >
                 {busyMode === 'run' ? (
