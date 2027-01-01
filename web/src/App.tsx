@@ -15,6 +15,7 @@ import {
   FileX,
   Key,
   Lock,
+  Monitor,
   PencilSimple,
   Play,
   Plus,
@@ -166,6 +167,7 @@ export default function App() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedCrate, setCopiedCrate] = useState(false);
   const [copiedSha, setCopiedSha] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [previousPatch, setPreviousPatch] = useState<{ script: string; claimedSummary: string } | null>(null);
   const [repairedBy, setRepairedBy] = useState<string | null>(null);
   const [showExplainPayload, setShowExplainPayload] = useState(false);
@@ -700,6 +702,49 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      {/* Mobile / Narrow Viewport Gate (< 1024px) */}
+      <div className="mobile-gate" role="region" aria-label="Desktop only notice">
+        <div className="mobile-gate-card">
+          <div className="mobile-gate-brand">
+            <DiffGateLogo size={26} status="idle" />
+            <span>DiffGate</span>
+          </div>
+          <div className="mobile-gate-icon-well" aria-hidden="true">
+            <Monitor size={24} weight="regular" />
+          </div>
+          <div className="mobile-gate-text">
+            <h1>Desktop only</h1>
+            <p>
+              DiffGate runs a 3-pane diff and provenance gate built for desktop screens. Open this
+              link on a laptop or desktop browser.
+            </p>
+          </div>
+          <div className="mobile-gate-trust">
+            <div className="mobile-gate-trust-row">
+              <Lock size={14} weight="regular" style={{ color: 'var(--botanical)', flexShrink: 0 }} />
+              <span>Raw data never leaves your tab</span>
+            </div>
+            <div className="mobile-gate-trust-row">
+              <Check size={14} weight="regular" style={{ color: 'var(--botanical)', flexShrink: 0 }} />
+              <span>Pyodide WASM · Zero LLM verdict</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="mobile-gate-btn"
+            onClick={() => {
+              void navigator.clipboard.writeText(window.location.href);
+              setCopiedLink(true);
+              setTimeout(() => setCopiedLink(false), 1800);
+            }}
+          >
+            {copiedLink ? <Check size={15} weight="regular" /> : <Copy size={15} weight="regular" />}
+            <span>{copiedLink ? 'Link copied' : 'Copy link for desktop'}</span>
+          </button>
+        </div>
+        <span className="mobile-gate-note">Requires ≥ 1024px · CLI &amp; MCP available</span>
+      </div>
+
       {/* Quiet Topbar */}
       <header className="topbar">
         <div className="topbar-left">
