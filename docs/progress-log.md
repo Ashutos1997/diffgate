@@ -80,6 +80,9 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
     - Centered `07` Card `1 · Pyodide Cold Boot` skeleton bars under the loading pill in both Paper and `web/src/styles.css`.
     - Added **`08 · Mobile — Desktop Only`** (`< 1024px`) in Paper & `web/` with DS v2.4 styling, vertical centering, and working **`Copy link for desktop`**.
     - Ran **`design-skill` 19-rule audit (`94/100`, `0` blockers, `0` critical)** and fixed all 4 warnings across Paper (`41` font-size updates) and `web/src/styles.css` (`sub-12px: 0`, `half-px: 0`, `outline:none: 0`, solid disabled state, token cleanup).
+    - Moved **`✦ Explain`** above the fold beside `Checks | Diff | RO-Crate` tabs in both Paper `03` and `web/src/App.tsx`.
+    - Replaced `examples/protein_panel.fasta` (+ synced `web/public/samples/`) with **8 verified, reviewed UniProtKB/Swiss-Prot sequences** fetched from `rest.uniprot.org` (CC BY 4.0) and added [`examples/SOURCES.md`](../examples/SOURCES.md).
+    - Removed all clickable Paper URLs from README & docs (text-only) and attached sole production domain `diffgate-sci.vercel.app` on Vercel (intentionally not yet linked in `README.md`).
 
 ### Locked Decisions
 - **Light mode** (**Pure Neutral Zinc DS v2.4**) — crisp scientific instrument, zero dashboard feel, zero thick left-border stripes.
@@ -93,7 +96,7 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
 ### Current Uncommitted / Pending State
 - Optional Rive `.riv` binary assets (`web/public/rive/`) not yet exported — CSS/SVG state-machine fallbacks active.
 - `.env` configured locally (gitignored); Vercel production live with 9 `GEMINI_API_KEY*` secrets (live URL intentionally not yet linked in `README.md`).
-- Next milestones: pick final Vercel alias, record ~2-min demo video, link live URL + demo in `README.md`, and flip repo **Private → Public** before **Jan 10, 2027**.
+- Next milestones: record ~2-min demo video, link live URL + demo in `README.md`, and flip repo **Private → Public** before **Jan 10, 2027**.
 
 ---
 

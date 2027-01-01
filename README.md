@@ -49,10 +49,10 @@ Open the workbench locally (`http://localhost:5173/`) — it **auto-runs the Pro
 | Demo Dataset | Hidden Bug Caught (Exit Code `0`!) | What DiffGate Surfaces |
 |---|---|---|
 | **ProteinGym DMS CSV** *(default)* | Silently drops 6 viral assays (`SARS`, `HIV`, `IAV`) & flips `DMS_score_bin` `0 → 1` on `TP53_HUMAN_2018::V157F` | `Blocked` (`16 → 10`), grouped `SARS -2 / HIV -2 / IAV -2` chips, struck-through `Claimed summary` |
-| **Protein Panel (FASTA)** | Drops a viral motif sequence & silently truncates sequences past 65 aa | Sequence length mismatch, missing ID, claim contradiction |
+| **Protein Panel (FASTA)** *(real UniProtKB/Swiss-Prot)* | Drops a viral motif sequence & silently truncates sequences past 65 aa | Sequence length mismatch, missing ID, claim contradiction |
 | **Mutation SFT (JSONL)** | Omits viral training records while claiming *"no records dropped"* | Removed record IDs, subset loss, IUPAC alphabet validation |
 
-Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** file onto the left rail — **raw bytes stay strictly inside browser memory**.
+Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** file onto the left rail — **raw bytes stay strictly inside browser memory**. Data provenance & licenses are documented in [`examples/SOURCES.md`](./examples/SOURCES.md).
 
 ---
 
