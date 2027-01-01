@@ -118,7 +118,33 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
 
 ## Day 2 of 10 — Jan 2, 2027
 
-*(Empty — ready to plan)*
+### Goals
+- Run live visual & 3-persona audience UX QA on production (`1440×900`, Chrome).
+- Gather real external feedback from computational biologists, bioinformaticians, and data engineers.
+- Close high-signal gaps without adding UI clutter or dashboards.
+
+### Completed
+- **Live QA & 3-Persona UX Test ([`docs/ux-testing.md`](./ux-testing.md)):**
+  - Verified Computational Biologist (ProteinGym DMS silent-failure triage), ML Data Engineer (zero-trust `Explain`, `raw_dataset_bytes_sent: 0`, `Override…`, `Demo: Clean` + `⌘↵`), and Bioinformatician (`Protein Panel` idle state, `Protections` `Edit`, `Export gate.json`, `Copy CLI`) with **`0` DiffGate console errors**.
+  - Fixed instruction box spacing (`df5f62c`, Paper `01` & `03` synced).
+  - Removed muted `Checks | Diff | RO-Crate` tabs from empty idle right-pane header (`39a278f`, Paper `01` synced).
+  - Tightened left-pane vertical rhythm so `DMS_score_bin` sits above the fold at `1440×900` and wrapped API key modal password input in `<form onSubmit>` (`618c2e3`).
+  - Pinned **`Reset` + `Apply & verify`** in the sticky bar during `Edit` mode and added **`Dropped (N)`** filter toggle beside `Wrap` in the `Diff` tab (`08cfae0`, Paper `04` synced).
+  - Added `Desktop UI` screenshot grid to `README.md` with URL-encoded paths, left-aligned table headers, and full-width `05` (`af66cf4`, `8641da2`, `0341086`).
+- **External User Feedback & Fixes:**
+  - **dev.to (production data engineering):** Validated *"the agent grades its own homework"* and browser-local WASM execution. Flagged two gaps:
+    - *Gap #1 — Fixed (`006d6df`):* Exported `ro-crate-metadata.json` now includes **`evaluatedRules`** (all 12 core rules with `pass` / `fail` / `warn` + `violationCount`) and **`numericStats`**.
+    - *Gap #2 — Fingerprints shipped (`23605ce`):* Added **`p25`**, **`p75`**, **`null_rate`** to numeric stats and **`categoricalStats`** (`top_k` counts for low-cardinality columns) inside `ro-crate-metadata.json` (**`13/13` core tests passing**, zero new UI). User-declared tolerance bands remain on the v2 roadmap.
+  - **Reddit `r/bioinformatics` (`Deto`, PhD | Industry):**
+    - Messaging lesson: lead with the **concrete failure** (*"AI script exits 0 but silently drops 6 viral rows and flips a label"*), not abstract framing (*"trust and control"*).
+    - Workflow/spec objection: emphasize **`diffgate` CLI & MCP server** (`diffgate lock`, `diffgate run`, `diffgate mcp`) first and frame the browser UI as a zero-install sandbox; highlight **auto-generated safe defaults** (no manual spec required to start).
+    - Channel note: `r/bioinformatics` Rule 4 prohibits AI posts; target **`r/bioinformaticstools`** for future outreach.
+- Logged full QA & external feedback in `docs/ux-testing.md` (`5f6ffeb`, `3861fc4`, `c0605a1`).
+
+### Pending / Next
+- Quick manual spot-check on the center ↔ right split-pane resizer drag + double-click reset.
+- Gather additional real-user reactions from `r/bioinformaticstools`, Discord/Slack, and direct DMs using concrete-bug framing.
+- Record ~2-min demo video (include a 15s `Copy CLI` → terminal `exit code 2` clip), link live URL + demo in `README.md`, and flip repo **Private → Public** before **Jan 10, 2027**.
 
 ---
 
