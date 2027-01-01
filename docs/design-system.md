@@ -1,6 +1,6 @@
 # DiffGate — Design System v2.4 Specification
 
-**Status:** Locked in Paper ([`Pa1`](https://app.paper.design/file/01MB8FN05VHXS7Z17QZCYZR9S8/Pa1)) — **update DS alongside every UI change**  
+**Status:** Locked in Paper ([`Pa1`](https://app.paper.design/file/01MB8KFKTA1SJ6HRVDTNMW3NVS/Pa1)) — **update DS alongside every UI change**  
 
 > **Trust & Control Additions (Synced DS v2.4):**
 > - **Topbar (Option A1):** Equal `flex: 1` left/right tracks with true dead-center plain text window title (`dataset.csv · sha6 → sha6`), zero breadcrumb chevron, zero pill box.

@@ -8,7 +8,7 @@
 **A pre-commit diff & Workflow Run RO-Crate 1.1 gate for AI-assisted science — not a dashboard.**  
 AI coding agents can silently drop viral protein assays, truncate FASTA sequences, or flip labels — and still exit `0` claiming *"all rows preserved."* DiffGate locks your raw data with **SHA-256**, executes `transform.py` inside a **local Pyodide WASM sandbox**, verifies every invariant deterministically (**zero LLM**), uses **Gemini** strictly for synthesis/diagnosis/repair, and exports a tamper-evident **RO-Crate 1.1** receipt.
 
-**Repo:** [Ashutos1997/diffgate](https://github.com/Ashutos1997/diffgate) *(flipping Public before judging)* · **Design:** [Paper (DS v2.4)](https://app.paper.design/file/01MB8FN05VHXS7Z17QZCYZR9S8/Pa1)  
+**Repo:** [Ashutos1997/diffgate](https://github.com/Ashutos1997/diffgate) *(flipping Public before judging)* · **Design:** [Paper (DS v2.4)](https://app.paper.design/file/01MB8KFKTA1SJ6HRVDTNMW3NVS/Pa1)  
 Built for the **Google DeepMind × Cerebral Valley — Build the future with the Gemini API** hackathon · Deadline **Jan 10, 2027** · MIT License  
 *(Live URL & 2-min demo video link will be added on deploy day.)*
 
@@ -38,7 +38,7 @@ Built for the **Google DeepMind × Cerebral Valley — Build the future with the
 
 | Track / Constraint | AI & Sandbox Stack | Supported Formats | Web Footprint |
 |---|---|---|---|
-| **Gemini API Hackathon** · Zero dashboards | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **FASTA** · **Mutation SFT JSONL** · Generic CSV | **`76.65 KB`** JS gz · **`6.65 KB`** CSS gz · `4.21 KB` worker |
+| **Gemini API Hackathon** · Zero dashboards | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **TSV** · **FASTA** · **Mutation SFT JSONL** | **`78.29 KB`** JS gz · **`7.14 KB`** CSS gz · `4.21 KB` worker |
 
 ---
 
@@ -89,7 +89,7 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 | **◐ When you approve** | Calls Gemini to generate, explain, or patch scripts; signs a human override (`approver` + required justification) permanently into the RO-Crate receipt. |
 | **◌ Never** | Uploads raw datasets from the web workbench, lets Gemini override a `Blocked` verdict, or silently exports a file with blocking violations. |
 
-- **Live verification status (Day 1 — Jan 1, 2027):** All **3 live Gemini flows** (`Explain`, `Fix & re-run`, `Generate` on FASTA) passed end-to-end in Chrome with `0` DiffGate runtime errors, and **`6/6`** core Python tests pass.
+- **Live verification status (Day 1 — Jan 1, 2027):** All **3 live Gemini flows** (`Explain`, `Fix & re-run`, `Generate` on FASTA), **`View payload sent to Gemini`** (`raw_dataset_bytes_sent: 0`), **`↺ Revert patch`**, and signed **`Override…` → RO-Crate** passed end-to-end in Chrome with `0` DiffGate runtime errors, and **`12/12`** core & edge-case Python tests pass.
 - **Known limits:** Very large datasets (>tens of MB) belong on the local Python CLI rather than browser WASM; custom uploads with messy edge-case schemas and signed end-to-end override exports are next up on our test list.
 
 ---

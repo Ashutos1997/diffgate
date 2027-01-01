@@ -3,7 +3,7 @@
 **Hackathon:** Google DeepMind × Cerebral Valley — *Build the future with the Gemini API*  
 **Deadline:** Jan 10, 2027 11:59 PM PT / Jan 11, 2027 1:29 PM IST  
 **Repo:** `https://github.com/Ashutos1997/diffgate` *(currently Private — flip to Public before judging)*  
-**Paper Design File:** [Diffgate — DS v2.4 & UI](https://app.paper.design/file/01MB8FN05VHXS7Z17QZCYZR9S8/Pa1)  
+**Paper Design File:** [Diffgate — DS v2.4 & UI](https://app.paper.design/file/01MB8KFKTA1SJ6HRVDTNMW3NVS/Pa1)  
 **Hard Constraints:** Runtime Gemini API call · Public repo & live URL (no paywall) · New work only · **No dashboard as main feature**, no Streamlit, no basic RAG, no chatbot, no medical advice.
 
 ---
@@ -77,6 +77,9 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
     - Fixed Paper DS v2.4 pill & segmented tab vertical centering (`inline-block` → `flex`) across `Typography & Components` + UI screens `02`–`05`; cleaned remaining warm beige states on `Buttons, Phosphor Icons & States`.
     - Second live Chrome E2E pass: **`5/5` trust & control checks passed** (`Explain` + `View payload sent to Gemini` w/ `raw_dataset_bytes_sent: 0`, `Override…` → `RO-Crate`, `Fix & re-run` → `↺ Revert patch`), **`0` DiffGate console errors**.
     - Added root `vercel.json`, uploaded all 9 `GEMINI_API_KEY*` env vars securely to Vercel production, deployed, and verified live **`HTTP 200`** on both frontend & `/api/gemini` (`DIFFGATE_OK` via `gemini-3.5-flash-lite`). *(Live URL intentionally held back from GitHub README for now.)*
+    - Centered `07` Card `1 · Pyodide Cold Boot` skeleton bars under the loading pill in both Paper and `web/src/styles.css`.
+    - Added **`08 · Mobile — Desktop Only`** (`< 1024px`) in Paper & `web/` with DS v2.4 styling, vertical centering, and working **`Copy link for desktop`**.
+    - Ran **`design-skill` 19-rule audit (`94/100`, `0` blockers, `0` critical)** and fixed all 4 warnings across Paper (`41` font-size updates) and `web/src/styles.css` (`sub-12px: 0`, `half-px: 0`, `outline:none: 0`, solid disabled state, token cleanup).
 
 ### Locked Decisions
 - **Light mode** (**Pure Neutral Zinc DS v2.4**) — crisp scientific instrument, zero dashboard feel, zero thick left-border stripes.
