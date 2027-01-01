@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BracketsCurly,
   CaretDown,
-  CaretRight,
   Check,
   Clock,
   Copy,
@@ -696,14 +695,19 @@ export default function App() {
             <DiffGateLogo size={24} status={logoStatus} />
             <span>DiffGate</span>
           </div>
-          <CaretRight size={14} weight="regular" className="crumb-sep" aria-hidden="true" />
+        </div>
+
+        <div className="topbar-center">
           <span className="crumb-file">{datasetName}</span>
           {preview && (
-            <span className={`hash-chip ${report?.passed ? 'pass' : ''}`} title="Read-only SHA-256 input lock">
-              {report
-                ? `${preview.sha256.slice(0, 6)} → ${report.output_sha256.slice(0, 6)}`
-                : `Locked · ${preview.sha256.slice(0, 6)}`}
-            </span>
+            <>
+              <span className="crumb-dot" aria-hidden="true">·</span>
+              <span className={`hash-chip ${report?.passed ? 'pass' : ''}`} title="Read-only SHA-256 input lock">
+                {report
+                  ? `${preview.sha256.slice(0, 6)} → ${report.output_sha256.slice(0, 6)}`
+                  : `Locked · ${preview.sha256.slice(0, 6)}`}
+              </span>
+            </>
           )}
         </div>
 
