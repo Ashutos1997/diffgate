@@ -88,12 +88,19 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
     - Fixed stale row-count flash when switching datasets (`report?.dataset_name === s.fileName` / `preview?.name === s.fileName`).
     - Logged Mobbin **Entry 17** (`Browserbase`, `Mintlify`, `v0`, `Devin`, `Cursor`, `Vercel`) and shipped 3 final zero-bloat visual refinements in Paper + `web/` (`main @ e9ada1d`): `Run ⌘↵` keycap, bordered diff hunk separator with chevron, and inline mono code pills in `Explain` findings.
     - Final Day 1 surface depth & polish pass across Paper (`03`, `06`) and `web/src/styles.css`: two-layer pane elevation, tactile primary/secondary button depth, recessed segmented tab track, subtle inset well depth on `.editor-shell` / `.diff-card` / `.crate-card`, and `tabular-nums` + ligatures off on hashes/deltas.
+    - Late Day 1 UX & polish pass (synced across Paper `01`–`05`, `07`, `Typography & Components`, `Motion & Rive Micro-Interactions`, and `web/` `main @ 7e7699e`):
+      - Switched **`DiffGate`** wordmark across all 11 Paper instances + `.brand` / `.mobile-gate-brand` to **`IBM Plex Sans` (`600`, `-0.025em`)** after comparing `Plus Jakarta Sans`, `Instrument Sans`, `IBM Plex Sans`, and `Geist` side by side.
+      - Equalized vertical gap below `Checks | Diff | RO-Crate` to `12px` across all states & prevented `RO-Crate` header filename/key-count wrapping (`4b2bbeb`, `a631d1d`).
+      - Added full-height left-pane `Protections` + `SHA` cold-boot skeleton (`1d92e27`, `a351501`) and wired `⌘+Enter` / `Ctrl+Enter` shortcut for `Run` (`983b9f6`).
+      - Applied visual UX refinements `#1`, `#2`, `#3`, `#5` (`54b0a14`): `Protections` hit hierarchy + midline alignment, dimmed center editor during cold boot, quieter unchanged Diff context lines, neutral `Override…` button at rest.
+      - Added Mobbin-informed micro-animations (`571e1cd`, `bd487c9`): directional `1.5s` skeleton shimmer, `180ms` sliding tab pill, `420ms` diff token settle, locked-width `Copy → Copied ✓` pop, `30ms` check-row stagger, `220ms` verdict cross-fade, `6px` slim scrollbars.
+      - Added delta-based **center ↔ right split-pane resizer** (`min 460px` each, double-click reset) & tightened `Claimed summary` band to single-line auto-sizing (`70dbc54`).
     - Removed all clickable Paper URLs from README & docs (text-only) and attached sole production domain `diffgate-sci.vercel.app` on Vercel (intentionally not yet linked in `README.md`).
 
 ### Locked Decisions
 - **Light mode** (**Pure Neutral Zinc DS v2.4**) — crisp scientific instrument, zero dashboard feel, zero thick left-border stripes.
 - **3-pane layout** with soft rounded panes, whisper shadows, `10px` gutters, recessed `#fafafa` left rail (no multi-screen wizard).
-- **Typefaces:** `Plus Jakarta Sans` (`13–22px` balanced workbench scale) + `IBM Plex Mono` (`12px/18px` code, diffs, IDs, SHA-256, `tabular-nums`, ligatures off). Strict `12px` floor.
+- **Typefaces:** `IBM Plex Sans` (`600`, `-0.025em` wordmark) + `Plus Jakarta Sans` (`13–22px` balanced workbench scale) + `IBM Plex Mono` (`12px/18px` code, diffs, IDs, SHA-256, `tabular-nums`, ligatures off). Strict `12px` floor.
 - **Brand Mark:** **`1A · Linked Hex Gate`** (geometric SVG vector, `16u` stroke matching `@phosphor-icons/react` `weight="regular"`, no genAI).
 - **Motion:** Crisp CSS transitions (`120–160ms`, `cubic-bezier(0.2, 0, 0, 1)`); Rive state-machine spec ready for `gate-logo.riv`, `verdict-seal.riv`, `gemini-bridge.riv`, `dropzone-hex.riv` (`prefers-reduced-motion` static fallback).
 - **FASTA `preserve_id_patterns`:** Default stays `[]` with explicit `"None active (e.g. SARS, HIV, IAV)"` placeholder.

@@ -38,7 +38,7 @@ Built for the **Google DeepMind × Cerebral Valley — Build the future with the
 
 | Track / Constraint | AI & Sandbox Stack | Supported Formats | Web Footprint |
 |---|---|---|---|
-| **Gemini API Hackathon** · Zero dashboards | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **TSV** · **FASTA** · **Mutation SFT JSONL** | **`79.12 KB`** JS gz · **`7.34 KB`** CSS gz · `4.21 KB` worker |
+| **Gemini API Hackathon** · Zero dashboards | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **TSV** · **FASTA** · **Mutation SFT JSONL** | **`80.22 KB`** JS gz · **`8.14 KB`** CSS gz · `4.21 KB` worker |
 
 ---
 
@@ -99,7 +99,7 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 Built from scratch as a calm **light-mode scientific instrument** (Pure Neutral Zinc **DS v2.4** — zero dark-mode clichés, zero dashboard KPI cards, zero thick left-border stripes):
 
 - **Palette & WCAG:** `#f4f4f5` canvas · `#fafafa` recessed left rail & code headers · `#ffffff` forward panes · Botanical `#234d39` (primary / verified) · Oxblood `#8e2420` (blocked / overrides) · Raw Umber `#7f430b` (warnings) — all inks **AAA** (`7.03:1 – 17.74:1`), solid `#52525b` disabled states (zero opacity fade).
-- **Typography:** `Plus Jakarta Sans` (`13–22px` balanced workbench scale) + `IBM Plex Mono` (`12px/18px`, `tabular-nums`, ligatures off). Strict `12px` floor.
+- **Typography:** `IBM Plex Sans` (`600`, `-0.025em` wordmark) + `Plus Jakarta Sans` (`13–22px` balanced workbench scale) + `IBM Plex Mono` (`12px/18px`, `tabular-nums`, ligatures off). Strict `12px` floor.
 - **Brand Mark & Icons:** Custom geometric **`1A · Linked Hex Gate`** SVG (zero genAI, uniform `16u` stroke) paired with `@phosphor-icons/react` (`weight="regular"`).
 - **Motion:** Crisp `120–160ms` CSS transitions + `prefers-reduced-motion: reduce`; Rive state-machine spec documented in [`docs/design-system.md`](./docs/design-system.md).
 - **Docs & Research:**

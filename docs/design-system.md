@@ -39,8 +39,9 @@
 
 ---
 
-## 2. Typography (`Plus Jakarta Sans` + `IBM Plex Mono`)
+## 2. Typography (`IBM Plex Sans` Wordmark + `Plus Jakarta Sans` + `IBM Plex Mono`)
 
+- **Wordmark (`DiffGate`):** `'IBM Plex Sans', 'Plus Jakarta Sans', system-ui, sans-serif` (`600`, `-0.025em`) — direct sibling of `IBM Plex Mono` for quiet scientific brand separation
 - **UI / Headings / Reading:** `'Plus Jakarta Sans', system-ui, sans-serif` (Google Fonts)
 - **Code / Diffs / IDs / SHA-256 / Metrics:** `'IBM Plex Mono', monospace` with `font-variant-numeric: tabular-nums; font-variant-ligatures: none;`
 - **Strict Floor:** Never go below **`12px`**. Every size & line-height is an **even integer**.
@@ -122,9 +123,15 @@ Pure geometric SVG vector art (**no genAI**), **100% harmonized** with **`@phosp
 
 Keep everyday UI motion in crisp CSS; reserve **Rive (`@rive-app/react-canvas`)** for signature gate-state storytelling. Always honor `prefers-reduced-motion: reduce` by rendering the static `1A` SVG / Phosphor icon.
 
-### CSS Everyday Transitions
-- **Duration / Easing:** `120–160ms` · `cubic-bezier(0.2, 0, 0, 1)`
-- **Scope:** Segmented tab pill glide, button hover/press, left-rail dataset row active tint, inline `Edit Protections` drawer reveal.
+### CSS Everyday Transitions & Interaction Polish
+- **Duration / Easing:** `100–220ms` · `cubic-bezier(0.2, 0, 0, 1)` (all disabled under `prefers-reduced-motion: reduce`)
+- **Shipped motion & interaction polish:**
+  - Sliding active indicator pill in `Checks | Diff | RO-Crate` (`180ms` `transform` + `width`)
+  - Directional skeleton shimmer sweep (`1.5s` linear gradient) across right pane + full-height left `Protections` & `SHA` cold-boot skeletons
+  - Inline `Diff` token highlight settle (`420ms`) on `diff-tok-del` / `diff-tok-add`
+  - Verdict card & `Protections` hit-chip color cross-fade (`200–220ms`)
+  - Staggered `check-row` entrance (`30ms` step), `state-icon-well` pop (`180ms`), `payload` drawer reveal (`160ms`), locked-width `Copy → Copied ✓` pop (`140ms`)
+  - `6px` translucent slim scrollbars, tactile `:active` press on buttons/tabs/rows, delta-based center ↔ right pane resizer (`min 460px` each, double-click reset), and working `⌘+Enter` / `Ctrl+Enter` `Run` shortcut
 
 ### Rive State-Machine Assets (`web/public/rive/`)
 | Asset | Screen(s) | State Machine | Inputs | Motion (`180–400ms`) | Static Fallback |
