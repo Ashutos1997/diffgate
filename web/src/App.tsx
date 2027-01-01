@@ -156,6 +156,12 @@ export default function App() {
 
   const [datasetName, setDatasetName] = useState<string>(DEMO_SCENARIOS[0].fileName);
   const [rawText, setRawText] = useState<string>('');
+  const [localFile, setLocalFile] = useState<{
+    name: string;
+    text: string;
+    format: string;
+    recordCount: number;
+  } | null>(null);
   const [preview, setPreview] = useState<ParsedPreview | null>(null);
   const [contract, setContract] = useState<GateContract | null>(null);
   const [patternsInput, setPatternsInput] = useState<string>('');
@@ -382,8 +388,42 @@ export default function App() {
     setScript(starter);
     setInstruction(`Transform ${file.name} while preserving all record IDs, sequence lengths, and locked columns.`);
     setClaimedSummary('Transformed dataset; all records preserved.');
-    await inspectDataset(file.name, text);
+    const res = await inspectDataset(file.name, text);
+    if (res) {
+      setLocalFile({
+        name: file.name,
+        text,
+        format: res.format,
+        recordCount: res.record_count,
+      });
+    } else {
+      setLocalFile({
+        name: file.name,
+        text,
+        format: file.name.toLowerCase().endsWith('.fasta') || file.name.toLowerCase().endsWith('.fa') || file.name.toLowerCase().endsWith('.faa')
+          ? 'fasta'
+          : file.name.toLowerCase().endsWith('.jsonl') || file.name.toLowerCase().endsWith('.ndjson')
+            ? 'sft_jsonl'
+            : 'csv',
+        recordCount: 0,
+      });
+    }
     setConsoleLog(`[lock] Local file ${file.name} (${text.length} bytes) locked in browser memory.`);
+  }
+
+  async function selectLocalFile() {
+    if (!localFile) return;
+    setUploadError(null);
+    setActiveScenarioId('local');
+    setDemoPreset('custom');
+    setDatasetName(localFile.name);
+    setRawText(localFile.text);
+    const starter = `import csv, io\n\ndef transform(raw_text: str) -> str:\n    # Return modified dataset text\n    return raw_text\n`;
+    setScript(starter);
+    setInstruction(`Transform ${localFile.name} while preserving all record IDs, sequence lengths, and locked columns.`);
+    setClaimedSummary('Transformed dataset; all records preserved.');
+    await inspectDataset(localFile.name, localFile.text);
+    setConsoleLog(`[lock] Switched back to local file ${localFile.name}.`);
   }
 
   function buildMergedContract(baseContract?: GateContract | null): GateContract | null {
@@ -1010,31 +1050,36 @@ export default function App() {
                     </button>
                   );
                 })}
-                {activeScenarioId === 'local' && preview && (
-                  <div className="dataset-row active">
+                {localFile && (
+                  <button
+                    type="button"
+                    disabled={!pyReady || busy}
+                    className={`dataset-row ${activeScenarioId === 'local' ? 'active' : ''}`}
+                    onClick={() => void selectLocalFile()}
+                  >
                     <div className="dataset-row-left">
-                      {preview.format === 'fasta' ? (
+                      {localFile.format === 'fasta' ? (
                         <Dna size={16} weight="regular" className="dataset-icon" aria-hidden="true" />
-                      ) : preview.format === 'sft_jsonl' ? (
+                      ) : localFile.format === 'sft_jsonl' ? (
                         <BracketsCurly size={16} weight="regular" className="dataset-icon" aria-hidden="true" />
                       ) : (
                         <Table size={16} weight="regular" className="dataset-icon" aria-hidden="true" />
                       )}
                       <div className="dataset-info">
-                        <span className="dataset-name" title={datasetName}>
-                          {datasetName}
+                        <span className="dataset-name" title={localFile.name}>
+                          {localFile.name}
                         </span>
                         <span className="dataset-meta">
-                          {datasetName.toLowerCase().endsWith('.tsv')
+                          {localFile.name.toLowerCase().endsWith('.tsv')
                             ? 'TSV'
-                            : preview.format === 'sft_jsonl'
+                            : localFile.format === 'sft_jsonl'
                               ? 'JSONL'
-                              : preview.format.toUpperCase()}{' '}
-                          · {preview.record_count} {preview.format === 'fasta' ? 'seqs' : 'rows'}
+                              : localFile.format.toUpperCase()}{' '}
+                          · {localFile.recordCount} {localFile.format === 'fasta' ? 'seqs' : 'rows'}
                         </span>
                       </div>
                     </div>
-                  </div>
+                  </button>
                 )}
               </div>
             </div>
