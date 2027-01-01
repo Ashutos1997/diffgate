@@ -871,12 +871,13 @@ export default function App() {
                 {DEMO_SCENARIOS.map((s) => {
                   const meta = SHORT_NAMES[s.id] ?? { title: s.label, fmt: 'DATA', unit: 'rows' };
                   const isActive = activeScenarioId === s.id;
-                  const rowText =
-                    isActive && report
-                      ? `${meta.fmt} · ${report.row_count_before} → ${report.row_count_after}`
-                      : isActive && preview
-                        ? `${meta.fmt} · ${preview.record_count} ${meta.unit}`
-                        : `${meta.fmt} · ${s.id === 'proteingym' ? '16 rows' : s.id === 'fasta' ? '8 seqs' : '8 rows'}`;
+                  const reportMatches = isActive && report?.dataset_name === s.fileName;
+                  const previewMatches = isActive && preview?.name === s.fileName;
+                  const rowText = reportMatches
+                    ? `${meta.fmt} · ${report.row_count_before} → ${report.row_count_after}`
+                    : previewMatches
+                      ? `${meta.fmt} · ${preview.record_count} ${meta.unit}`
+                      : `${meta.fmt} · ${s.id === 'proteingym' ? '16 rows' : s.id === 'fasta' ? '8 seqs' : '8 rows'}`;
 
                   return (
                     <button
@@ -900,10 +901,10 @@ export default function App() {
                           <span className="dataset-meta">{rowText}</span>
                         </div>
                       </div>
-                      {isActive && report && !report.passed && report.row_delta < 0 && (
+                      {reportMatches && !report.passed && report.row_delta < 0 && (
                         <span className="dataset-delta neg">{report.row_delta}</span>
                       )}
-                      {isActive && report && report.passed && (
+                      {reportMatches && report.passed && (
                         <span className="dataset-delta ok" aria-label="Passed">
                           <Check size={14} weight="regular" />
                         </span>
