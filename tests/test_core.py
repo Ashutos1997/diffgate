@@ -151,3 +151,115 @@ def test_rocrate_export_includes_hashes_and_override():
     assert props["decision"] == "force_approved"
     assert props["humanApprover"] == "dr.ada@lab.org"
     assert props["overrideReason"] == "Explicit non-viral sensitivity run"
+
+
+def test_empty_and_header_only_csv_blocked():
+    raw = (EXAMPLES / "proteingym_dms_sample.csv").read_text(encoding="utf-8")
+    header_only = raw.splitlines()[0] + "\n"
+
+    report_empty = verify_transform("proteingym_dms_sample.csv", raw, "")
+    assert report_empty.passed is False
+    assert report_empty.row_count_after == 0
+    assert len(report_empty.removed_ids) == 16
+
+    report_header = verify_transform("proteingym_dms_sample.csv", raw, header_only)
+    assert report_header.passed is False
+    assert report_header.row_count_after == 0
+    assert len(report_header.removed_ids) == 16
+
+
+def test_crlf_and_trailing_whitespace_csv_passes():
+    raw = (EXAMPLES / "proteingym_dms_sample.csv").read_text(encoding="utf-8")
+    clean_transform = _load_transform(EXAMPLES / "clean_proteingym_transform.py")
+    output = clean_transform(raw)
+    crlf_output = output.replace("\n", "\r\n") + "\r\n\r\n"
+
+    report = verify_transform(
+        "proteingym_dms_sample.csv",
+        raw,
+        crlf_output,
+        claimed_summary="Normalized DMS_score to z-scores; all 16 records preserved.",
+    )
+    assert report.passed is True
+    assert report.blocking_count == 0
+    assert report.row_count_after == 16
+
+
+def test_new_nan_in_numeric_column_caught():
+    raw = (EXAMPLES / "proteingym_dms_sample.csv").read_text(encoding="utf-8")
+    lines = raw.splitlines()
+    # Replace first numeric DMS_score value with NaN
+    parts = lines[1].split(",")
+    header = lines[0].split(",")
+    idx = header.index("DMS_score")
+    parts[idx] = "NaN"
+    mutated = "\n".join([lines[0], ",".join(parts), *lines[2:]]) + "\n"
+
+    report = verify_transform(
+        "proteingym_dms_sample.csv",
+        raw,
+        mutated,
+        claimed_summary="Normalized DMS_score; zero NaNs introduced.",
+    )
+    assert report.passed is False
+    assert any(v["rule"] == "max_new_nans" for v in report.violations)
+
+
+def test_missing_locked_column_in_csv_blocked():
+    raw = (EXAMPLES / "proteingym_dms_sample.csv").read_text(encoding="utf-8")
+    lines = raw.splitlines()
+    header = lines[0].split(",")
+    drop_idx = header.index("DMS_score_bin")
+    stripped = [
+        ",".join(col for i, col in enumerate(line.split(",")) if i != drop_idx)
+        for line in lines
+    ]
+    report = verify_transform(
+        "proteingym_dms_sample.csv",
+        raw,
+        "\n".join(stripped) + "\n",
+        claimed_summary="All columns preserved.",
+    )
+    assert report.passed is False
+    assert "DMS_score_bin" in report.removed_columns
+
+
+def test_generic_csv_duplicate_id_and_rocrate_labels():
+    raw = "id,label,score\nA1,ok,1.0\nA2,ok,2.0\nA3,bad,3.0\n"
+    dup_out = "id,label,score\nA1,ok,1.5\nA1,ok,2.0\nA3,bad,3.0\n"
+    report_blocked = verify_transform("lab_assay.csv", raw, dup_out)
+    assert report_blocked.passed is False
+    assert report_blocked.duplicate_ids_after == ["A1"]
+    assert "A2" in report_blocked.removed_ids
+
+    clean_out = "id,label,score\nA1,ok,1.5\nA2,ok,2.5\nA3,bad,3.5\n"
+    report_pass = verify_transform("lab_assay.csv", raw, clean_out)
+    assert report_pass.passed is True
+
+    def out_name(r, d):
+        c = build_rocrate_metadata(r, "scale scores", "def transform(x): return x", decision=d)
+        return next(n["name"] for n in c["@graph"] if n["@id"].startswith("#output-"))
+
+    assert "(blocked output)" in out_name(report_blocked, "pending")
+    assert "(overridden output)" in out_name(report_blocked, "force_approved")
+    assert "(verified output)" in out_name(report_pass, "committed")
+    assert (
+        next(
+            n["name"]
+            for n in build_rocrate_metadata(report_pass, "scale", "def transform(x): return x")["@graph"]
+            if n["@id"] == "#agent-model"
+        )
+        == "gemini-3.5-flash-lite"
+    )
+
+
+def test_tsv_and_custom_contract_roundtrip():
+    raw = "id\tvalue\nS1\t10\nS2\t20\n"
+    ds = parse_dataset("counts.tsv", raw)
+    assert ds.record_count == 2
+    contract = default_contract_for(ds)
+    assert isinstance(contract, GateContract)
+    out = "id\tvalue\nS1\t100\n"
+    report = verify_transform("counts.tsv", raw, out, contract)
+    assert report.passed is False
+    assert report.removed_ids == ["S2"]

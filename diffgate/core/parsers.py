@@ -76,6 +76,15 @@ class ParsedDataset:
         }
 
 
+def _detect_delimiter(name: str, raw_text: str) -> str:
+    if name.lower().endswith(".tsv"):
+        return "\t"
+    first_line = next((ln for ln in raw_text.splitlines() if ln.strip()), "")
+    if first_line.count("\t") > first_line.count(","):
+        return "\t"
+    return ","
+
+
 def detect_format(name: str, raw_text: str) -> DatasetFormat:
     lower_name = name.lower()
     stripped = raw_text.lstrip()
@@ -95,8 +104,9 @@ def detect_format(name: str, raw_text: str) -> DatasetFormat:
             except json.JSONDecodeError:
                 pass
 
-    # Inspect CSV header for ProteinGym DMS columns
-    reader = csv.reader(io.StringIO(raw_text))
+    # Inspect CSV/TSV header for ProteinGym DMS columns
+    delim = _detect_delimiter(name, raw_text)
+    reader = csv.reader(io.StringIO(raw_text), delimiter=delim)
     header = next(reader, [])
     lower_cols = {c.strip().lower() for c in header}
     if len(lower_cols & _PROTEINGYM_MARKERS) >= 2:
@@ -211,7 +221,8 @@ def parse_fasta(name: str, raw_text: str) -> ParsedDataset:
 
 def parse_csv_dataset(name: str, raw_text: str, fmt: DatasetFormat) -> ParsedDataset:
     warnings: list[str] = []
-    reader = csv.DictReader(io.StringIO(raw_text))
+    delim = _detect_delimiter(name, raw_text)
+    reader = csv.DictReader(io.StringIO(raw_text), delimiter=delim)
     columns = list(reader.fieldnames or [])
     records: list[dict[str, str]] = []
 
