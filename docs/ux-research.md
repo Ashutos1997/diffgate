@@ -117,3 +117,19 @@ Recruit **3–5 participants** (mix of comp-bio/ML researchers + 1–2 non-bio e
 ## 8. Locked Visual Direction (Day 1)
 - **Light Mode — Warm Archival DS v2.1** ([`docs/design-system.md`](./design-system.md)): calm research instrument (`Plus Jakarta Sans` + `IBM Plex Mono`, even `2px` spacing grid, `≥12px` type floor, WCAG 2.2 AA/AAA verified).
 - **3-Pane Workspace** with soft rounded panes & `10px` gutters (benchmarking **Gemini Notebook**, **Cofounder**, **incident.io**, **Slite**, **Elicit**). See [`docs/mobbin-ui-research.md`](./mobbin-ui-research.md).
+
+---
+
+## Day 2 Refinement: Assumptions vs. Real Feedback (Jan 2, 2027)
+
+Original Day 1 assumptions are kept intact above for traceability. Real outreach on Reddit (`Deto`, PhD | Industry), dev.to, and Discord (`mariya6028`, data engineer & bioinformatician) produced the following evidence-backed refinements:
+
+| Dimension | Day 1 Assumption | Real Feedback | Refined Answer (Day 2) |
+|---|---|---|---|
+| **Target Audience** | All bioinformaticians, computational biologists, and ML data engineers | Both Deto and Mariya questioned why someone who writes/checks small scripts manually needs another tool | Same domain, sharper filter: **the subset actively letting AI coding agents (Claude Code, Codex, Cursor) run scripts on CSV, TSV, FASTA, or JSONL files** |
+| **Opening Framing** | Abstract framing (*"trust and control when AI agents edit scientific datasets"*) | Deto (`r/bioinformatics`): *"Can you explain what it's for?"*; Mariya (Discord): *"why do I need this tool?"* | Plain analogy first: **pre-commit check for datasets when AI agents edit your files**. Save jargon (`RO-Crate`, `WASM`, `MCP`) for technical sections |
+| **Entry Surface** | Browser-first workbench | Deto (`r/bioinformaticstools`): exiting a CLI workflow to use a browser is too much overhead | **CLI & MCP server first** (`diffgate lock`, `diffgate run`, `diffgate mcp`); browser app is the zero-install sandbox/demo |
+| **Spec Burden** | User edits rules in `Protections` | Deto: pre-specifying everything you don't want an agent to do is impossible | Lead with **auto-generated safe defaults** (`keep IDs`, `no duplicates`, `preserve columns`, `seq lengths`, `NaN limits`) + automatic before/after stats |
+| **Receipt Completeness** | Log violations + hashes | dev.to: postmortems also need passing rules and semantic distribution shifts | Exported RO-Crate 1.1 now logs **`evaluatedRules`** (all 12 rules: `pass` / `fail` / `warn`), **`numericStats`** (`p25`/`p75`/`null_rate`), and **`categoricalStats`** (`top_k`) |
+
+Full verbatim logs live in [`docs/ux-testing.md`](./ux-testing.md).
