@@ -70,7 +70,13 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
     - Locked uniform `60px` bottom footer bars on `06` (`Secondary left, Primary right`) and upgraded bottom-left `SHA` footer on `01`, `03`, and `web/` to a single centered `36px` joined copy chip (`12px` even padding).
     - Replaced chevron breadcrumbs with **Option A1** true dead-center window title across Paper `01`–`06` and `web/` (`topbar-center`).
     - Added **`↺ Revert patch`**, **`View payload sent to Gemini`** (`schema + diff only · 0 raw rows`), 1-line **verdict provenance stamp**, and explicit **`verdict: OVERRIDDEN`** consequence copy in both Paper and `web/`.
-    - Refreshed 5-step UX flow (`assets/ux-flow.jpg`), added high-contrast X launch card (`assets/diffgate-x-day1-v2.jpg`).
+    - Refreshed 5-step UX flow (`assets/ux-flow.jpg`), added high-contrast X launch card (`assets/diffgate-x-day1-v2.jpg`) & Trust & Control X card (`assets/diffgate-x-trust-control.jpg`).
+    - Fixed `diffgate/core/rocrate.py` `#output-<hash>` naming to label honestly: `(verified output)` / `(overridden output)` / `(blocked output)`; updated override UI copy & Paper `06` to show exact JSON-LD fields (`gateStatus: BLOCKED`, `decision: force_approved`).
+    - Fixed live `.tsv` delimiter bug in `diffgate/core/parsers.py` (`_detect_delimiter`) + expanded `tests/test_core.py` to **`12/12` passing** (empty/header-only CSV, CRLF, new `NaN`, dropped locked column, duplicate IDs, RO-Crate labels, TSV).
+    - Fixed cross-dataset patch/provenance leak in `web/src/App.tsx` (reset `previousPatch`, `repairedBy`, `showExplainPayload` on dataset switch).
+    - Fixed Paper DS v2.4 pill & segmented tab vertical centering (`inline-block` → `flex`) across `Typography & Components` + UI screens `02`–`05`; cleaned remaining warm beige states on `Buttons, Phosphor Icons & States`.
+    - Second live Chrome E2E pass: **`5/5` trust & control checks passed** (`Explain` + `View payload sent to Gemini` w/ `raw_dataset_bytes_sent: 0`, `Override…` → `RO-Crate`, `Fix & re-run` → `↺ Revert patch`), **`0` DiffGate console errors**.
+    - Added root `vercel.json`, uploaded all 9 `GEMINI_API_KEY*` env vars securely to Vercel production, deployed, and verified live **`HTTP 200`** on both frontend & `/api/gemini` (`DIFFGATE_OK` via `gemini-3.5-flash-lite`). *(Live URL intentionally held back from GitHub README for now.)*
 
 ### Locked Decisions
 - **Light mode** (**Pure Neutral Zinc DS v2.4**) — crisp scientific instrument, zero dashboard feel, zero thick left-border stripes.
@@ -83,7 +89,8 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
 
 ### Current Uncommitted / Pending State
 - Optional Rive `.riv` binary assets (`web/public/rive/`) not yet exported — CSS/SVG state-machine fallbacks active.
-- `.env` configured locally (gitignored) with live Gemini proxy verified (`gemini-3.5-flash-lite`).
+- `.env` configured locally (gitignored); Vercel production live with 9 `GEMINI_API_KEY*` secrets (live URL intentionally not yet linked in `README.md`).
+- Next milestones: pick final Vercel alias, record ~2-min demo video, link live URL + demo in `README.md`, and flip repo **Private → Public** before **Jan 10, 2027**.
 
 ---
 
