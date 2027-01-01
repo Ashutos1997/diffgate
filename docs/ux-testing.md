@@ -1,0 +1,63 @@
+# DiffGate — Live UX & Audience QA Log
+
+Live browser verification against the production workbench (`1440×900`, Chrome) across Day 1 polish passes and 3 target-audience persona journeys.
+
+> **Status:** All core checks passed with **`0` DiffGate runtime console errors**. Every friction item spotted during testing has been fixed and deployed on `main`.
+
+---
+
+## 1. Visual & Interaction QA Checklist
+
+| Area | Check | Result |
+|---|---|---|
+| **Cold boot & first paint** | Full-height left skeleton (`Protections` + `SHA`), dimmed center editor (`opacity: 0.6`), centered right loading pill, flush `56px` grey headers across middle & right panes | **PASS** |
+| **ProteinGym DMS (`Blocked`)** | `16px` left/right padding across all 3 panes; `SARS`, `HIV`, `IAV`, and `DMS_score_bin` hit pills stand out vs muted untouched pills | **PASS** |
+| **Center editor & Claim** | `Regenerate script with Gemini` aligned flush left with balanced bottom padding; compact 1-line `Claimed summary` band | **PASS** |
+| **Right-pane tabs & RO-Crate** | Uniform `12px` gap below `Checks \| Diff \| RO-Crate`; single-line `ro-crate-metadata.json` toolbar (`Formatted \| Raw` + `Copy`) | **PASS** |
+| **Action hierarchy** | Quiet neutral `Override…` and `Export receipt` clearly subordinate to Botanical `Fix & re-run` | **PASS** |
+| **Idle state (switching datasets)** | `Protein Panel` (`8 seqs`) and `Mutation SFT` (`8 rows`) show `Verification Waiting to run` with **no** muted tab pills and zero stale row-count flashes | **PASS** |
+| **API key modal** | `×` close button, clean subtitle (no em dash), `Server proxy active · 0 raw rows sent` status strip, show/hide eye toggle, docked `60px` footer, `Escape` close, `<form>` wrapper clears Chromium DOM notice | **PASS** |
+| **Brand & keyboard** | `DiffGate` wordmark in `IBM Plex Sans` (`600`, `-0.025em`); `⌘+Enter` / `Ctrl+Enter` runs sandbox cleanly | **PASS** |
+| **Console health** | Runtime errors or warnings from DiffGate | **PASS (0)** |
+
+---
+
+## 2. Target-Audience Persona Tests
+
+### Persona A — Computational Biologist (ProteinGym / DMS Silent-Failure Triage)
+- **Goal:** Spot silently dropped viral assays and a flipped binary label before committing normalized data.
+- **Checks:**
+  - All 4 hit pills (`SARS`, `HIV`, `IAV`, `DMS_score_bin`) visible **without scrolling** inside `Protections` at `1440×900` — **PASS** *(after `618c2e3`)*.
+  - Cross-pane traceability (`Claimed summary` struck through, `transform.py` lines `7` & `19` highlighted, `Blocked` headline, `-6 rows` / `16 → 10`) — **PASS**.
+  - `RO-Crate` receipt contains verified `sourceDataset`, `uniprotAccessions`, and `sourceUrl` citations — **PASS**.
+  - `Diff` tab clarity when every numeric row changes (`DMS_score` z-scoring emits one `@@ -1,17 +1,11 @@` hunk) — **PASS** *(fixed via `Dropped (N)` toggle in `08cfae0`)*.
+
+### Persona B — ML Data Engineer (Zero-Trust AI & Reversibility)
+- **Goal:** Verify Gemini cannot approve its own output, inspect outbound payloads, and confirm safe recovery.
+- **Checks:**
+  - `Explain` (read-only) displays findings stamped `verdict unchanged`; verdict stays **`Blocked`** — **PASS**.
+  - `View payload sent to Gemini` explicitly shows `"raw_dataset_bytes_sent": 0` with zero raw dataset rows — **PASS**.
+  - `Override…` requires a written justification and states `gateStatus: BLOCKED` and `decision: force_approved` are recorded permanently — **PASS**.
+  - `Demo: Clean` + `⌘+Enter` flips verdict cleanly to **`Verified`** (`0 violations`), unlocks `Export RO-Crate` / `Download output`, and marks `matches diff` — **PASS**.
+
+### Persona C — Bioinformatician (Custom Rules & CI Handoff)
+- **Goal:** Adjust contract rules for a FASTA panel and export the contract for local CLI/CI use.
+- **Checks:**
+  - `Protein Panel` idle header shows `Verification Waiting to run` with no muted tabs — **PASS**.
+  - `Protections` `Edit` mode keeps **`Reset`** and **`Apply & verify`** visible immediately without scrolling — **PASS** *(pinned sticky bar in `08cfae0`)*.
+  - `Export gate.json` and `Copy CLI` visible and clickable — **PASS**.
+
+---
+
+## 3. Issues Caught & Fixes Shipped
+
+| Commit | Issue Caught | Fix Applied |
+|---|---|---|
+| `39a278f` | Muted `Checks \| Diff \| RO-Crate` pills lingered on empty idle right-pane header | Removed muted pills from idle state in Paper `01` and `web/src/App.tsx` |
+| `618c2e3` | `DMS_score_bin` (4th locked column) sat slightly below the fold at `1440×900`; Chromium logged a verbose notice for unwrapped password input | Tightened left-pane vertical rhythm (~`50px` saved, keeping `16px` horizontal padding); wrapped API key modal in `<form onSubmit>` with `autoComplete="off"` |
+| `08cfae0` | `Apply & verify` inside `Edit` mode scrolled below the fold; unified diff required scrolling past 10 modified rows to inspect 6 dropped viral rows | Pinned `Reset` + `Apply & verify` in the sticky bar above `SHA`; added **`Dropped (N)`** filter toggle beside `Wrap` in `Diff` tab (synced to Paper `04`) |
+
+---
+
+## 4. Manual Spot-Check Remaining
+- **Center ↔ Right split-pane resizer:** synthetic browser automation could not emulate pointer-capture drag across the divider; verify one quick manual drag + double-click reset before recording the demo video.

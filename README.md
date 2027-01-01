@@ -105,6 +105,7 @@ Built from scratch as a calm **light-mode scientific instrument** (Pure Neutral 
 - **Docs & Research:**
   - [`docs/design-system.md`](./docs/design-system.md) — DS v2.4 token, button & motion spec
   - [`docs/ux-flow.md`](./docs/ux-flow.md) — End-to-end Mermaid UX flow & state inventory
+  - [`docs/ux-testing.md`](./docs/ux-testing.md) — Live QA & 3-persona target-audience UX test log
   - [`docs/ux-writing.md`](./docs/ux-writing.md) — Dev-tool & scientific microcopy guide
   - [`docs/mobbin-ui-research.md`](./docs/mobbin-ui-research.md) — **17** Mobbin research log entries
   - [`docs/progress-log.md`](./docs/progress-log.md) — 10-day hackathon progress log
