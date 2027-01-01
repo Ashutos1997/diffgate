@@ -95,6 +95,8 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
       - Applied visual UX refinements `#1`, `#2`, `#3`, `#5` (`54b0a14`): `Protections` hit hierarchy + midline alignment, dimmed center editor during cold boot, quieter unchanged Diff context lines, neutral `Override…` button at rest.
       - Added Mobbin-informed micro-animations (`571e1cd`, `bd487c9`): directional `1.5s` skeleton shimmer, `180ms` sliding tab pill, `420ms` diff token settle, locked-width `Copy → Copied ✓` pop, `30ms` check-row stagger, `220ms` verdict cross-fade, `6px` slim scrollbars.
       - Added delta-based **center ↔ right split-pane resizer** (`min 460px` each, double-click reset) & tightened `Claimed summary` band to single-line auto-sizing (`70dbc54`).
+      - Created matching **`1600×900` X / Twitter cards for Days 2–10** in Paper (completing the full Day 1–10 build-in-public card set using DS v2.4, embedded real UI snippets, and the `IBM Plex Sans` `DiffGate` wordmark).
+      - Reorganized the Paper `Stuff` page into **4 aligned, labeled rows** with high-contrast section headers (`01 · X / Twitter Posts (Days 1–10)`, `02 · UX Flow & Brand / Wordmark`, `03 · Design System (DS v2.4)`, `04 · UI Screens (01–08)`).
     - Removed all clickable Paper URLs from README & docs (text-only) and attached sole production domain `diffgate-sci.vercel.app` on Vercel (intentionally not yet linked in `README.md`).
 
 ### Locked Decisions
