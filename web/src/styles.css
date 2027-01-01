@@ -2393,7 +2393,7 @@ pre,
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 8px 12px;
   background: var(--bg-canvas);
   border-bottom: 1px solid var(--border-hairline);
   flex-shrink: 0;
@@ -2402,8 +2402,9 @@ pre,
 .crate-toolbar-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
+  flex: 1;
 }
 
 .crate-filename {
@@ -2412,6 +2413,9 @@ pre,
   line-height: 16px;
   font-weight: 500;
   color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .crate-meta {
@@ -2419,6 +2423,8 @@ pre,
   font-size: 12px;
   line-height: 16px;
   color: var(--ink-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .crate-pre {

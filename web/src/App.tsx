@@ -2024,11 +2024,11 @@ export default function App() {
                     <div className="crate-toolbar">
                       <div className="crate-toolbar-left">
                         <FileText size={14} weight="regular" style={{ color: 'var(--ink-secondary)', flexShrink: 0 }} />
-                        <span className="crate-filename">ro-crate-metadata.json</span>
+                        <span className="crate-filename" title="ro-crate-metadata.json">
+                          ro-crate-metadata.json
+                        </span>
                         <span className="crate-meta">
-                          {'{ '}
                           {rocrate ? Object.keys(rocrate).length : 0} keys
-                          {' }'}
                         </span>
                       </div>
                       <div className="diff-card-controls">
