@@ -1422,7 +1422,9 @@ export default function App() {
                 : report
                   ? report.passed
                     ? `Passed in ${lastElapsedMs ?? 0}ms · 0 blocking · ${report.warning_count} warnings`
-                    : `Executed in ${lastElapsedMs ?? 0}ms · exit 0 · output blocked`
+                    : decision === 'force_approved'
+                      ? `Executed in ${lastElapsedMs ?? 0}ms · exit 0 · output overridden`
+                      : `Executed in ${lastElapsedMs ?? 0}ms · exit 0 · output blocked`
                   : pyReady
                     ? `Pyodide ready${preview ? ` · ${preview.record_count} ${preview.format === 'fasta' ? 'seqs' : 'rows'} locked` : ''}`
                     : 'Loading Pyodide WASM…'}
@@ -1575,7 +1577,7 @@ export default function App() {
                     : ''}
                 </span>
                 <span className="verdict-provenance">
-                  Zero LLM verdict · input {report.input_sha256.slice(0, 6)}
+                  Zero LLM · {report.input_sha256.slice(0, 6)}
                   {repairedBy ? ` · repaired by ${repairedBy}` : ''}
                 </span>
               </div>
