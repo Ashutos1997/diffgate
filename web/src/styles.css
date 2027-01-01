@@ -656,7 +656,7 @@ pre,
  * Left Pane: Datasets & Protections
  * ===================================================================== */
 .left-section {
-  padding: 12px 12px 16px;
+  padding: 12px 16px 16px;
 }
 
 .dataset-list {
@@ -768,7 +768,7 @@ pre,
 }
 
 .protections-card {
-  margin: 0 10px 12px;
+  margin: 0 16px 12px;
   background: var(--bg-sheet);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
@@ -833,7 +833,7 @@ pre,
   display: flex;
   align-items: center;
   height: var(--pane-footer-h);
-  padding: 0 12px;
+  padding: 0 16px;
   border-top: 1px solid var(--border-hairline);
   background: var(--bg-code);
   flex-shrink: 0;
@@ -1628,8 +1628,8 @@ pre,
  * Right Pane: Verdict, Tabs, Checks, Diff, RO-Crate & Footer
  * ===================================================================== */
 .review-head {
-  padding: 14px 24px;
-  margin: 16px 24px 0;
+  padding: 14px 16px;
+  margin: 16px 16px 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1737,7 +1737,7 @@ pre,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px 8px;
+  padding: 0 16px 8px;
   margin-top: 12px;
   flex-shrink: 0;
 }
@@ -1807,7 +1807,7 @@ pre,
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 20px;
+  padding: 0 16px;
   min-height: 48px;
   background: var(--bg-code);
   border-bottom: 1px solid var(--border-hairline);
@@ -1909,14 +1909,14 @@ pre,
 
 /* Checks list (incident.io soft-tinted square badges) */
 .checks-body {
-  padding: 4px 24px 24px;
+  padding: 4px 16px 24px;
   display: flex;
   flex-direction: column;
   animation: dg-tab-in 160ms var(--ease-ui);
 }
 
 .diff-body {
-  padding: 4px 24px 24px;
+  padding: 4px 16px 24px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1924,7 +1924,7 @@ pre,
 }
 
 .crate-card {
-  margin: 4px 24px 20px;
+  margin: 4px 16px 20px;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   background: var(--bg-code);
@@ -1950,7 +1950,7 @@ pre,
 }
 
 .override-panel {
-  padding: 16px 24px;
+  padding: 16px;
   background: var(--bg-code);
   border-top: 1px solid var(--border-hairline);
   display: flex;
@@ -2283,7 +2283,7 @@ pre,
 
 /* Diff tab (DS v2.4 — Framed card, dual gutter, two-tier token pills, hunk jump) */
 .diff-body {
-  padding: 4px 24px 20px;
+  padding: 4px 16px 20px;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -2494,7 +2494,7 @@ pre,
 
 /* RO-Crate deliverable card (DS v2.4 — connected header + body) */
 .crate-card {
-  margin: 4px 24px 20px;
+  margin: 4px 16px 20px;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   background: var(--bg-code);
@@ -2562,7 +2562,7 @@ pre,
   justify-content: center;
   gap: 10px;
   padding: 32px 24px;
-  margin: 16px 24px;
+  margin: 16px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-hairline);
   background: var(--bg-code);
@@ -2877,7 +2877,7 @@ pre,
   justify-content: space-between;
   gap: 12px;
   height: var(--pane-footer-h);
-  padding: 0 24px;
+  padding: 0 16px;
   border-top: 1px solid var(--border-hairline);
   background: var(--bg-code);
   flex-shrink: 0;
@@ -2906,7 +2906,7 @@ pre,
 
 /* Inline Override Form */
 .override-panel {
-  padding: 16px 24px;
+  padding: 16px;
   background: var(--bg-code);
   border-top: 1px solid var(--border-hairline);
   display: flex;

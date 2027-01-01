@@ -946,7 +946,7 @@ export default function App() {
 
           <div className={contract ? 'pane-scroll' : 'pane-scroll is-flex-col'}>
             {uploadError && (
-              <div className="state-card error" style={{ margin: '0 10px 12px', padding: '16px 14px' }}>
+              <div className="state-card error" style={{ margin: '0 16px 12px', padding: '16px 14px' }}>
                 <div className="state-icon-well error">
                   <FileX size={20} weight="regular" />
                 </div>
