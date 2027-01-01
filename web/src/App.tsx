@@ -21,6 +21,7 @@ import {
   Plus,
   ShieldWarning,
   Table,
+  Terminal,
   TextAlignLeft,
   UploadSimple,
   Warning,
@@ -168,6 +169,7 @@ export default function App() {
   const [copiedCrate, setCopiedCrate] = useState(false);
   const [copiedSha, setCopiedSha] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedCli, setCopiedCli] = useState(false);
   const [previousPatch, setPreviousPatch] = useState<{ script: string; claimedSummary: string } | null>(null);
   const [repairedBy, setRepairedBy] = useState<string | null>(null);
   const [showExplainPayload, setShowExplainPayload] = useState(false);
@@ -1211,6 +1213,36 @@ export default function App() {
                             })
                           )}
                         </div>
+                      </div>
+
+                      <div className="contract-export-row">
+                        <button
+                          type="button"
+                          className="contract-export-btn"
+                          title="Download active invariant contract as gate.json"
+                          onClick={() => {
+                            const merged = buildMergedContract();
+                            if (!merged) return;
+                            downloadFile('gate.json', JSON.stringify(merged, null, 2), 'application/json');
+                          }}
+                        >
+                          <DownloadSimple size={12} weight="regular" />
+                          <span>Export gate.json</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="contract-export-btn"
+                          title="Copy local diffgate CLI command using this contract"
+                          onClick={() => {
+                            const cmd = `diffgate run --data "${datasetName}" --script transform.py --contract gate.json --out "verified_${datasetName}" --export-crate ro-crate-metadata.json`;
+                            void navigator.clipboard.writeText(cmd);
+                            setCopiedCli(true);
+                            setTimeout(() => setCopiedCli(false), 1600);
+                          }}
+                        >
+                          {copiedCli ? <Check size={12} weight="regular" /> : <Terminal size={12} weight="regular" />}
+                          <span>{copiedCli ? 'Copied' : 'Copy CLI'}</span>
+                        </button>
                       </div>
                     </div>
                   </>
