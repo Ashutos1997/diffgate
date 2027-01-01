@@ -2,7 +2,7 @@
 
 **Hackathon:** Google DeepMind × Cerebral Valley — *Build the future with the Gemini API*  
 **Deadline:** Jan 10, 2027 11:59 PM PT / Jan 11, 2027 1:29 PM IST  
-**Repo:** `https://github.com/Ashutos1997/diffgate` *(currently Private — flip to Public before judging)*  
+**Repo:** `https://github.com/Ashutos1997/diffgate` *(Public as of Jan 2, 2027)*  
 **Paper Design File:** Diffgate — DS v2.4 & UI  
 **Hard Constraints:** Runtime Gemini API call · Public repo & live URL (no paywall) · New work only · **No dashboard as main feature**, no Streamlit, no basic RAG, no chatbot, no medical advice.
 
@@ -146,7 +146,7 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
 ### Pending / Next
 - Quick manual spot-check on the center ↔ right split-pane resizer drag + double-click reset.
 - Gather additional real-user reactions from `r/bioinformaticstools`, Discord/Slack, and direct DMs using concrete-bug framing.
-- Record ~2-min demo video (include a 15s `Copy CLI` → terminal `exit code 2` clip), link live URL + demo in `README.md`, and flip repo **Private → Public** before **Jan 10, 2027**.
+- Record ~2-min demo video (include a 15s `Copy CLI` → terminal `exit code 2` clip) and link live URL + demo in `README.md` before **Jan 10, 2027**. *(Repo flipped **Public** on Jan 2, 2027.)*
 
 ---
 

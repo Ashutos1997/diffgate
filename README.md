@@ -8,7 +8,7 @@
 **Pure-Python CLI & MCP server (plus a zero-install browser sandbox) that catches dropped rows, truncated sequences, and flipped labels even when a script exits `0`.**  
 Say your AI coding agent normalizes a ProteinGym CSV, exits `0`, and claims *"all rows preserved."* Actually it dropped 6 viral assays and flipped a label. No manual spec is required to start: DiffGate auto-generates safe defaults from your input file (keep IDs, no duplicates, preserve columns, sequence lengths, NaN limits), runs `transform.py` locally with **SHA-256** locking and **zero LLM** in the verdict, uses **Gemini** strictly for synthesis, read-only diagnosis, and repair patches, and exports a tamper-evident **RO-Crate 1.1** receipt with before/after stats.
 
-**Repo:** [Ashutos1997/diffgate](https://github.com/Ashutos1997/diffgate) *(flipping Public before judging)* · **Design:** Paper (DS v2.4)  
+**Repo:** [Ashutos1997/diffgate](https://github.com/Ashutos1997/diffgate) · **Design:** Paper (DS v2.4)  
 Built for the **Google DeepMind × Cerebral Valley: Build the future with the Gemini API** hackathon · Deadline **Jan 10, 2027** · MIT License  
 *(Live URL & 2-min demo video link will be added on deploy day.)*
 
