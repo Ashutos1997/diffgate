@@ -10,6 +10,7 @@ import {
   DownloadSimple,
   Equals,
   Eye,
+  EyeSlash,
   FileCode,
   FileText,
   FileX,
@@ -259,6 +260,7 @@ export default function App() {
   const [decision, setDecision] = useState<'pending' | 'committed' | 'force_approved'>('pending');
 
   const [showKeyModal, setShowKeyModal] = useState(false);
+  const [showApiKey, setShowApiKey] = useState(false);
   const [apiKey, setApiKey] = useState(() => sessionStorage.getItem('diffgate_gemini_key') || '');
   const [modelId, setModelId] = useState('gemini-3.5-flash-lite');
 
@@ -2457,37 +2459,66 @@ export default function App() {
             aria-labelledby="dg-key-modal-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 id="dg-key-modal-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <GeminiLogo size={16} />
-              <span>Gemini API settings</span>
-            </h3>
-            <p>
-              Hosted deployments use a server proxy automatically. Add a personal key only for local
-              runs — stored in <code>sessionStorage</code>.
-            </p>
-            <div className="field-group">
-              <label className="field-label" htmlFor="dg-api-key-input">
-                API key (optional)
-              </label>
-              <input
-                id="dg-api-key-input"
-                type="password"
-                className="input mono"
-                placeholder="AIza••••••••••••••"
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-              />
-            </div>
-            <div className="field-group">
-              <label className="field-label" htmlFor="dg-model-input">
-                Model
-              </label>
-              <input
-                id="dg-model-input"
-                className="input mono"
-                value={modelId}
-                onChange={(e) => setModelId(e.target.value)}
-              />
+            <div className="modal-body">
+              <div className="modal-head">
+                <h3 id="dg-key-modal-title" className="modal-title">
+                  <GeminiLogo size={16} />
+                  <span>Gemini API settings</span>
+                </h3>
+                <button
+                  type="button"
+                  className="modal-close-btn"
+                  aria-label="Close Gemini API settings"
+                  onClick={() => setShowKeyModal(false)}
+                >
+                  <X size={14} weight="regular" />
+                </button>
+              </div>
+              <p>
+                Hosted deployments use a server proxy automatically. Add a personal key only for
+                local runs, stored only in <code>sessionStorage</code>.
+              </p>
+              <div className="modal-status-strip">
+                <span className="modal-status-left">
+                  <span className="modal-status-dot" aria-hidden="true" />
+                  <span>{apiKey.trim() ? 'Using personal key' : 'Server proxy active'}</span>
+                </span>
+                <span className="modal-status-meta">0 raw rows sent</span>
+              </div>
+              <div className="field-group">
+                <label className="field-label" htmlFor="dg-api-key-input">
+                  API key (optional)
+                </label>
+                <div className="input-with-action">
+                  <input
+                    id="dg-api-key-input"
+                    type={showApiKey ? 'text' : 'password'}
+                    className="input mono"
+                    placeholder="AIza••••••••••••••"
+                    value={apiKey}
+                    onChange={(e) => setApiKey(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="input-eye-btn"
+                    aria-label={showApiKey ? 'Hide API key' : 'Show API key'}
+                    onClick={() => setShowApiKey((v) => !v)}
+                  >
+                    {showApiKey ? <EyeSlash size={15} weight="regular" /> : <Eye size={15} weight="regular" />}
+                  </button>
+                </div>
+              </div>
+              <div className="field-group">
+                <label className="field-label" htmlFor="dg-model-input">
+                  Model
+                </label>
+                <input
+                  id="dg-model-input"
+                  className="input mono"
+                  value={modelId}
+                  onChange={(e) => setModelId(e.target.value)}
+                />
+              </div>
             </div>
             <div className="modal-footer">
               <button
@@ -2500,16 +2531,25 @@ export default function App() {
               >
                 Clear key
               </button>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => {
-                  if (apiKey.trim()) sessionStorage.setItem('diffgate_gemini_key', apiKey.trim());
-                  setShowKeyModal(false);
-                }}
-              >
-                Save
-              </button>
+              <div className="modal-footer-right">
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setShowKeyModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    if (apiKey.trim()) sessionStorage.setItem('diffgate_gemini_key', apiKey.trim());
+                    setShowKeyModal(false);
+                  }}
+                >
+                  Save
+                </button>
+              </div>
             </div>
           </div>
         </div>
