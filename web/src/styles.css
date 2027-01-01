@@ -225,7 +225,7 @@ pre,
 }
 
 .crumb-dot {
-  color: #a1a1aa;
+  color: var(--border-control-hover);
   font-size: 13px;
   line-height: 18px;
 }
@@ -652,7 +652,7 @@ pre,
 
 .dataset-row:disabled {
   cursor: not-allowed;
-  opacity: 0.65;
+  color: var(--ink-muted);
 }
 
 .dataset-info {
@@ -795,7 +795,7 @@ pre,
 }
 
 .sha-chip-label {
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 16px;
   font-weight: 500;
   color: var(--ink-muted);
@@ -1086,7 +1086,7 @@ pre,
 .input:focus-visible,
 .textarea:focus-visible,
 .select:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
   background: var(--bg-sheet);
   border-color: var(--botanical);
   box-shadow: 0 0 0 2px rgba(35, 77, 57, 0.16);
@@ -1322,7 +1322,7 @@ pre,
   caret-color: var(--ink-primary);
   resize: none;
   overflow: hidden;
-  outline: none;
+  outline: 2px solid transparent;
 }
 
 .editor-textarea:focus-visible {
@@ -2050,7 +2050,7 @@ pre,
   background: var(--bg-code);
   color: var(--ink-body);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 16px;
   overflow-x: auto;
   max-height: 180px;
@@ -2790,7 +2790,7 @@ pre,
     align-items: center;
     justify-content: center;
     gap: 8px;
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 18px;
     color: var(--ink-body);
     text-align: center;
@@ -2803,7 +2803,7 @@ pre,
     width: 100%;
     height: 42px;
     border-radius: 8px;
-    border: 1px solid #d4d4d8;
+    border: 1px solid var(--border-control);
     background: var(--bg-sheet);
     color: var(--ink-primary);
     font-size: 14px;
