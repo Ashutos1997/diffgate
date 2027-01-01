@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "diffgate"
 version = "0.1.0"
-description = "Tamper-evident pre-commit diff and provenance gate for AI-assisted scientific datasets"
+description = "Pure-Python CLI and MCP server (with a zero-install browser sandbox) that blocks AI scripts from silently dropping rows, truncating sequences, or flipping labels before export"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"

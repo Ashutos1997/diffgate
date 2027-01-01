@@ -1,7 +1,7 @@
 # DiffGate — Complete UX Flow Map
 
 **Date:** January 1, 2027 (Day 1 of 10)  
-**Scope:** Browser workbench (Pyodide WASM) — covers every screen state, decision branch, error path, and provenance export.  
+**Scope:** Zero-install browser sandbox (Pyodide WASM) mirroring the pure-Python `diffgate` CLI & MCP server — covers every screen state, decision branch, error path, and RO-Crate 1.1 provenance export.  
 **Layout:** Single **3-pane workspace** (no multi-screen wizard) — see Paper UX Flow (DS v2.4).
 
 ![DiffGate — How DiffGate Works (5-Step UX Flow, DS v2.4)](../assets/ux-flow.jpg)
