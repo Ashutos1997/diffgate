@@ -1983,8 +1983,9 @@ export default function App() {
                   <div className="override-head">
                     <h3>Sign human override</h3>
                     <p>
-                      Output unlocks, but <code>verdict: OVERRIDDEN</code>, your identifier, and
-                      written reason stay permanently embedded in the RO-Crate receipt.
+                      Output unlocks, but <code>gateStatus: BLOCKED</code>,{' '}
+                      <code>decision: force_approved</code>, your identifier, and written reason
+                      stay permanently embedded in the RO-Crate receipt.
                     </p>
                   </div>
                   <div className="field-group">

@@ -66,7 +66,7 @@ def build_rocrate_metadata(
         {
             "@id": f"#output-{report.output_sha256[:12]}",
             "@type": "File",
-            "name": f"{report.dataset_name} (verified output)",
+            "name": f"{report.dataset_name} ({'verified' if report.passed else 'overridden' if decision == 'force_approved' else 'blocked'} output)",
             "encodingFormat": report.dataset_format,
             "sha256": report.output_sha256,
             "additionalProperty": [
