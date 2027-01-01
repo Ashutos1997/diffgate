@@ -100,7 +100,7 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 | **◌ Never** | Uploads raw datasets from the web workbench, lets Gemini override a `Blocked` verdict, or silently exports a file with blocking violations. |
 
 - **Live verification status (Day 1 — Jan 1, 2027):** All **3 live Gemini flows** (`Explain`, `Fix & re-run`, `Generate` on FASTA), **`View payload sent to Gemini`** (`raw_dataset_bytes_sent: 0`), **`↺ Revert patch`**, and signed **`Override…` → RO-Crate** passed end-to-end in Chrome with `0` DiffGate runtime errors, and **`12/12`** core & edge-case Python tests pass.
-- **Known limits:** Very large datasets (>tens of MB) belong on the local Python CLI rather than browser WASM; custom uploads with messy edge-case schemas and signed end-to-end override exports are next up on our test list.
+- **Known limits:** **Desktop-only web UI** (`≥ 1024px`; mobile/narrow viewports show a calm desktop-only gate with a one-tap link copy) — auditing multi-column diffs belongs on a laptop or monitor. Very large datasets (>tens of MB) belong on the local Python CLI rather than browser WASM.
 
 ---
 
@@ -108,6 +108,7 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 
 Built from scratch as a calm **light-mode scientific instrument** (Pure Neutral Zinc **DS v2.4** — zero dark-mode clichés, zero dashboard KPI cards, zero thick left-border stripes):
 
+- **Desktop UI:** 3-pane rounded workbench (`≥ 1024px`, fixed `260px` left rail + delta-based center ↔ right resizer, `min 460px` each), unified `16px` pane padding & `56px` headers, `⌘+Enter` / `Ctrl+Enter` `Run` shortcut, pinned `Reset` / `Apply & verify` bar in `Edit` mode, and `Dropped (N)` diff filter. Narrow/mobile viewports (`< 1024px`) render a calm **Desktop only** gate with one-tap link copy.
 - **Palette & WCAG:** `#f4f4f5` canvas · `#fafafa` recessed left rail & code headers · `#ffffff` forward panes · Botanical `#234d39` (primary / verified) · Oxblood `#8e2420` (blocked / overrides) · Raw Umber `#7f430b` (warnings) — all inks **AAA** (`7.03:1 – 17.74:1`), solid `#52525b` disabled states (zero opacity fade).
 - **Typography:** `IBM Plex Sans` (`600`, `-0.025em` wordmark) + `Plus Jakarta Sans` (`13–22px` balanced workbench scale) + `IBM Plex Mono` (`12px/18px`, `tabular-nums`, ligatures off). Strict `12px` floor.
 - **Brand Mark & Icons:** Custom geometric **`1A · Linked Hex Gate`** SVG (zero genAI, uniform `16u` stroke) paired with `@phosphor-icons/react` (`weight="regular"`).
@@ -168,7 +169,7 @@ diffgate mcp
 │   └── cli/                      # Local CLI & MCP server
 ├── docs/                         # DS v2.4 spec, UX flow, UX writing, Mobbin log & progress log
 ├── examples/                     # ProteinGym DMS CSV, FASTA, SFT JSONL + rogue/clean scripts
-├── tests/test_core.py            # 6 core invariant & RO-Crate tests
+├── tests/test_core.py            # 12 core invariant, edge-case & RO-Crate tests
 ├── web/                          # Vite + React + TypeScript + Pyodide WASM workbench
 │   ├── public/favicon.svg        # 1A · Linked Hex Gate vector mark
 │   ├── src/components/           # DiffGateLogo (status-aware SVG / Rive slot)
