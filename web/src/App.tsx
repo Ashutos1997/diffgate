@@ -18,7 +18,6 @@ import {
   Play,
   Plus,
   ShieldWarning,
-  Sparkle,
   Table,
   TextAlignLeft,
   UploadSimple,
@@ -29,6 +28,7 @@ import {
   XCircle,
 } from '@phosphor-icons/react';
 import { DiffGateLogo } from './components/DiffGateLogo';
+import { GeminiLogo } from './components/GeminiLogo';
 import { DEMO_SCENARIOS } from './scenarios';
 import {
   auditIntentVsDiff,
@@ -1300,7 +1300,7 @@ export default function App() {
                   </>
                 ) : (
                   <>
-                    <Sparkle size={14} weight="regular" />
+                    <GeminiLogo size={14} />
                     <span>{report ? 'Regenerate script with Gemini' : 'Generate script with Gemini'}</span>
                   </>
                 )}
@@ -1425,7 +1425,7 @@ export default function App() {
                       disabled={busy}
                       onClick={() => void handleFixTracebackGemini()}
                     >
-                      <Wrench size={16} weight="regular" />
+                      <GeminiLogo size={14} />
                       <span>Fix traceback with Gemini</span>
                     </button>
                     <button
@@ -1625,7 +1625,7 @@ export default function App() {
                       <div className="explain-card">
                         <div className="explain-head">
                           <span className="explain-tag">
-                            <Sparkle size={14} weight="regular" />
+                            <GeminiLogo size={14} />
                             <span>Gemini explanation · read-only</span>
                           </span>
                           <span className="pane-meta">verdict unchanged</span>
@@ -1745,7 +1745,7 @@ export default function App() {
                             </>
                           ) : (
                             <>
-                              <Sparkle size={14} weight="regular" />
+                              <GeminiLogo size={14} />
                               <span>Explain with Gemini (read-only)</span>
                             </>
                           )}
@@ -2066,7 +2066,10 @@ export default function App() {
             aria-labelledby="dg-key-modal-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 id="dg-key-modal-title">Gemini API settings</h3>
+            <h3 id="dg-key-modal-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <GeminiLogo size={16} />
+              <span>Gemini API settings</span>
+            </h3>
             <p>
               Hosted deployments use a server proxy automatically. Add a personal key only for local
               runs — stored in <code>sessionStorage</code>.
