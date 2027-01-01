@@ -14,6 +14,7 @@ from .parsers import ParsedDataset
 from .verifier import VerificationReport
 
 DEFAULT_MODEL = "gemini-2.5-flash"
+FALLBACK_MODELS = ("gemini-2.5-flash-lite", "gemini-3.5-flash-lite", "gemini-2.5-flash")
 
 
 class GeminiError(RuntimeError):
@@ -39,7 +40,7 @@ def call_gemini(
     if not key:
         raise GeminiError("GEMINI_API_KEY is not set.")
     resolved_model = model or os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{resolved_model}:generateContent?key={key}"
+    candidates = list(dict.fromkeys([resolved_model, *FALLBACK_MODELS]))
 
     payload: dict[str, Any] = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -51,20 +52,33 @@ def call_gemini(
     if system_instruction:
         payload["systemInstruction"] = {"parts": [{"text": system_instruction}]}
 
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        err_text = exc.read().decode("utf-8", errors="replace")[:400]
-        raise GeminiError(f"Gemini HTTP {exc.code}: {err_text}") from exc
-    except Exception as exc:  # pragma: no cover
-        raise GeminiError(f"Gemini request failed: {exc}") from exc
+    encoded = json.dumps(payload).encode("utf-8")
+    body: dict[str, Any] | None = None
+    last_error: GeminiError | None = None
+
+    for candidate in candidates:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}:generateContent?key={key}"
+        req = urllib.request.Request(
+            url,
+            data=encoded,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+                break
+        except urllib.error.HTTPError as exc:
+            err_text = exc.read().decode("utf-8", errors="replace")[:400]
+            last_error = GeminiError(f"Gemini HTTP {exc.code} ({candidate}): {err_text}")
+            if exc.code not in (404, 429, 503):
+                raise last_error from exc
+        except Exception as exc:  # pragma: no cover
+            last_error = GeminiError(f"Gemini request failed ({candidate}): {exc}")
+            raise last_error from exc
+
+    if body is None:
+        raise last_error or GeminiError("Gemini request failed on all candidate models.")
 
     candidates = body.get("candidates") or []
     if not candidates:

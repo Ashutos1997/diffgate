@@ -296,7 +296,7 @@ def parse_jsonl_dataset(name: str, raw_text: str) -> ParsedDataset:
     seq_cols = [
         c
         for c in col_order
-        if c in _SEQ_CANDIDATES or "sequence" in c.lower() or c in {"protein", "aa_seq"}
+        if c in _SEQ_CANDIDATES or "sequence" in c.lower() or c == "aa_seq"
     ]
     num_cols = _infer_numeric_columns(
         [c for c in col_order if c != "__row_id"],

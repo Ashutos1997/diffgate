@@ -116,7 +116,7 @@ except Exception:
     _exec_error = traceback.format_exc()
 
 if _exec_error is not None:
-    json.dumps({
+    _result_json = json.dumps({
         "exec_error": _exec_error,
         "stdout": _stdout_buf.getvalue(),
     })
@@ -139,13 +139,15 @@ else:
         override_reason=_dg_reason or None,
         ai_audit_notes=_dg_audit or None,
     )
-    json.dumps({
+    _result_json = json.dumps({
         "exec_error": None,
         "stdout": _stdout_buf.getvalue(),
         "output_text": _transformed,
         "report": _report.to_dict(),
         "rocrate": _crate,
     })
+
+_result_json
 `);
       const elapsedMs = Math.round(performance.now() - t0);
       const parsed = JSON.parse(outJson);
