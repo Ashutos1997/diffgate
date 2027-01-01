@@ -765,48 +765,48 @@ pre,
 
 .sha-footer {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
+  align-items: center;
   height: var(--pane-footer-h);
-  padding: 6px 12px;
+  padding: 0 12px;
   border-top: 1px solid var(--border-hairline);
   background: var(--bg-code);
   flex-shrink: 0;
   overflow: hidden;
 }
 
-.sha-footer-label-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  line-height: 14px;
-}
-
-.sha-footer-label {
-  font-size: 12px;
-  line-height: 14px;
-  font-weight: 500;
-  color: var(--ink-secondary);
-}
-
 .sha-joined-chip {
   display: flex;
   align-items: center;
   width: 100%;
+  height: 36px;
   background: var(--bg-sheet);
   border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   overflow: hidden;
+}
+
+.sha-chip-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.sha-chip-label {
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  flex-shrink: 0;
 }
 
 .sha-footer-hash {
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 16px;
-  color: var(--ink-body);
-  padding: 4px 10px;
-  flex: 1;
+  color: var(--ink-primary);
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -817,8 +817,8 @@ pre,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 26px;
+  width: 36px;
+  height: 36px;
   border: 0;
   border-left: 1px solid var(--border-hairline);
   background: var(--bg-code);
@@ -2013,6 +2013,76 @@ pre,
 
 .explain-action-row {
   padding-top: 8px;
+}
+
+.explain-payload-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.explain-payload-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--botanical);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.explain-payload-toggle:hover {
+  text-decoration: underline;
+}
+
+.explain-payload-pre {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-code);
+  color: var(--ink-body);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 16px;
+  overflow-x: auto;
+  max-height: 180px;
+}
+
+.verdict-provenance {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-secondary);
+}
+
+.btn-revert-patch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-sheet);
+  color: var(--ink-body);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-revert-patch:hover {
+  background: var(--bg-code);
 }
 
 /* Cell mutations table */

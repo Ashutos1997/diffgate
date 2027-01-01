@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowCounterClockwise,
   BracketsCurly,
   CaretDown,
   Check,
@@ -8,6 +9,7 @@ import {
   Dna,
   DownloadSimple,
   Equals,
+  Eye,
   FileCode,
   FileText,
   FileX,
@@ -164,6 +166,9 @@ export default function App() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedCrate, setCopiedCrate] = useState(false);
   const [copiedSha, setCopiedSha] = useState(false);
+  const [previousPatch, setPreviousPatch] = useState<{ script: string; claimedSummary: string } | null>(null);
+  const [repairedBy, setRepairedBy] = useState<string | null>(null);
+  const [showExplainPayload, setShowExplainPayload] = useState(false);
 
   const [showOverride, setShowOverride] = useState(false);
   const [approver, setApprover] = useState('');
@@ -433,6 +438,8 @@ export default function App() {
     setConsoleLog('[gemini] Drafting patch with Gemini…');
     try {
       const fixed = await repairTransformScript(preview, instruction, script, report, merged, geminiConfig);
+      setPreviousPatch({ script, claimedSummary });
+      setRepairedBy(geminiConfig.model || 'gemini-3.5-flash-lite');
       setScript(fixed.script);
       setClaimedSummary(fixed.claimed_summary);
       setDemoPreset('custom');
@@ -485,6 +492,8 @@ export default function App() {
     setGeminiError(null);
     try {
       const fixed = await repairTransformScript(preview, instruction, script, synthReport, merged, geminiConfig);
+      setPreviousPatch({ script, claimedSummary });
+      setRepairedBy(geminiConfig.model || 'gemini-3.5-flash-lite');
       setScript(fixed.script);
       setClaimedSummary(fixed.claimed_summary);
       setExecError(null);
@@ -1179,14 +1188,14 @@ export default function App() {
           {/* Bottom-pinned joined Input SHA-256 chip (DS v2.4) */}
           {preview && (
             <div className="sha-footer">
-              <div className="sha-footer-label-row">
-                <Lock size={12} weight="regular" style={{ color: 'var(--botanical)', flexShrink: 0 }} />
-                <span className="sha-footer-label">Input SHA-256</span>
-              </div>
               <div className="sha-joined-chip">
-                <span className="sha-footer-hash" title={preview.sha256}>
-                  {preview.sha256.slice(0, 12)}…
-                </span>
+                <div className="sha-chip-main">
+                  <Lock size={13} weight="regular" style={{ color: 'var(--botanical)', flexShrink: 0 }} />
+                  <span className="sha-chip-label">SHA</span>
+                  <span className="sha-footer-hash" title={`Input SHA-256: ${preview.sha256}`}>
+                    {preview.sha256.slice(0, 12)}…
+                  </span>
+                </div>
                 <button
                   type="button"
                   className="sha-copy-btn"
@@ -1198,7 +1207,7 @@ export default function App() {
                     setTimeout(() => setCopiedSha(false), 1600);
                   }}
                 >
-                  {copiedSha ? <Check size={13} weight="regular" /> : <Copy size={13} weight="regular" />}
+                  {copiedSha ? <Check size={14} weight="regular" /> : <Copy size={14} weight="regular" />}
                 </button>
               </div>
             </div>
@@ -1217,6 +1226,29 @@ export default function App() {
             </div>
 
             <div className="center-toolbar-actions">
+              {previousPatch && (
+                <button
+                  type="button"
+                  className="btn-revert-patch"
+                  disabled={busy}
+                  title="Restore transform.py before the last Gemini patch and re-run checks"
+                  onClick={() => {
+                    const prev = previousPatch;
+                    setPreviousPatch(null);
+                    setRepairedBy(null);
+                    setScript(prev.script);
+                    setClaimedSummary(prev.claimedSummary);
+                    setConsoleLog('[control] Reverted to pre-patch transform.py; re-running checks…');
+                    void runSandbox({
+                      overrideScript: prev.script,
+                      overrideClaim: prev.claimedSummary,
+                    });
+                  }}
+                >
+                  <ArrowCounterClockwise size={12} weight="regular" />
+                  <span>Revert patch</span>
+                </button>
+              )}
               <button
                 type="button"
                 className={`icon-btn-bordered ${wrapCode ? 'is-active' : ''}`}
@@ -1542,6 +1574,10 @@ export default function App() {
                     ? ` · ${report.blocking_count} raw hits`
                     : ''}
                 </span>
+                <span className="verdict-provenance">
+                  Zero LLM verdict · input {report.input_sha256.slice(0, 6)}
+                  {repairedBy ? ` · repaired by ${repairedBy}` : ''}
+                </span>
               </div>
 
               <div className="tabs-row">
@@ -1643,6 +1679,38 @@ export default function App() {
                         <span className="check-detail">
                           Recommended: {aiAudit.recommended_action}
                         </span>
+                        <div className="explain-payload-bar">
+                          <button
+                            type="button"
+                            className="explain-payload-toggle"
+                            aria-expanded={showExplainPayload}
+                            onClick={() => setShowExplainPayload((v) => !v)}
+                          >
+                            <Eye size={13} weight="regular" />
+                            <span>{showExplainPayload ? 'Hide payload sent to Gemini' : 'View payload sent to Gemini'}</span>
+                          </button>
+                          <span className="pane-meta">schema + diff only · 0 raw rows</span>
+                        </div>
+                        {showExplainPayload && (
+                          <pre className="explain-payload-pre">
+                            {JSON.stringify(
+                              {
+                                instruction,
+                                claimed_summary: claimedSummary,
+                                dataset: datasetName,
+                                rows_before: report.row_count_before,
+                                rows_after: report.row_count_after,
+                                blocking_violations: report.violations.map((v) => ({
+                                  rule: v.rule,
+                                  message: v.message,
+                                })),
+                                raw_dataset_bytes_sent: 0,
+                              },
+                              null,
+                              2,
+                            )}
+                          </pre>
+                        )}
                       </div>
                     )}
 
@@ -1915,8 +1983,8 @@ export default function App() {
                   <div className="override-head">
                     <h3>Sign human override</h3>
                     <p>
-                      Both your identifier and written justification are permanently recorded inside the
-                      exported RO-Crate receipt.
+                      Output unlocks, but <code>verdict: OVERRIDDEN</code>, your identifier, and
+                      written reason stay permanently embedded in the RO-Crate receipt.
                     </p>
                   </div>
                   <div className="field-group">

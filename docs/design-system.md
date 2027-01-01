@@ -1,6 +1,12 @@
 # DiffGate — Design System v2.4 Specification
 
-**Status:** Locked in Paper ([`Pa1`](https://app.paper.design/file/01MB8D02B73AVKPJ5T6SZN98RR/Pa1)) — **update DS alongside every UI change**  
+**Status:** Locked in Paper ([`Pa1`](https://app.paper.design/file/01MB8FN05VHXS7Z17QZCYZR9S8/Pa1)) — **update DS alongside every UI change**  
+
+> **Trust & Control Additions (Synced DS v2.4):**
+> - **Topbar (Option A1):** Equal `flex: 1` left/right tracks with true dead-center plain text window title (`dataset.csv · sha6 → sha6`), zero breadcrumb chevron, zero pill box.
+> - **Official Gemini Mark:** Monochrome filled 4-point SVG path (`web/src/components/GeminiLogo.tsx`, `#234D39` on light / `#FFFFFF` on dark primary) used **exclusively** on LLM actions (`Generate`, `Regenerate`, `Explain`, `Fix traceback`, `Gemini API settings`).
+> - **Uniform `60px` Footer Bars (`01`–`06`):** Screen `06` locks all 3 panels to a `60px` bottom footer (`Secondary left, Primary right` with bordered `#FFFFFF` secondary buttons). Left rail `SHA` footer uses a single `36px` joined copy chip (`🔒 SHA  058b2ae47018… | copy`) with `12px` even breathing room.
+> - **Control & Provenance Micro-UI:** `↺ Revert patch` button beside `exit 0` restores pre-patch `transform.py`; `View payload sent to Gemini` toggle exposes exact JSON (`schema + diff only · 0 raw rows`); 1-line verdict provenance stamp (`Zero LLM verdict · input <sha6> · repaired by <model>`); explicit `verdict: OVERRIDDEN` permanent consequence copy.
 **Last Updated:** January 1, 2027 (Day 1 of 10)  
 **Mode:** Light mode — **Pure Neutral (Zinc)** (crisp scientific instrument, non-dashboard)  
 **Icons:** **Phosphor Icons** (`@phosphor-icons/react`, `weight="regular"` — `16px` in `md` buttons & dataset rows, `14px` in `sm` buttons, trailing carets & footer meta)

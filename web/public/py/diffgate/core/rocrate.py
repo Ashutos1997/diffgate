@@ -15,7 +15,7 @@ def build_rocrate_metadata(
     instruction: str,
     script_code: str,
     claimed_summary: str = "",
-    model_id: str = "gemini-2.5-flash",
+    model_id: str = "gemini-3.5-flash-lite",
     decision: str = "committed",
     human_approver: str | None = None,
     override_reason: str | None = None,

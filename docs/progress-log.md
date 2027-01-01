@@ -3,7 +3,7 @@
 **Hackathon:** Google DeepMind × Cerebral Valley — *Build the future with the Gemini API*  
 **Deadline:** Jan 10, 2027 11:59 PM PT / Jan 11, 2027 1:29 PM IST  
 **Repo:** `https://github.com/Ashutos1997/diffgate` *(currently Private — flip to Public before judging)*  
-**Paper Design File:** [Diffgate — DS v2.4 & UI](https://app.paper.design/file/01MB8D02B73AVKPJ5T6SZN98RR/Pa1)  
+**Paper Design File:** [Diffgate — DS v2.4 & UI](https://app.paper.design/file/01MB8FN05VHXS7Z17QZCYZR9S8/Pa1)  
 **Hard Constraints:** Runtime Gemini API call · Public repo & live URL (no paywall) · New work only · **No dashboard as main feature**, no Streamlit, no basic RAG, no chatbot, no medical advice.
 
 ---
@@ -63,7 +63,14 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
     - `Generate script with Gemini` on **Protein Panel (FASTA)**: valid stdlib `re` transform, Pyodide ran in `13ms` → **`Verified`** (`8/8 seqs`).
   - Core Python tests: **`6/6` passed**.
   - Applied final tiny polish: uniform `60px` bottom bar (`--pane-footer-h: 60px`), left-footer vertical padding, `id="dg-file-upload"` / `name="dataset_file"`, `Override…` & `Export receipt` secondary buttons, `6 raw hits` sub-note, clean `Protected subsets` chip spacing.
-  - **Queued note:** Update `#agent-model` inside RO-Crate metadata (`diffgate/core/rocrate.py`) if it still defaults to `"gemini-2.5-flash"`.
+  - **Trust, Control & Final DS v2.4 Sync (Completed Same Day):**
+    - Updated `diffgate/core/rocrate.py` (`model_id`) & `diffgate/core/gemini.py` (`DEFAULT_MODEL`, `FALLBACK_MODELS`) from deprecated `gemini-2.5-flash` → **`gemini-3.5-flash-lite`** (`gemini-3.1-flash-lite`, `gemini-flash-lite-latest`); dropped deprecated 404 models from `api/gemini.js`.
+    - Replaced all generic sparkle icons across Paper (`01`, `02`, `03`, `06`) and `web/src/App.tsx` with the exact monochrome filled **`GeminiLogo`** SVG from `assets/tools/gemini.svg`.
+    - Cleaned all 29 leftover warm archival hex codes across Paper `01`–`06` → Pure Neutral Zinc (`#FAFAFA`, `#F4F4F5`, `#E4E4E7`, `#D4D4D8`); verified `0` warm neutral hexes in `web/src/`.
+    - Locked uniform `60px` bottom footer bars on `06` (`Secondary left, Primary right`) and upgraded bottom-left `SHA` footer on `01`, `03`, and `web/` to a single centered `36px` joined copy chip (`12px` even padding).
+    - Replaced chevron breadcrumbs with **Option A1** true dead-center window title across Paper `01`–`06` and `web/` (`topbar-center`).
+    - Added **`↺ Revert patch`**, **`View payload sent to Gemini`** (`schema + diff only · 0 raw rows`), 1-line **verdict provenance stamp**, and explicit **`verdict: OVERRIDDEN`** consequence copy in both Paper and `web/`.
+    - Refreshed 5-step UX flow (`assets/ux-flow.jpg`), added high-contrast X launch card (`assets/diffgate-x-day1-v2.jpg`).
 
 ### Locked Decisions
 - **Light mode** (**Pure Neutral Zinc DS v2.4**) — crisp scientific instrument, zero dashboard feel, zero thick left-border stripes.
@@ -75,10 +82,8 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
 - **Line wrap:** Diff `Wrap: On` by default; `transform.py` `Wrap` toggle supported with accurate line numbers.
 
 ### Current Uncommitted / Pending State
-- Local `.env` is missing (only `.env.example` exists) — live Gemini API calls (`Generate`, `Explain`, `Fix & re-run`) not yet tested on this machine.
 - Optional Rive `.riv` binary assets (`web/public/rive/`) not yet exported — CSS/SVG state-machine fallbacks active.
-- `main` is ahead of `origin/main` plus uncommitted Day 1 edits (`web/` + `docs/`).
-- Local Vite dev server running at `http://localhost:5173/`.
+- `.env` configured locally (gitignored) with live Gemini proxy verified (`gemini-3.5-flash-lite`).
 
 ---
 

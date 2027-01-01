@@ -13,8 +13,8 @@ from .invariants import GateContract
 from .parsers import ParsedDataset
 from .verifier import VerificationReport
 
-DEFAULT_MODEL = "gemini-2.5-flash"
-FALLBACK_MODELS = ("gemini-2.5-flash-lite", "gemini-3.5-flash-lite", "gemini-2.5-flash")
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+FALLBACK_MODELS = ("gemini-3.1-flash-lite", "gemini-flash-lite-latest")
 
 
 class GeminiError(RuntimeError):

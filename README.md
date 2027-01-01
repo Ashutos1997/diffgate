@@ -8,7 +8,7 @@
 **A pre-commit diff & Workflow Run RO-Crate 1.1 gate for AI-assisted science — not a dashboard.**  
 AI coding agents can silently drop viral protein assays, truncate FASTA sequences, or flip labels — and still exit `0` claiming *"all rows preserved."* DiffGate locks your raw data with **SHA-256**, executes `transform.py` inside a **local Pyodide WASM sandbox**, verifies every invariant deterministically (**zero LLM**), uses **Gemini** strictly for synthesis/diagnosis/repair, and exports a tamper-evident **RO-Crate 1.1** receipt.
 
-**Repo:** [Ashutos1997/diffgate](https://github.com/Ashutos1997/diffgate) *(flipping Public before judging)* · **Design:** [Paper (DS v2.4)](https://app.paper.design/file/01MB8D02B73AVKPJ5T6SZN98RR/Pa1)  
+**Repo:** [Ashutos1997/diffgate](https://github.com/Ashutos1997/diffgate) *(flipping Public before judging)* · **Design:** [Paper (DS v2.4)](https://app.paper.design/file/01MB8FN05VHXS7Z17QZCYZR9S8/Pa1)  
 Built for the **Google DeepMind × Cerebral Valley — Build the future with the Gemini API** hackathon · Deadline **Jan 10, 2027** · MIT License  
 *(Live URL & 2-min demo video link will be added on deploy day.)*
 
