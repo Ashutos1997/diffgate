@@ -3,10 +3,11 @@
   &nbsp;DiffGate
 </h1>
 
-### Blocks AI scripts from silently corrupting your dataset before export.
+### Pre-commit check for datasets when AI agents edit your files.
 
-**Pure-Python CLI & MCP server (plus a zero-install browser sandbox) that catches dropped rows, truncated sequences, and flipped labels even when a script exits `0`.**  
-Say your AI coding agent normalizes a ProteinGym CSV, exits `0`, and claims *"all rows preserved."* Actually it dropped 6 viral assays and flipped a label. No manual spec is required to start: DiffGate auto-generates safe defaults from your input file (keep IDs, no duplicates, preserve columns, sequence lengths, NaN limits), runs `transform.py` locally with **SHA-256** locking and **zero LLM** in the verdict, uses **Gemini** strictly for synthesis, read-only diagnosis, and repair patches, and exports a tamper-evident **RO-Crate 1.1** receipt with before/after stats.
+- **Why you need it:** An AI coding agent can write a script that exits `0` and claims *"all rows preserved"* while quietly dropping rows, duplicating IDs, truncating sequences, or flipping labels. DiffGate catches it and blocks the write before it hits disk.
+- **Who it's for:** Researchers and engineers letting AI coding agents (Claude Code, Codex, Cursor) edit CSV, TSV, FASTA, or JSONL files. *(If you write and check every data script by hand, you probably don't need it.)*
+- **How it runs:** Pure-Python CLI and MCP server (plus a zero-install browser sandbox) that auto-generates default checks from your input file, runs `transform.py` locally with SHA-256 locking and no LLM in the verdict, uses Gemini for script drafting, read-only diagnosis, and repair patches, and exports an RO-Crate 1.1 receipt with before/after stats.
 
 **Repo:** [Ashutos1997/diffgate](https://github.com/Ashutos1997/diffgate) · **Design:** Paper (DS v2.4)  
 Built for the **Google DeepMind × Cerebral Valley: Build the future with the Gemini API** hackathon · Deadline **Jan 10, 2027** · MIT License  
