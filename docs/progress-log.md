@@ -85,6 +85,8 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
     - Aligned `examples/proteingym_dms_sample.csv` & `examples/mutation_sft_sample.jsonl` to real reviewed UniProtKB/Swiss-Prot sequences (`P03452`, `P38398`, `P0DTC2`, `P04578`), replaced all 16 `DMS_score` / `DMS_score_bin` entries with **exact published ProteinGym assay measurements** from `OATML-Markslab/ProteinGym` (7 peer-reviewed studies documented in `examples/SOURCES.md`), added `examples/messy_upload_sample.tsv` (CRLF + tab-delimited), and attached automatic `sourceDataset`, `uniprotAccessions`, & `sourceUrl` provenance citations inside exported RO-Crate 1.1 receipts (`diffgate/core/rocrate.py`).
     - Added quiet **`↓ Export gate.json`** and **`>_ Copy CLI`** actions at the bottom of the `Protections` card (Paper `03` + `web/`).
     - Fixed `.check-row.is-pass` vertical centering (`align-items: center; margin-top: 0` on `.check-badge`) to match Paper `03` 1:1.
+    - Fixed stale row-count flash when switching datasets (`report?.dataset_name === s.fileName` / `preview?.name === s.fileName`).
+    - Logged Mobbin **Entry 17** (`Browserbase`, `Mintlify`, `v0`, `Devin`, `Cursor`, `Vercel`) and shipped 3 final zero-bloat visual refinements in Paper + `web/` (`main @ e9ada1d`): `Run ⌘↵` keycap, bordered diff hunk separator with chevron, and inline mono code pills in `Explain` findings.
     - Removed all clickable Paper URLs from README & docs (text-only) and attached sole production domain `diffgate-sci.vercel.app` on Vercel (intentionally not yet linked in `README.md`).
 
 ### Locked Decisions

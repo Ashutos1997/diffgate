@@ -348,6 +348,23 @@ Earlier logo drafts felt like **toolbar symbols** (literal `+`/`−` inside boxe
 
 1. **`Diff` — Two-Tier Botanical/Oxblood Token Highlighting + Dual-Gutter Wrapped Hunks** *(Mintlify, v0, ChatGPT, Neon)*: Replace flat changed-line backgrounds with ultra-light row washes (low-opacity `#234d39` add / `#8e2420` remove) plus stronger inline token highlight pills on the exact changed span. Add a slim unified header (`file` + mono `+a -r` delta, `↑ ↓` hunk jump, `Wrap` toggle), dual line-number gutters with wrapped lines, collapsible `⌄ N unmodified lines` dividers in `#f4f4f5`, and `IBM Plex Mono` `@@ … @@` hunk markers — zero thick left-border stripes.
 2. **`Checks` — Hairline-Bordered Verdict Card + Tint-Band Violation Rows** *(Vercel, Railway, Mistral AI)*: Render `Blocked` / `Verified` in a thin 1px all-around Oxblood `#8e2420`/15% or Botanical `#234d39`/15% hairline card on `#ffffff` (status pill + 1-line monospace summary) alongside inline `tabular-nums` count chips (`✕ 2 blocked`, `✓ 5 passed`). Use clean `#ffffff` for passing rows and full-width subtle Oxblood tint (`~4–6%` opacity) for failing rows with inline mono rule/field paths, right-aligned row/line metadata (≥12px), and compact remediation buttons underneath.
+
+---
+
+## Log Entry 17 — Jan 1, 2027 · Final Light-Mode Micro-Polish Pass (Zero New Features)
+
+**Goal:** Check for subtle visual refinements on top of our locked DS v2.4 workbench without adding any features or dashboard elements.
+
+| App | Mobbin Link | Takeaway Applied |
+|---|---|---|
+| **Browserbase** | [View on Mobbin](https://mobbin.com/screens/118eaf24-c380-4f66-818b-8813c59361f5?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp) | Quiet **`⌘↵` keycap hint** inside the primary `Run` button (`transform.py`). |
+| **Mintlify** | [View on Mobbin](https://mobbin.com/screens/75a194a1-ad5f-44e0-b8eb-6f78bd5598ee?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp) | Crisp top/bottom `#e4e4e7` borders + expand chevron on collapsed **`N unmodified rows`** diff hunk separator. |
+| **v0** | [View on Mobbin](https://mobbin.com/screens/85059a8f-014c-4ae3-b07f-58c29b3e5b66?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp) | Clean inline diff hunk legibility on light-mode code surfaces. |
+| **Devin** | [View on Mobbin](https://mobbin.com/screens/943c5aac-94ad-4e06-bbab-70d3a88e3fa1?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp) | Subtle inline mono pills highlighting code symbols (`Line 6`, `DMS_score_bin`, `taxon`) inside `Explain` findings. |
+| **Cursor** | [View on Mobbin](https://mobbin.com/screens/d744068a-1835-4c35-afa2-e560ccbe565d?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp) | Confirmed Pure Neutral Zinc hairline spacing already matches shipped standard. |
+| **Vercel** | [View on Mobbin](https://mobbin.com/screens/93c1e7c5-c8ab-4e73-84f2-f8be4cc3da73?utm_source=antigravity&utm_medium=ai-assistant&utm_source_platform=mcp) | Confirmed dead-center topbar & quiet monochrome code chrome already match shipped standard. |
+
+*Applied in Paper (`02`, `03`, `04`) first, then synced to `web/` (`main @ e9ada1d`).*
 3. **`Left rail` — Inset `Protections` Card, Compact Dirty Prompt & Pinned Joined SHA Chip** *(Klaviyo, Height, Sana AI, GitLab)*: Wrap `Protections` in a single hairline-bordered inset card (`#ffffff` inside `#fafafa` rail, or borderless `#f4f4f5` tonal block) with 12px muted sub-details and Botanical `#234d39` strictly on active toggles. Render dirty `Rules changed → Verify` as a compact white hairline card with quiet `Reset` + `Verify` + optional `⌘↵` keycap chip. Pin `Input SHA-256` at the bottom above a 1px `border-t` as a joined hairline mono chip (`hash` \| `Copy` icon).
 4. **`transform.py` — Unified `#fafafa` Header Strip + Borderless Gutter** *(Grok, Superhuman Docs)*: Pair a 1px-separated `#fafafa` header strip (`transform.py` in `IBM Plex Mono` left; compact `Wrap` toggle + `Copy` icon right) over a `#ffffff` editor canvas with a borderless muted zinc line-number gutter, ~1.6× line-height at ≥12px, and a restrained light syntax palette (no dark island, no nested borders).
 5. **`RO-Crate` / Footer — `ro-crate-metadata.json` Receipt Card + Docked `#fafafa` Action Bar** *(Exa, StackAI)*: Give the receipt card a `#fafafa` 1px-bordered header (`ro-crate-metadata.json`, `Formatted | Raw` toggle, stateful `Copied ✓` feedback), collapsible JSON nodes with muted item counts (`{ 8 keys`), and anchor the sticky bottom action bar on `#fafafa` above a single 1px `#e4e4e7` divider separating the quiet secondary action (`Download JSON`) from the single Botanical `#234d39` (or disabled zinc when Blocked) primary CTA.
