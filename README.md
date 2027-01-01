@@ -58,8 +58,8 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 
 ## How It Works
 
-![DiffGate — Complete UX Flow & State Machine (DS v2.4)](./assets/ux-flow.jpg)
-<sub>Every AI-generated or repaired script always re-enters the deterministic pure-Python gate before export can unlock.</sub>
+![DiffGate — How DiffGate Works (5-Step UX Flow, DS v2.4)](./assets/ux-flow.jpg)
+<sub>5-step pre-commit gate (`Load dataset` → `Set protections` → `Prepare transform.py` → `Run in sandbox` → `Verify & diff`). Every AI-generated or repaired script always re-enters the deterministic pure-Python gate before export can unlock.</sub>
 
 - **Containment ≠ proof:** Running an agent in a container protects your host OS, not the integrity of your scientific dataset inside `/workspace`.
 - **Never ask an LLM to approve itself:** Python decides `Blocked` vs. `Verified`. Gemini only proposes scripts, explains diffs read-only, or drafts repair patches — and every repair **always re-runs through the deterministic verifier**.

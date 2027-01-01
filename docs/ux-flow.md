@@ -4,38 +4,28 @@
 **Scope:** Browser workbench (Pyodide WASM) — covers every screen state, decision branch, error path, and provenance export.  
 **Layout:** Single **3-pane workspace** (no multi-screen wizard) — see [Paper UX Flow (DS v2.4)](https://app.paper.design/file/01MB8D02B73AVKPJ5T6SZN98RR/Pa1).
 
+![DiffGate — How DiffGate Works (5-Step UX Flow, DS v2.4)](../assets/ux-flow.jpg)
+
 ---
 
 ## 1. End-to-End Flow Diagram
 
 ```mermaid
-flowchart TD
-    A["01 · Entry / Landing<br/>(Drop CSV/FASTA/JSONL or pick demo)"] --> B["02 · Lock & Contract<br/>(Parse format · SHA-256 · default gate.json)"]
-    B --> C{"How is transform.py created?"}
-    C -->|Preset| D1["Run Rogue / Clean Demo"]
-    C -->|Manual| D2["Edit transform.py + claim"]
-    C -->|Gemini API| D3["Generate w/ Gemini<br/>(uses /api/gemini or BYOK key)"]
-    D1 --> E["03 · Sandboxed Execution<br/>(Pyodide WASM · local browser only)"]
-    D2 --> E
-    D3 --> E
-    E --> F{"Execution succeeded?"}
-    F -->|Traceback / Error| G["Exec Error State<br/>(Show traceback · input untouched)"]
-    G --> D2
-    G -->|"Fix error w/ Gemini"| D3
-    F -->|exit 0| H["04 · Deterministic Verifier<br/>(Zero LLM · IDs, subsets, labels, seqs, claim)"]
-    H --> I{"Gate Verdict"}
-    I -->|0 blocking| J["05a · PASS Proof Sheet<br/>(Verified diff · green seal)"]
-    I -->|>=1 blocking| K["05b · BLOCKED Proof Sheet<br/>(Claim struck through · redline diff)"]
-    K -->|"Optional"| L["Explain w/ Gemini<br/>(Read-only diagnosis · verdict unchanged)"]
-    L --> K
-    K -->|"Path A: Repair"| M["Reject & Auto-Fix (Gemini)<br/>(Writes patch + updated claim)"]
-    M --> E
-    K -->|"Path B: Override"| N["Human Override Form<br/>(Approver + mandatory reason)"]
-    N --> O["Signed Override Recorded<br/>(Logged into RO-Crate)"]
-    K -->|"Path C: Audit Only"| P["Export Blocked Receipt<br/>(No output file written)"]
-    J --> Q["Commit & Download Output<br/>+ Export RO-Crate Receipt (.json)"]
-    O --> Q
+flowchart LR
+    S1["1. Load dataset<br/>(CSV / FASTA / JSONL · SHA-256)"] --> S2["2. Set protections<br/>(Default rules · optional edit)"]
+    S2 --> S3["3. Prepare transform.py<br/>(Demo · Manual · Gemini)"]
+    S3 --> S4["4. Run in sandbox<br/>(Pyodide WASM · local tab)"]
+    S4 --> S5["5. Verify & diff<br/>(Zero LLM · 7 checks)"]
+
+    S5 -->|"0 violations"| PASS["Verified<br/>(Unlock output + RO-Crate)"]
+    S5 -->|"≥ 1 violation"| BLK["Blocked<br/>(Aid: Explain · Fix & re-run · Override… · Export receipt)"]
+    S5 -->|"Exit ≠ 0"| ERR["Script Error<br/>(Traceback · input untouched)"]
+
+    BLK -->|"Fix & re-run"| S4
+    ERR -->|"Edit / Fix"| S4
 ```
+
+**Deterministic checks run in Step 5:** `Keep all IDs` · `Protected subsets` · `No duplicate IDs` · `Locked columns` · `Sequence lengths` · `New NaNs & alphabet` · `Claim vs. diff`.
 
 ---
 
