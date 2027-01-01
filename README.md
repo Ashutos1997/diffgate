@@ -12,6 +12,16 @@ AI coding agents can silently drop viral protein assays, truncate FASTA sequence
 Built for the **Google DeepMind × Cerebral Valley — Build the future with the Gemini API** hackathon · Deadline **Jan 10, 2027** · MIT License  
 *(Live URL & 2-min demo video link will be added on deploy day.)*
 
+<p align="left">
+  <img src="./assets/tools/gemini.svg" alt="Gemini API" height="32" />&nbsp;
+  <img src="./assets/tools/pyodide.svg" alt="Pyodide WASM" height="32" />&nbsp;
+  <img src="./assets/tools/paper.svg" alt="Paper" height="32" />&nbsp;
+  <img src="./assets/tools/antigravity.svg" alt="Antigravity" height="32" />&nbsp;
+  <img src="./assets/tools/mobbin.svg" alt="Mobbin — MCP for research" height="32" />&nbsp;
+  <img src="./assets/tools/rive.svg" alt="Rive" height="32" />&nbsp;
+  <img src="./assets/tools/github.svg" alt="GitHub" height="32" />
+</p>
+
 <p align="center">
   <a href="#how-it-works">How it works</a> ·
   <a href="#try-it-in-15-seconds">Built-in demos</a> ·

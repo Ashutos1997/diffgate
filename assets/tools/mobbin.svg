@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="106" height="32" viewBox="0 0 106 32" fill="none">
+  <rect x="0.5" y="0.5" width="105" height="31" rx="8" fill="#ffffff" stroke="#e4e4e7"/>
+  <path d="M10 21V11L14.5 16L19 11V21M19 16L23.5 11L27 21" stroke="#18181b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="35" y="20.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600" fill="#18181b">Mobbin</text>
+</svg>

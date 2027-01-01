@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="32" viewBox="0 0 84 32" fill="none">
+  <rect x="0.5" y="0.5" width="83" height="31" rx="8" fill="#ffffff" stroke="#e4e4e7"/>
+  <path d="M12 22V10H18.5C20.4 10 22 11.4 22 13.3C22 15 20.8 16.3 19.2 16.6L22.5 22H19.4L16.5 17H14.5V22H12ZM14.5 14.8H18C18.9 14.8 19.5 14.2 19.5 13.3C19.5 12.5 18.9 12 18 12H14.5V14.8Z" fill="#18181b"/>
+  <text x="31" y="20.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600" fill="#18181b">Rive</text>
+</svg>
