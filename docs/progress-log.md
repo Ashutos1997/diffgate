@@ -82,6 +82,8 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
     - Ran **`design-skill` 19-rule audit (`94/100`, `0` blockers, `0` critical)** and fixed all 4 warnings across Paper (`41` font-size updates) and `web/src/styles.css` (`sub-12px: 0`, `half-px: 0`, `outline:none: 0`, solid disabled state, token cleanup).
     - Moved **`✦ Explain`** above the fold beside `Checks | Diff | RO-Crate` tabs in both Paper `03` and `web/src/App.tsx`.
     - Replaced `examples/protein_panel.fasta` (+ synced `web/public/samples/`) with **8 verified, reviewed UniProtKB/Swiss-Prot sequences** fetched from `rest.uniprot.org` (CC BY 4.0) and added [`examples/SOURCES.md`](../examples/SOURCES.md).
+    - Aligned `examples/proteingym_dms_sample.csv` & `examples/mutation_sft_sample.jsonl` to real reviewed UniProtKB/Swiss-Prot sequences (`P03452`, `P38398`, `P0DTC2`, `P04578`), added `examples/messy_upload_sample.tsv` (CRLF + tab-delimited), and attached automatic `sourceDataset`, `uniprotAccessions`, & `sourceUrl` provenance citations inside exported RO-Crate 1.1 receipts (`diffgate/core/rocrate.py`).
+    - Fixed `.check-row.is-pass` vertical centering (`align-items: center; margin-top: 0` on `.check-badge`) to match Paper `03` 1:1.
     - Removed all clickable Paper URLs from README & docs (text-only) and attached sole production domain `diffgate-sci.vercel.app` on Vercel (intentionally not yet linked in `README.md`).
 
 ### Locked Decisions

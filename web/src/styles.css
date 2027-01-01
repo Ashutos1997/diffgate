@@ -1829,6 +1829,14 @@ pre,
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.check-row.is-pass {
+  align-items: center;
+}
+
+.check-row.is-pass .check-badge {
+  margin-top: 0;
+}
+
 .check-row.is-block {
   background: var(--rose-surface);
   border-bottom: 0;

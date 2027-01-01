@@ -1798,7 +1798,7 @@ export default function App() {
                       </div>
                     ) : (
                       report.duplicate_ids_after.length === 0 && (
-                        <div className="check-row">
+                        <div className="check-row is-pass">
                           <span className="check-badge pass" aria-hidden="true">
                             <Check size={14} weight="regular" />
                           </span>
