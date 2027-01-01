@@ -242,6 +242,7 @@ export default function App() {
     wb.style.removeProperty('--right-col');
   }
   const [wrapDiff, setWrapDiff] = useState(true);
+  const [diffDroppedOnly, setDiffDroppedOnly] = useState(false);
   const [wrapCode, setWrapCode] = useState(false);
   const [crateView, setCrateView] = useState<'formatted' | 'raw'>('formatted');
   const [copiedCode, setCopiedCode] = useState(false);
@@ -325,6 +326,7 @@ export default function App() {
     setOutputText('');
     setAiAudit(null);
     setShowExplainPayload(false);
+    setDiffDroppedOnly(false);
     setPreviousPatch(null);
     setRepairedBy(null);
     setDecision('pending');
@@ -1210,33 +1212,6 @@ export default function App() {
                         placeholder="None active (e.g. DMS_score_bin)"
                       />
                     </div>
-
-                    <div className="edit-actions">
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        onClick={() => {
-                          if (!preview) return;
-                          setContract(preview.default_contract);
-                          setPatternsInput((preview.default_contract.preserve_id_patterns || []).join(', '));
-                          setImmutableInput((preview.default_contract.immutable_columns || []).join(', '));
-                          setContractDirty(true);
-                        }}
-                      >
-                        Reset defaults
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        disabled={!pyReady || busy}
-                        onClick={() => {
-                          setEditingContract(false);
-                          void runSandbox();
-                        }}
-                      >
-                        Apply &amp; verify
-                      </button>
-                    </div>
                   </div>
                 ) : report?.passed && !contractDirty ? (
                   <div className="passed-list">
@@ -1448,8 +1423,35 @@ export default function App() {
             )}
           </div>
 
-          {/* Sticky dirty bar (always visible above Input SHA-256 footer) */}
-          {contractDirty && !editingContract && (
+          {/* Sticky edit / dirty bar (always visible above Input SHA-256 footer) */}
+          {editingContract && contract ? (
+            <div className="protections-dirty-bar">
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  if (!preview) return;
+                  setContract(preview.default_contract);
+                  setPatternsInput((preview.default_contract.preserve_id_patterns || []).join(', '));
+                  setImmutableInput((preview.default_contract.immutable_columns || []).join(', '));
+                  setContractDirty(true);
+                }}
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                disabled={!pyReady || busy}
+                onClick={() => {
+                  setEditingContract(false);
+                  void runSandbox();
+                }}
+              >
+                Apply &amp; verify
+              </button>
+            </div>
+          ) : contractDirty ? (
             <div className="protections-dirty-bar">
               <span>Rules changed</span>
               <button
@@ -1461,7 +1463,7 @@ export default function App() {
                 Verify
               </button>
             </div>
-          )}
+          ) : null}
 
           {/* Bottom-pinned joined Input SHA-256 chip (DS v2.4) */}
           {preview ? (
@@ -2194,6 +2196,16 @@ export default function App() {
                             <span className="diff-stat-del">-{diffDelCount}</span>
                           </div>
                           <div className="diff-card-controls">
+                            {report.removed_ids.length > 0 && (
+                              <button
+                                type="button"
+                                className={`diff-mini-btn ${diffDroppedOnly ? 'is-active' : ''}`}
+                                aria-pressed={diffDroppedOnly}
+                                onClick={() => setDiffDroppedOnly((v) => !v)}
+                              >
+                                Dropped ({report.removed_ids.length})
+                              </button>
+                            )}
                             <button
                               type="button"
                               className={`diff-mini-btn ${wrapDiff ? 'is-active' : ''}`}
@@ -2205,7 +2217,16 @@ export default function App() {
                           </div>
                         </div>
                         <div className="diff-lines-scroll">
-                          {diffLines.map((item, idx) =>
+                          {(diffDroppedOnly && report.removed_ids.length > 0
+                            ? diffLines.filter(
+                                (item) =>
+                                  item.kind === 'del' &&
+                                  report.removed_ids.some((id) =>
+                                    id.split('::').every((part) => item.line.includes(part)),
+                                  ),
+                              )
+                            : diffLines
+                          ).map((item, idx) =>
                             item.kind === 'meta' ? null : item.kind === 'hunk' ? (
                               <div key={idx} className="diff-line hunk">
                                 <span className="diff-line-text">{item.line}</span>
