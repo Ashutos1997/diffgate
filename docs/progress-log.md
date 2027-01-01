@@ -140,6 +140,8 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
     - Workflow/spec objection: emphasize **`diffgate` CLI & MCP server** (`diffgate lock`, `diffgate run`, `diffgate mcp`) first and frame the browser UI as a zero-install sandbox; highlight **auto-generated safe defaults** (no manual spec required to start).
     - Channel note: `r/bioinformatics` Rule 4 prohibits AI posts; target **`r/bioinformaticstools`** for future outreach.
 - Logged full QA & external feedback in `docs/ux-testing.md` (`5f6ffeb`, `3861fc4`, `c0605a1`).
+- Verified **`diffgate` CLI** end-to-end (`python3 -m diffgate.cli.main lock` + `run` on rogue ProteinGym CSV → **`exit code 2`**, output safely blocked, RO-Crate exported; flags match `Copy CLI` verbatim).
+- Mirrored final `web/` polish into Paper (`02` `#FAFAFA` `Reset` + `Apply & verify` bar; `03` tightened left-pane rhythm so `DMS_score_bin` fits above the fold) — **`web/` and Paper now 1:1** — and refreshed all 5 `@2x` screenshots (`01`–`05`) in `assets/` + `README.md`.
 
 ### Pending / Next
 - Quick manual spot-check on the center ↔ right split-pane resizer drag + double-click reset.

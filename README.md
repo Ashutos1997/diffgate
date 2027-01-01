@@ -38,7 +38,7 @@ Built for the **Google DeepMind × Cerebral Valley — Build the future with the
 
 | Track / Constraint | AI & Sandbox Stack | Supported Formats | Web Footprint |
 |---|---|---|---|
-| **Gemini API Hackathon** · Zero dashboards | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **TSV** · **FASTA** · **Mutation SFT JSONL** | **`82.06 KB`** JS gz · **`8.38 KB`** CSS gz · `4.21 KB` worker |
+| **Gemini API Hackathon** · Zero dashboards | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **TSV** · **FASTA** · **Mutation SFT JSONL** | **`82.14 KB`** JS gz · **`8.40 KB`** CSS gz · `4.21 KB` worker |
 
 ---
 
@@ -103,8 +103,8 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 | **◐ When you approve** | Calls Gemini to generate, explain, or patch scripts; signs a human override (`approver` + required justification) permanently into the RO-Crate receipt. |
 | **◌ Never** | Uploads raw datasets from the web workbench, lets Gemini override a `Blocked` verdict, or silently exports a file with blocking violations. |
 
-- **Live verification status (Day 1 — Jan 1, 2027):** All **3 live Gemini flows** (`Explain`, `Fix & re-run`, `Generate` on FASTA), **`View payload sent to Gemini`** (`raw_dataset_bytes_sent: 0`), **`↺ Revert patch`**, and signed **`Override…` → RO-Crate** passed end-to-end in Chrome with `0` DiffGate runtime errors, and **`12/12`** core & edge-case Python tests pass.
-- **Known limits:** **Desktop-only web UI** (`≥ 1024px`; mobile/narrow viewports show a calm desktop-only gate with a one-tap link copy) — auditing multi-column diffs belongs on a laptop or monitor. Very large datasets (>tens of MB) belong on the local Python CLI rather than browser WASM.
+- **Live verification status (Day 2 — Jan 2, 2027):** All **3 live Gemini flows** (`Explain`, `Fix & re-run`, `Generate` on FASTA), **`View payload sent to Gemini`** (`raw_dataset_bytes_sent: 0`), **`↺ Revert patch`**, signed **`Override…` → RO-Crate**, 3-persona live QA, and **`diffgate` CLI smoke test (`exit code 2` on rogue script)** passed with `0` DiffGate runtime errors, and **`13/13`** core & edge-case Python tests pass. Exported RO-Crate 1.1 receipts now include **`evaluatedRules`** (all 12 rules: `pass` / `fail` / `warn`), **`numericStats`** (`count`, `nan_count`, `null_rate`, `mean`, `median`, `p25`, `p75`, `std`, `min`, `max`), and **`categoricalStats`** (`top_k` counts).
+- **Known limits:** **Desktop-only web UI** (`≥ 1024px`; mobile/narrow viewports show a calm desktop-only gate with a one-tap link copy) — auditing multi-column diffs belongs on a laptop or monitor. Very large datasets (>tens of MB) belong on the local Python CLI rather than browser WASM. User-declared statistical tolerance bands (blocking custom distribution shifts without false alarms on valid z-scores) are planned for v2.
 
 ---
 
@@ -173,7 +173,7 @@ diffgate mcp
 │   └── cli/                      # Local CLI & MCP server
 ├── docs/                         # DS v2.4 spec, UX flow, UX writing, Mobbin log & progress log
 ├── examples/                     # ProteinGym DMS CSV, FASTA, SFT JSONL + rogue/clean scripts
-├── tests/test_core.py            # 12 core invariant, edge-case & RO-Crate tests
+├── tests/test_core.py            # 13 core invariant, edge-case, fingerprint & RO-Crate tests
 ├── web/                          # Vite + React + TypeScript + Pyodide WASM workbench
 │   ├── public/favicon.svg        # 1A · Linked Hex Gate vector mark
 │   ├── src/components/           # DiffGateLogo (status-aware SVG / Rive slot)
