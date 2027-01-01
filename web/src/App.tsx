@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowCounterClockwise,
   BracketsCurly,
@@ -185,6 +185,8 @@ export default function App() {
   const [rocrate, setRocrate] = useState<Record<string, unknown> | null>(null);
   const [aiAudit, setAiAudit] = useState<GeminiAuditResult | null>(null);
   const [rightTab, setRightTab] = useState<RightTab>('checks');
+  const tabsRef = useRef<HTMLDivElement | null>(null);
+  const [tabIndicator, setTabIndicator] = useState<{ left: number; width: number }>({ left: 4, width: 0 });
   const [wrapDiff, setWrapDiff] = useState(true);
   const [wrapCode, setWrapCode] = useState(false);
   const [crateView, setCrateView] = useState<'formatted' | 'raw'>('formatted');
@@ -732,6 +734,14 @@ export default function App() {
   const checkCardCount =
     groupedViolations.otherViolations.length + (groupedViolations.subsetItems.length > 0 ? 1 : 0);
 
+  useLayoutEffect(() => {
+    const container = tabsRef.current;
+    if (!container) return;
+    const activeBtn = container.querySelector<HTMLButtonElement>(`[data-tab="${rightTab}"]`);
+    if (!activeBtn) return;
+    setTabIndicator({ left: activeBtn.offsetLeft, width: activeBtn.offsetWidth });
+  }, [rightTab, checkCardCount, report]);
+
   const logoStatus = busy
     ? 'running'
     : execError || (report && !report.passed)
@@ -1269,7 +1279,7 @@ export default function App() {
                         </button>
                         <button
                           type="button"
-                          className="contract-export-btn"
+                          className="contract-export-btn copy-cli-lock-width"
                           title="Copy local diffgate CLI command using this contract"
                           onClick={() => {
                             const cmd = `diffgate run --data "${datasetName}" --script transform.py --contract gate.json --out "verified_${datasetName}" --export-crate ro-crate-metadata.json`;
@@ -1766,10 +1776,21 @@ export default function App() {
               </div>
 
               <div className="tabs-row">
-                <div className="tabs" role="tablist" aria-label="Verification views">
+                <div ref={tabsRef} className="tabs" role="tablist" aria-label="Verification views">
+                  {tabIndicator.width > 0 && (
+                    <span
+                      className="tab-indicator"
+                      aria-hidden="true"
+                      style={{
+                        width: `${tabIndicator.width}px`,
+                        transform: `translateX(${tabIndicator.left}px)`,
+                      }}
+                    />
+                  )}
                   <button
                     type="button"
                     role="tab"
+                    data-tab="checks"
                     aria-selected={rightTab === 'checks'}
                     className={`tab-btn ${rightTab === 'checks' ? 'active' : ''}`}
                     onClick={() => setRightTab('checks')}
@@ -1779,6 +1800,7 @@ export default function App() {
                   <button
                     type="button"
                     role="tab"
+                    data-tab="diff"
                     aria-selected={rightTab === 'diff'}
                     className={`tab-btn ${rightTab === 'diff' ? 'active' : ''}`}
                     onClick={() => setRightTab('diff')}
@@ -1788,6 +1810,7 @@ export default function App() {
                   <button
                     type="button"
                     role="tab"
+                    data-tab="crate"
                     aria-selected={rightTab === 'crate'}
                     className={`tab-btn ${rightTab === 'crate' ? 'active' : ''}`}
                     onClick={() => setRightTab('crate')}
@@ -2128,7 +2151,7 @@ export default function App() {
                         </div>
                         <button
                           type="button"
-                          className="btn btn-ghost btn-sm"
+                          className="btn btn-ghost btn-sm copy-lock-width"
                           onClick={() => {
                             if (!rocrate) return;
                             const text =
