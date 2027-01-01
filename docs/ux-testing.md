@@ -59,5 +59,18 @@ Live browser verification against the production workbench (`1440×900`, Chrome)
 
 ---
 
-## 4. Manual Spot-Check Remaining
+## 4. External User Feedback (Real Audience)
+
+### dev.to — Production Verification & Data Engineering Feedback (Jan 2, 2027)
+- **Validated:** *"The agent grades its own homework"* matches real production AI data corruption; keeping execution browser-local is essential for private scientific data.
+- **Gap #1 (Fixed in `006d6df`):** Exported `ro-crate-metadata.json` listed only `violations` (what failed), not every rule evaluated (including passing ones) or before/after numeric stats. Added **`evaluatedRules`** (all 12 core rules with `pass` / `fail` / `warn` + `violationCount`) and **`numericStats`** straight into `#transform-action` (`13/13` tests passing).
+- **Gap #2 (Roadmap / v2):** Schema invariants catch structural corruption but not subtle semantic drift (e.g. normalizing with the wrong denominator). Candidate v2 upgrade: per-column distribution fingerprints (`count`, `mean`, `std`, quantiles, null-rate, top-k categorical frequencies) with user-declared tolerance bands.
+
+### Reddit `r/bioinformatics` — `Deto` (`PhD | Industry`) & Channel Note (Jan 2, 2027)
+- **Messaging lesson:** Leading with abstract framing (*"trust and control when AI agents edit scientific datasets"*) left a PhD bioinformatician unclear on what the tool actually does. Always lead outreach, README, and demo intros with the **concrete failure** (*"AI script exits 0 but silently drops 6 viral rows and flips a label"*).
+- **Channel note:** `r/bioinformatics` Rule 4 prohibits AI posts; community pointed to **`r/bioinformaticstools`** for future feedback posts.
+
+---
+
+## 5. Manual Spot-Check Remaining
 - **Center ↔ Right split-pane resizer:** synthetic browser automation could not emulate pointer-capture drag across the divider; verify one quick manual drag + double-click reset before recording the demo video.
