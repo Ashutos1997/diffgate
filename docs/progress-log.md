@@ -87,6 +87,7 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
     - Fixed `.check-row.is-pass` vertical centering (`align-items: center; margin-top: 0` on `.check-badge`) to match Paper `03` 1:1.
     - Fixed stale row-count flash when switching datasets (`report?.dataset_name === s.fileName` / `preview?.name === s.fileName`).
     - Logged Mobbin **Entry 17** (`Browserbase`, `Mintlify`, `v0`, `Devin`, `Cursor`, `Vercel`) and shipped 3 final zero-bloat visual refinements in Paper + `web/` (`main @ e9ada1d`): `Run ⌘↵` keycap, bordered diff hunk separator with chevron, and inline mono code pills in `Explain` findings.
+    - Final Day 1 surface depth & polish pass across Paper (`03`, `06`) and `web/src/styles.css`: two-layer pane elevation, tactile primary/secondary button depth, recessed segmented tab track, subtle inset well depth on `.editor-shell` / `.diff-card` / `.crate-card`, and `tabular-nums` + ligatures off on hashes/deltas.
     - Removed all clickable Paper URLs from README & docs (text-only) and attached sole production domain `diffgate-sci.vercel.app` on Vercel (intentionally not yet linked in `README.md`).
 
 ### Locked Decisions
