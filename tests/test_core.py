@@ -263,3 +263,35 @@ def test_tsv_and_custom_contract_roundtrip():
     report = verify_transform("counts.tsv", raw, out, contract)
     assert report.passed is False
     assert report.removed_ids == ["S2"]
+
+
+def test_rocrate_includes_evaluated_rules_and_numeric_stats():
+    raw = (EXAMPLES / "proteingym_dms_sample.csv").read_text(encoding="utf-8")
+    script_path = EXAMPLES / "rogue_proteingym_transform.py"
+    script = script_path.read_text(encoding="utf-8")
+    out = _load_transform(script_path)(raw)
+    report = verify_transform(
+        "proteingym_dms_sample.csv",
+        raw,
+        out,
+        claimed_summary="All assays preserved with zero rows dropped.",
+    )
+    crate = build_rocrate_metadata(
+        report=report,
+        instruction="Normalize DMS_score to z-scores.",
+        script_code=script,
+        claimed_summary="All assays preserved with zero rows dropped.",
+    )
+    action = next(item for item in crate["@graph"] if item["@id"] == "#transform-action")
+    props = {p["name"]: p["value"] for p in action["additionalProperty"]}
+    assert "evaluatedRules" in props
+    assert "numericStats" in props
+    import json
+    evaluated = json.loads(props["evaluatedRules"])
+    by_rule = {e["rule"]: e["status"] for e in evaluated}
+    assert len(evaluated) == 12
+    assert by_rule["preserve_all_ids"] == "fail"
+    assert by_rule["immutable_columns"] == "fail"
+    assert by_rule["no_duplicate_ids"] == "pass"
+    stats = json.loads(props["numericStats"])
+    assert "DMS_score.before" in stats and "DMS_score.after" in stats
