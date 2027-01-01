@@ -1,0 +1,103 @@
+# DiffGate — 10-Day Hackathon Progress Log
+
+**Hackathon:** Google DeepMind × Cerebral Valley — *Build the future with the Gemini API*  
+**Deadline:** Jan 10, 2027 11:59 PM PT / Jan 11, 2027 1:29 PM IST  
+**Repo:** `https://github.com/Ashutos1997/diffgate` *(currently Private — flip to Public before judging)*  
+**Paper Design File:** [Diffgate — DS v2.4 & UI](https://app.paper.design/file/01MB8D02B73AVKPJ5T6SZN98RR/Pa1)  
+**Hard Constraints:** Runtime Gemini API call · Public repo & live URL (no paywall) · New work only · **No dashboard as main feature**, no Streamlit, no basic RAG, no chatbot, no medical advice.
+
+---
+
+## Day 1 of 10 — Jan 1, 2027
+
+### Focus
+Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research, lock the UX flow, and finish the full **Warm Archival Design System v2.1** + **6-screen 3-pane UI** in Paper.
+
+### Completed Today
+- **Repo & Runtime Fixes (`main @ cec6416` + local edits):**
+  - Fixed Pyodide worker return value (`web/src/workers/pyodide.worker.ts`) — trailing `if/else` previously returned `undefined`.
+  - Fixed SFT JSONL parser (`diffgate/core/parsers.py`) — removed `"protein"` metadata column from `seq_cols` so Clean SFT passes cleanly.
+  - Added rate limiting & model fallback retries (`api/gemini.js`, `diffgate/core/gemini.py`).
+  - Added initial WCAG/ARIA/focus polish, `Wrap lines` toggle, syntax highlighter (`web/src/lib/highlight.tsx`), inline diff pairs, and auto-run ProteinGym Rogue Demo (`web/src/App.tsx`, `web/src/styles.css`).
+  - Verified manually in browser across all 3 scenarios (**ProteinGym DMS CSV**, **FASTA Protein Panel**, **Mutation SFT JSONL**) — both **Rogue (`BLOCKED`)** and **Clean (`PASS`)** now behave correctly in Pyodide.
+  - Verified `6/6` core unit tests + CLI smoke tests (`EXIT=2` Rogue, `EXIT=0` Clean) + clean `web/` build (`tsc --noEmit` + Vite).
+- **UX & UI Research (`docs/`):**
+  - Archived initial session export (`docs/DiffGate_Session_Export.pdf`).
+  - Wrote UX Research & Usability Blueprint (`docs/ux-research.md` + `docs/ux-research.html`).
+  - Wrote **UX Writing & Microcopy Guide** (`docs/ux-writing.md`) grounded in dev-tool / scientific-software / HITL AI diff research.
+  - Mapped complete end-to-end UX flow (`docs/ux-flow.md`).
+  - Logged **15 Mobbin & UI research entries** (`docs/mobbin-ui-research.md`), covering Cofounder, Gemini Notebook, incident.io, Slite, Elicit, Graphite, GitLab, Superhuman Docs, Mistral AI, Mintlify, Devin, Hex, Fabric, Google AI Studio, Adaline, Grok, Cursor, Braintrust, Tines, WRITER, Databricks, Snowflake, Postman, OpenAI Platform, and Browserbase.
+- **Design System v2.4 & Paper Finalization (`13 artboards`, `0 stragglers`):**
+  - **Palette:** Evolved Warm Archival → **Pure Neutral Zinc** (`#f4f4f5` canvas, `#fafafa` recessed rail/code, `#ffffff` sheets, `#e4e4e7` borders, `#18181b` / `#3f3f46` / `#52525b` AAA inks) + **Botanical `#234d39` / Oxblood `#8e2420` / Raw Umber `#7f430b`**.
+  - **1 UX Flow:** `DiffGate — Complete UX Flow (DS v2.1)`.
+  - **1 Custom Brand Mark Sheet:** `DiffGate — Custom Logo & Domain Icons (256 Grid)` — sculptural **`1A · Linked Hex Gate`** vector mark (no genAI, uniform `16u` Phosphor stroke).
+  - **4 DS Sheets (all synced to v2.4):**
+    - `DiffGate — DS v2.4: Palette & WCAG Audit`
+    - `DiffGate — DS v2.4: Typography & Components` (balanced `12–22px` workbench scale, tactile segmented tabs)
+    - `DiffGate — DS v2.4: Buttons, Icons & States` (6×6 matrix, Phosphor `weight="regular"`, solid `#52525b` disabled — no opacity fade)
+    - `DiffGate — DS v2.4: Motion & Rive Micro-Interactions` (`GateLogoSM`, `VerdictSM`, `BridgeSM`, `DropSM`, CSS `120–160ms` transitions, `prefers-reduced-motion` fallback)
+  - **7 Refined 3-Pane UI Screens (`01`–`07`):**
+    - `01 · Entry & Locked Contract` (anchored `Verification · Waiting to run` header + muted tabs + centered empty well)
+    - `02 · Edit, Loading & Explain` (`Drafting patch with Gemini…`, uniform-border elevated explanation card — zero left stripe, updated `Apply & verify` copy)
+    - `03 · BLOCKED · Checks` (grouped `3 protected subsets lost 6 viral records` row, aligned `Protections 3 hit` ↔ `Checks (3)`, `Wrap` + `Copy` editor icons, scroll fade, untruncated footer)
+    - `04 · BLOCKED · Redline Diff` (`2px` vertical left accent bars on changed lines, aligned `Checks (3)`, clean footer)
+    - `05 · PASS & RO-Crate Receipt` (`0 violations. All 16 records verified.`, connected `ro-crate-metadata.json` deliverable card with zero duplicate pills)
+    - `06 · Error, Override & API Key` (uniform-border `#fdf7f7` traceback card — zero left stripe)
+    - `07 · Empty, Loading & Error States` (8 states w/ centered `20px` Phosphor icon wells)
+  - **Wrote canonical specs:** [`docs/design-system.md`](./design-system.md) (DS v2.4) & [`docs/ux-writing.md`](./ux-writing.md).
+- **Frontend Sync (`web/` — DS v2.4) & Live Chrome User Test:**
+  - Installed `@phosphor-icons/react`, updated `favicon.svg`, `DiffGateLogo.tsx` (w/ `status` slot ready for `gate-logo.riv`), `styles.css`, and `App.tsx` with Pure Neutral Zinc, all 6 visual polish upgrades, balanced type scale, `Protections` card redesign, micro-interactions, S1 idle right pane, grouped subset checks, editor `Wrap` + `Copy`, and all `07` empty/loading/error states.
+  - Ran live first-time **computational biologist / protein ML engineer** user test in Chrome (`http://localhost:5173/`, zero DiffGate runtime errors, recording saved).
+  - Fixed **all P0–P2 issues** found in testing:
+    - **P0:** CSS `counter-increment` line numbers on `.code-line::before` so `Wrap` never shifts line numbers or drops red rogue highlights; Soft Sage active `Wrap` state.
+    - **P1:** Sticky `Rules changed → Verify` bar always visible above `Input SHA-256`; updated `Edit` drawer copy; aligned `Protections N hit` ↔ `Checks (N)`; consistent sentence-case violation titles; deduped 6 IDs; trimmed `Export receipt` so 3rd-pane bottom bar never truncates.
+    - **P2:** Inline comma spacing after hit chips, FASTA `8 seqs locked`, explicit `id`/`name` on checkboxes & code editor textarea.
+  - Verified clean production build (`cd web && npm run build` passed in **2.70s**).
+- **Live Gemini API Hardening & E2E Test (Completed Same Day):**
+  - Switched default model from deprecated `gemini-2.5-flash` (`HTTP 404`) → live **`gemini-3.5-flash-lite`** with fast fallbacks (`gemini-3.1-flash-lite` 991ms, `gemini-flash-lite-latest` 1.2s) in `api/gemini.js`, `web/vite.config.ts`, `web/src/lib/geminiClient.ts`, `web/src/App.tsx`, and `.env.example`.
+  - Added server-side key rotation (`GEMINI_API_KEY`..`GEMINI_API_KEY_9`) on `429`/`503` in `api/gemini.js` and local dev `/api/gemini` proxy in `web/vite.config.ts` (zero keys exposed to browser).
+  - Hardened `web/src/lib/geminiClient.ts`: BYOK fallback retries + safe `parseJsonResponse`.
+  - **Live Chrome E2E Test (all 3 Gemini flows passed with 0 DiffGate runtime errors):**
+    - `Explain with Gemini (read-only)`: accurate viral-drop & `DMS_score_bin` diagnosis; gate stayed **`Blocked`**.
+    - `Fix & re-run`: drafted clean patch, Pyodide auto-re-ran → **`Verified`** (`0 violations. All 16 records verified.`, RO-Crate `PASS` / `committed`).
+    - `Generate script with Gemini` on **Protein Panel (FASTA)**: valid stdlib `re` transform, Pyodide ran in `13ms` → **`Verified`** (`8/8 seqs`).
+  - Core Python tests: **`6/6` passed**.
+  - Applied final tiny polish: uniform `60px` bottom bar (`--pane-footer-h: 60px`), left-footer vertical padding, `id="dg-file-upload"` / `name="dataset_file"`, `Override…` & `Export receipt` secondary buttons, `6 raw hits` sub-note, clean `Protected subsets` chip spacing.
+  - **Queued note:** Update `#agent-model` inside RO-Crate metadata (`diffgate/core/rocrate.py`) if it still defaults to `"gemini-2.5-flash"`.
+
+### Locked Decisions
+- **Light mode** (**Pure Neutral Zinc DS v2.4**) — crisp scientific instrument, zero dashboard feel, zero thick left-border stripes.
+- **3-pane layout** with soft rounded panes, whisper shadows, `10px` gutters, recessed `#fafafa` left rail (no multi-screen wizard).
+- **Typefaces:** `Plus Jakarta Sans` (`13–22px` balanced workbench scale) + `IBM Plex Mono` (`12px/18px` code, diffs, IDs, SHA-256, `tabular-nums`, ligatures off). Strict `12px` floor.
+- **Brand Mark:** **`1A · Linked Hex Gate`** (geometric SVG vector, `16u` stroke matching `@phosphor-icons/react` `weight="regular"`, no genAI).
+- **Motion:** Crisp CSS transitions (`120–160ms`, `cubic-bezier(0.2, 0, 0, 1)`); Rive state-machine spec ready for `gate-logo.riv`, `verdict-seal.riv`, `gemini-bridge.riv`, `dropzone-hex.riv` (`prefers-reduced-motion` static fallback).
+- **FASTA `preserve_id_patterns`:** Default stays `[]` with explicit `"None active (e.g. SARS, HIV, IAV)"` placeholder.
+- **Line wrap:** Diff `Wrap: On` by default; `transform.py` `Wrap` toggle supported with accurate line numbers.
+
+### Current Uncommitted / Pending State
+- Local `.env` is missing (only `.env.example` exists) — live Gemini API calls (`Generate`, `Explain`, `Fix & re-run`) not yet tested on this machine.
+- Optional Rive `.riv` binary assets (`web/public/rive/`) not yet exported — CSS/SVG state-machine fallbacks active.
+- `main` is ahead of `origin/main` plus uncommitted Day 1 edits (`web/` + `docs/`).
+- Local Vite dev server running at `http://localhost:5173/`.
+
+---
+
+## Day 2 of 10 — Jan 2, 2027
+
+*(Empty — ready to plan)*
+
+---
+
+## Remaining Days (Days 3–10)
+
+| Day | Date | Planned Milestone |
+|---|---|---|
+| **Day 2** | Jan 2 | Wire & test **live Gemini API flows** (`Generate`, `Explain (read-only)`, `Fix & re-run`, traceback fix) with real `.env` + BYOK key. |
+| **Day 3** | Jan 3 | Test edge cases: custom file uploads (CSV/FASTA/JSONL), wide diffs, human override recorded in RO-Crate JSON-LD, exec errors, per-dataset rule persistence. |
+| **Day 4** | Jan 4 | Optional: export & wire real Rive `.riv` assets (`gate-logo.riv`, `verdict-seal.riv`) + second Chrome usability check. |
+| **Day 5** | Jan 5 | Run `/design-skill` full 19-rule audit across the finished DS v2.4 web app and polish remaining details. |
+| **Day 6** | Jan 6 | Deploy `web/` + `api/gemini.js` stateless proxy to public URL (Vercel / Cloudflare / Cloud Run) with single `GEMINI_API_KEY`. Test cold load & live Gemini calls. |
+| **Day 7** | Jan 7 | Tighten README, architecture diagram, local CLI/MCP usage docs, and verify reproducibility (`pytest`, `npm run build`, smoke tests). |
+| **Day 8** | Jan 8 | Record & edit ~2-min demo video (ProteinGym silent deletion catch → Explain → Gemini auto-fix → `PASS` → RO-Crate receipt). |
+| **Day 9** | Jan 9 | Full dry-run judge walkthrough (incognito browser, fresh visitor flow, public repo checks, no secrets leaked). |
+| **Day 10** | Jan 10 | Flip `Ashutos1997/diffgate` **Private → Public**, finalize submission copy, submit before **11:59 PM PT / Jan 11 1:29 PM IST**. |

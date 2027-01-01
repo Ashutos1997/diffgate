@@ -26,10 +26,20 @@ export default async function handler(req, res) {
     return;
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  const apiKeys = [
+    process.env.GEMINI_API_KEY,
+    process.env.GEMINI_API_KEY_2,
+    process.env.GEMINI_API_KEY_3,
+    process.env.GEMINI_API_KEY_4,
+    process.env.GEMINI_API_KEY_5,
+    process.env.GEMINI_API_KEY_6,
+    process.env.GEMINI_API_KEY_7,
+    process.env.GEMINI_API_KEY_8,
+    process.env.GEMINI_API_KEY_9,
+  ].filter(Boolean);
+  if (apiKeys.length === 0) {
     res.status(503).json({
-      error: 'Server GEMINI_API_KEY is not configured. Use the API Key button in the UI to supply your own key.',
+      error: 'Server GEMINI_API_KEY is not configured. Use the API key button in the UI to supply your own key.',
     });
     return;
   }
@@ -37,37 +47,45 @@ export default async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
     const allowedModels = new Set([
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-flash-latest',
+      'gemini-flash-lite-latest',
+      'gemini-3.1-flash-lite',
       'gemini-2.5-flash',
       'gemini-2.5-flash-lite',
       'gemini-2.5-pro',
-      'gemini-3.5-flash-lite',
-      'gemini-3.5-flash',
-      'gemini-2.0-flash',
     ]);
-    const preferred = allowedModels.has(body?.model) ? body.model : 'gemini-2.5-flash';
+    const preferred = allowedModels.has(body?.model) ? body.model : 'gemini-3.5-flash-lite';
     const candidates = Array.from(
-      new Set([preferred, 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash']),
+      new Set([preferred, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest']),
     );
 
     let lastStatus = 502;
     let lastText = '';
     for (const model of candidates) {
-      const upstream = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body?.payload || {}),
-        },
-      );
-      lastStatus = upstream.status;
-      lastText = await upstream.text();
-      if (upstream.ok) {
-        res.status(200).setHeader('Content-Type', 'application/json').send(lastText);
-        return;
+      for (const apiKey of apiKeys) {
+        const upstream = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body?.payload || {}),
+          },
+        );
+        lastStatus = upstream.status;
+        lastText = await upstream.text();
+        if (upstream.ok) {
+          res.status(200).setHeader('Content-Type', 'application/json').send(lastText);
+          return;
+        }
+        // Try next model on 404; try next key on 429/503
+        if (upstream.status === 404) break;
+        if (![429, 503].includes(upstream.status)) {
+          res.status(lastStatus).setHeader('Content-Type', 'application/json').send(lastText);
+          return;
+        }
       }
-      // Retry on transient overload / rate limits / unavailable model
-      if (![429, 503, 404].includes(upstream.status)) break;
     }
     res.status(lastStatus).setHeader('Content-Type', 'application/json').send(lastText);
   } catch (err) {

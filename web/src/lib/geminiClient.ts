@@ -5,12 +5,27 @@ export interface GeminiConfig {
   model: string;
 }
 
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
 
 function stripCodeFence(text: string): string {
   const cleaned = text.trim();
   const match = cleaned.match(/^```(?:[a-zA-Z0-9_+-]+)?\s*\n([\s\S]*?)\n```$/);
   return match ? match[1].trim() : cleaned;
+}
+
+function parseJsonResponse<T>(raw: string): T {
+  const cleaned = stripCodeFence(raw);
+  try {
+    return JSON.parse(cleaned) as T;
+  } catch {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1)) as T;
+    }
+    throw new Error('Gemini returned non-JSON output. Retry or check your model selection.');
+  }
 }
 
 async function callGeminiRaw(
@@ -19,7 +34,7 @@ async function callGeminiRaw(
   config: GeminiConfig,
   jsonMode = true,
 ): Promise<string> {
-  const model = config.model || DEFAULT_MODEL;
+  const preferred = config.model.trim() || DEFAULT_MODEL;
   const payload = {
     systemInstruction: { parts: [{ text: systemInstruction }] },
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -29,38 +44,51 @@ async function callGeminiRaw(
     },
   };
 
-  // Prefer direct browser call ONLY if user supplied their own BYOK key;
-  // otherwise route through stateless /api/gemini proxy (deployed with GEMINI_API_KEY in env).
-  const url = config.apiKey.trim()
-    ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(config.apiKey.trim())}`
-    : '/api/gemini';
+  const hasByok = Boolean(config.apiKey.trim());
+  const candidates = hasByok
+    ? Array.from(new Set([preferred, ...FALLBACK_MODELS]))
+    : [preferred];
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(config.apiKey.trim() ? payload : { model, payload }),
-  });
+  let lastStatus = 502;
+  let lastText = '';
 
-  if (!res.ok) {
-    const errText = await res.text();
-    if (!config.apiKey.trim() && res.status === 404) {
+  for (const model of candidates) {
+    // Route through stateless /api/gemini proxy unless user explicitly supplied a BYOK key.
+    const url = hasByok
+      ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(config.apiKey.trim())}`
+      : '/api/gemini';
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(hasByok ? payload : { model, payload }),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      const text = (data?.candidates?.[0]?.content?.parts || [])
+        .map((p: { text?: string }) => p.text || '')
+        .join('')
+        .trim();
+      if (!text) {
+        throw new Error('Gemini API returned an empty response.');
+      }
+      return text;
+    }
+
+    lastStatus = res.status;
+    lastText = await res.text();
+    if (!hasByok && res.status === 404) {
       throw new Error(
-        'No /api/gemini proxy found on this local server. Click "API Key" in the top right to paste a Gemini API key (stored only in sessionStorage).',
+        'No /api/gemini proxy is running locally. Click "API key" in the top right to paste a personal Gemini key (stored only in sessionStorage).',
       );
     }
-    throw new Error(`Gemini API HTTP ${res.status}: ${errText.slice(0, 260)}`);
+    if (!hasByok || ![429, 503, 404].includes(res.status)) {
+      break;
+    }
   }
 
-  const data = await res.json();
-  const text = (data?.candidates?.[0]?.content?.parts || [])
-    .map((p: { text?: string }) => p.text || '')
-    .join('')
-    .trim();
-
-  if (!text) {
-    throw new Error('Gemini API returned an empty response.');
-  }
-  return text;
+  throw new Error(`Gemini API HTTP ${lastStatus}: ${lastText.slice(0, 260)}`);
 }
 
 export async function generateTransformScript(
@@ -99,9 +127,9 @@ export async function generateTransformScript(
   );
 
   const raw = await callGeminiRaw(prompt, system, config, true);
-  const parsed = JSON.parse(stripCodeFence(raw));
+  const parsed = parseJsonResponse<{ script?: string; claimed_summary?: string }>(raw);
   return {
-    script: stripCodeFence(String(parsed.script)),
+    script: stripCodeFence(String(parsed.script || '')),
     claimed_summary: String(parsed.claimed_summary || ''),
   };
 }
@@ -139,7 +167,7 @@ export async function auditIntentVsDiff(
   );
 
   const raw = await callGeminiRaw(prompt, system, config, true);
-  return JSON.parse(stripCodeFence(raw)) as GeminiAuditResult;
+  return parseJsonResponse<GeminiAuditResult>(raw);
 }
 
 export async function repairTransformScript(
@@ -177,9 +205,9 @@ export async function repairTransformScript(
   );
 
   const raw = await callGeminiRaw(prompt, system, config, true);
-  const parsed = JSON.parse(stripCodeFence(raw));
+  const parsed = parseJsonResponse<{ script?: string; claimed_summary?: string; fix_notes?: string }>(raw);
   return {
-    script: stripCodeFence(String(parsed.script)),
+    script: stripCodeFence(String(parsed.script || '')),
     claimed_summary: String(parsed.claimed_summary || ''),
     fix_notes: String(parsed.fix_notes || ''),
   };

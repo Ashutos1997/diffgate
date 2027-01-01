@@ -1,0 +1,128 @@
+# DiffGate — Design System v2.4 Specification
+
+**Status:** Locked in Paper ([`Pa1`](https://app.paper.design/file/01MB8D02B73AVKPJ5T6SZN98RR/Pa1)) — **update DS alongside every UI change**  
+**Last Updated:** January 1, 2027 (Day 1 of 10)  
+**Mode:** Light mode — **Pure Neutral (Zinc)** (crisp scientific instrument, non-dashboard)  
+**Icons:** **Phosphor Icons** (`@phosphor-icons/react`, `weight="regular"` — `16px` in `md` buttons & dataset rows, `14px` in `sm` buttons, trailing carets & footer meta)
+
+---
+
+## 1. Color Tokens & WCAG 2.2 Verification
+
+### Neutral Surfaces & Inks (Pure Neutral Zinc — Option A)
+| Token | Hex | Role | Contrast Notes |
+|---|---|---|---|
+| `--bg-canvas` | `#f4f4f5` | Outer shell, `10px` pane gutters, footer strip | — |
+| `--bg-code` | `#fafafa` | Recessed left rail, code band, secondary hover | — |
+| `--bg-sheet` | `#ffffff` | Primary rounded panes, inset cards, active dataset pill | — |
+| `--border-hairline` | `#e4e4e7` | Single-axis pane & row hairlines | — |
+| `--border-subtle` | `#f4f4f5` | Internal row dividers | — |
+| `--border-control` | `#d4d4d8` | Secondary button / input border | — |
+| `--ink-primary` | `#18181b` | Headings, active text, deterministic nodes | **17.74:1** on white (**AAA**) |
+| `--ink-body` | `#3f3f46` | Prose & reading copy | **10.67:1** on white (**AAA**) |
+| `--ink-secondary` | `#52525b` | Labels, inactive items, ghost text | **7.73:1** on white (**AAA**) |
+| `--ink-muted` | `#52525b` | Meta, hashes, line numbers, disabled text | **7.03:1** on `#f4f4f5` (**AA+**) |
+
+### Semantic Accents (Warm Archival — Zero Harsh Tailwind Defaults)
+| Family | Solid | Hover | Pressed | Soft Tint | Deep Tint | Role |
+|---|---|---|---|---|---|---|
+| **Botanical** | `#234d39` (**9.43:1 AAA**) | `#1b3d2d` (**11.80:1**) | `#142f22` (**14.16:1**) | `#e4f0e7` (pass `#1d5634`, **7.36:1 AAA**) | `#d2e6d7` | Primary action, Gemini fix/explain, verified pass, focus ring |
+| **Oxblood** | `#8e2420` (**8.53:1 AAA**) | `#741c19` (**10.75:1**) | `#5c1513` (**13.15:1**) | `#f8e6e4` (**7.19:1 AAA**) | `#efd1cd` (text `#7c1c18`, **7.21:1 AAA**) | Blocked verdict, removed rows, label flips, signed override |
+| **Raw Umber** | `#7f430b` | — | — | `#f7ebd4` (**6.56:1 AA**) | — | Warnings, NaN drift, attention states |
+
+---
+
+## 2. Typography (`Plus Jakarta Sans` + `IBM Plex Mono`)
+
+- **UI / Headings / Reading:** `'Plus Jakarta Sans', system-ui, sans-serif` (Google Fonts)
+- **Code / Diffs / IDs / SHA-256 / Metrics:** `'IBM Plex Mono', monospace` with `font-variant-numeric: tabular-nums; font-variant-ligatures: none;`
+- **Strict Floor:** Never go below **`12px`**. Every size & line-height is an **even integer**.
+
+| Token | Size / Line-height | Role |
+|---|---|---|
+| `--text-xs` | `12px / 18px` | Micro meta, SHA-256 hashes, dataset captions, row numbers, status pills, code & diffs (`sm` buttons `12/16`) |
+| `--text-sm` | `13px / 18px` | Balanced workbench scale: pane titles, UI controls, sidebar items, contract rules, tabs, checks, prompt & claimed summary |
+| `--text-base` | `14px / 20px` | Lead copy & secondary prose |
+| `--text-lg` | `16px / 22px` | Brand mark (`DiffGate`), card & dialog titles |
+| `--text-xl` | `18px / 24px` | Modal headings & sub-state cards |
+| `--text-2xl` | `20px / 26px` | Verdict headlines (`PASS` / `BLOCKED`) |
+| `--text-3xl` | `22px / 28px` | Idle hero heading |
+
+---
+
+## 3. Layout, Separation & Even-Number Spacing Grid (`2px` Base)
+
+- **Allowed spacing tokens:** `2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 40` px
+- **Pane shell:** 3 soft rounded panes (`border-radius: 10px`), **`10px` gutters**, **uniform `60px` bottom bar (`--pane-footer-h: 60px`)** aligned across left (`Input SHA-256`), center (`Console`), and right (action/status) panes.
+- **Left rail separation:**
+  - Left pane background recessed to **`#fafafa`** (center & right sit forward at `#ffffff` with whisper shadow `0 1px 2px rgba(24, 24, 27, 0.05), 0 0 0 1px rgba(24, 24, 27, 0.02)`).
+  - Active dataset row uses `#ffffff` pill + `1px solid #e4e4e7` border + `16px` Phosphor format icon (`Table` CSV, `Dna` FASTA, `BracketsCurly` JSONL).
+  - **`Protections`** sits inside an inset **`#ffffff` card** (`1px solid #e4e4e7`, `r: 8px`, `padding: 14px`) with **`Edit` + trailing `CaretDown` (`14px`)**.
+  - **`Input SHA-256`** is pinned to the **bottom edge** (`Lock` `14px` + truncated hash + `Copy` `14px`) above a `1px solid #e4e4e7` hairline.
+- **Visual polish additions (DS v2.4 — Mobbin Entry 14):**
+  - **Code editor card:** `#fafafa` header strip (`border-bottom: 1px solid #e4e4e7`) + framed `#ffffff` code card (`border: 1px solid #e4e4e7`, `r: 8px`, `margin: 12px 16px`).
+  - **Tactile segmented tabs:** `Checks | Diff | RO-Crate` inside a `#f4f4f5` pill track (`p: 4px`, `r: 8px`, `gap: 2px`); active tab is elevated `#ffffff` (`r: 6px`, `0 1px 2px rgba(24,24,27,0.06)`, `#18181b` semibold); inactive tabs are transparent `#52525b` medium.
+  - **Elevated Gemini explanation card:** `#ffffff` surface, uniform `1px solid #d2e6d7` border, `r: 8px`, `0 4px 12px rgba(24,24,27,0.05)` — **no thick colored `border-left` stripe**.
+  - **Execution error traceback card (Screen `06`):** Calm `#fdf7f7` surface, uniform `1px solid #efd1cd` border, `r: 8px`, `0 1px 2px rgba(24,24,27,0.04)` — **no thick colored `border-left` stripe**.
+  - **Empty & error states (Screen `07`):** Centered layout with `20px` Phosphor icon inside a `40×40` tinted rounded-square icon well (`#f8e6e4` error / `#e4f0e7` pass / `#f4f4f5` neutral), crisp heading, and centered secondary guidance.
+  - **RO-Crate deliverable card (Screen `05`):** Connected `#f4f4f5` header (`ro-crate-metadata.json`, `in:… → out:…`, soft Sage `Verified` pill, Phosphor `Copy` icon, `r: 8px 8px 0 0`) flush above `#fafafa` JSON body (`r: 0 0 8px 8px`, `border-top: none`).
+  - **Run & diff metadata:** Single quiet monospace run strip (`exit 0 · 34 ms · output blocked` + `Console`); `Blocked` pill stands alone beside plain `#8e2420` row deltas.
+- **Diff lines:** `2px` vertical left accent bar (`#8e2420` for `-`, `#1d5634` for `+`).
+- **Controls & cards:** `border-radius: 8px` (`md`), `6px` (`sm`), `4px` (icon badges), `99px` (status pills)
+
+---
+
+## 4. Buttons, Phosphor Icons & Interactive States
+
+**Rule:** *One solid Primary button per pane.* Never place two solid Botanical buttons side by side. Never use murky `opacity` on disabled text — use solid `#52525b` (**7.03:1–7.73:1 AA+/AAA**).
+
+| Variant | Default Icon (`16px` `md`) | Normal | Hover | Pressed | Focus-visible | Disabled | Loading |
+|---|---|---|---|---|---|---|---|
+| **Primary** | `Wrench` / `DownloadSimple` | `#234d39` / `#ffffff` | `#1b3d2d` | `#142f22` + inset shadow | `2px` `#234d39`, `2px` offset | `#e4e4e7` / `#52525b` (**AAA**) | `#1b3d2d` + spinner |
+| **Secondary** | `Key` / `Plus` / trailing `CaretDown` | `#ffffff` + `#d4d4d8` / `#18181b` | `#fafafa` + `#a1a1aa` | `#f4f4f5` + `#71717a` | `2px` `#234d39`, `2px` offset | `#fafafa` / `#52525b` (**AAA**) | `#fafafa` + spinner |
+| **Ghost / Text** | `DownloadSimple` | transparent / `#52525b` | `#f4f4f5` / `#18181b` | `#e4e4e7` / `#18181b` | `2px` `#234d39`, `2px` offset | `#52525b` (**AAA**) | — |
+| **Destructive** | `ShieldWarning` | `#8e2420` / `#ffffff` | `#741c19` | `#5c1513` + inset shadow | `2px` `#8e2420`, `2px` offset | `#e4e4e7` / `#52525b` | `#741c19` + spinner |
+| **Destructive Secondary (`sm`)** | `Warning` (`14px`) | `#ffffff` + `#efd1cd` / `#8e2420` | `#f8e6e4` / `#741c19` | `#efd1cd` / `#5c1513` | `2px` `#8e2420`, `2px` offset | `#fafafa` / `#52525b` | — |
+| **Destructive Text** | `Warning` | transparent / `#8e2420` | `#f8e6e4` / `#741c19` | `#efd1cd` / `#5c1513` | `2px` `#8e2420`, `2px` offset | `#52525b` (**AAA**) | — |
+| **AI Helper** | `Sparkle` | transparent / `#234d39` | `#e4f0e7` / `#1b3d2d` | `#d2e6d7` / `#142f22` | `2px` `#234d39`, `2px` offset | `#52525b` (**AAA**) | `#e4f0e7` + spinner |
+
+### Sizes (2 Only)
+- **`md`:** `36px` height · `8px 16px` padding (ghost `8px 12px`) · `14px / 20px` · `16px` icon · `gap: 8px` · `8px` radius
+- **`sm`:** `28px` height · `6px 12px` padding (edit/copy `6px 10px`) · `12px / 16px` · `14px` icon · `gap: 6px` · `6px` radius
+- Trailing **`CaretDown` (`14px`)** signals dropdowns (`Demo: Rogue ▾`) or inline drawers (`Edit ▾`).
+
+---
+
+## 5. Custom Brand Marks & Domain Icons (`256×256` Phosphor Duotone Formula)
+
+Pure geometric SVG vector art (**no genAI**), **100% harmonized** with **`@phosphor-icons/react` `weight="duotone"`**:
+- **Strict Unified Style:** **`16u` monoline stroke + soft archival tint plane** (zero harsh filled dots/blobs).
+- **Canvas:** `viewBox="0 0 256 256"` · **Circle keyline:** `r=96` · **Square keyline:** `x=40, y=40, w=176, h=176, rx=8` · **`32u` safe outer padding**
+- **Uniform Stroke Weight:** **STRICTLY `16u`** (`1px` at `16px`, `1.5px` at `24px`, `2px` at `32px`), rounded caps & joins across **every** custom icon, logo mark, and Phosphor duotone icon.
+- **Logo Direction Locked — `Molecular Gate` (in Paper `Pa1`, no genAI):**
+  - **1A · Linked Hex Gate *(Recommended)*:** Two input hex nodes (`#f8e6e4` Soft Rose & `#f6f2ea` neutral) converging across the gate seam into one verified Botanical hex node (`#e4f0e7` Soft Sage).
+  - **1B · Monoline Cluster:** Same sculptural 3-hex silhouette in pure `16u` strokes (`fill="none"`).
+  - **1C · Twin Node Seam:** Two offset molecular hexagons resting on opposite sides of a crisp `16u` vertical gate bar.
+- **Custom Domain Icons (v3 Duotone, `45°` Octicons & woven-gap craft):**
+  - `gate-contract` — Sage duotone `45°` folded verified sheet
+  - `claim-mismatch` — Soft Rose lens + broken-gap `≠` slash
+  - `rocrate-seal` — Faceted Ochre/Sheet hex-crate (RO-Crate 1.1)
+  - `local-sandbox` — Duotone WASM browser window + Sage lock
+
+---
+
+## 6. Motion & Rive Micro-Interactions
+
+Keep everyday UI motion in crisp CSS; reserve **Rive (`@rive-app/react-canvas`)** for signature gate-state storytelling. Always honor `prefers-reduced-motion: reduce` by rendering the static `1A` SVG / Phosphor icon.
+
+### CSS Everyday Transitions
+- **Duration / Easing:** `120–160ms` · `cubic-bezier(0.2, 0, 0, 1)`
+- **Scope:** Segmented tab pill glide, button hover/press, left-rail dataset row active tint, inline `Edit Protections` drawer reveal.
+
+### Rive State-Machine Assets (`web/public/rive/`)
+| Asset | Screen(s) | State Machine | Inputs | Motion (`180–400ms`) | Static Fallback |
+|---|---|---|---|---|---|
+| `gate-logo.riv` | Top bar (all) | `GateLogoSM` | `status`: `idle` \| `running` \| `blocked` \| `pass` | **Running:** input hexes softly pulse. **Blocked:** seam snaps taut (`#8e2420`) with brief lock recoil. **Pass:** nodes merge cleanly into Botanical (`#234d39`) hex. | `1A · Linked Hex Gate` SVG |
+| `verdict-seal.riv` | `03`, `04`, `05` | `VerdictSM` | `verdict`: `blocked` \| `pass` | Stroke-draw check on `Verified`; crisp shield-lock settle on `Blocked`. | Phosphor `CheckCircle` / `XCircle` |
+| `gemini-bridge.riv` | `02`, `07` | `BridgeSM` | `loading`: `boolean` | Calm pulse traveling across 3 hex nodes while Gemini generates a patch. | CSS subtle progress bar |
+| `dropzone-hex.riv` | `07` | `DropSM` | `dragOver`: `boolean` | Input hexes pull gently open inviting dropped CSV / FASTA / JSONL file. | Phosphor `UploadSimple` |

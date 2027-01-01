@@ -1,17 +1,34 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertOctagon,
-  CheckCircle2,
-  Download,
-  FileCode2,
-  KeyRound,
+  BracketsCurly,
+  CaretDown,
+  CaretRight,
+  Check,
+  Clock,
+  Copy,
+  Dna,
+  DownloadSimple,
+  Equals,
+  FileCode,
+  FileText,
+  FileX,
+  Key,
   Lock,
+  PencilSimple,
   Play,
-  ShieldCheck,
-  Sparkles,
-  Upload,
+  Plus,
+  ShieldWarning,
+  Sparkle,
+  Table,
+  TextAlignLeft,
+  UploadSimple,
+  Warning,
+  WarningCircle,
   Wrench,
-} from 'lucide-react';
+  X,
+  XCircle,
+} from '@phosphor-icons/react';
+import { DiffGateLogo } from './components/DiffGateLogo';
 import { DEMO_SCENARIOS } from './scenarios';
 import {
   auditIntentVsDiff,
@@ -19,6 +36,11 @@ import {
   repairTransformScript,
   type GeminiConfig,
 } from './lib/geminiClient';
+import {
+  highlightPythonLine,
+  isSuspiciousCodeLine,
+  renderInlineDiffLine,
+} from './lib/highlight';
 import type {
   DemoScenario,
   GateContract,
@@ -27,12 +49,19 @@ import type {
   VerificationReport,
 } from './types';
 
-type RightTab = 'diff' | 'violations' | 'crate';
+type RightTab = 'checks' | 'diff' | 'crate';
+type DemoPreset = 'rogue' | 'clean' | 'custom';
 
 interface WorkerRequest {
   resolve: (value: any) => void;
   reject: (err: Error) => void;
 }
+
+const SHORT_NAMES: Record<string, { title: string; fmt: string; unit: string }> = {
+  proteingym: { title: 'ProteinGym DMS', fmt: 'CSV', unit: 'rows' },
+  fasta: { title: 'Protein Panel', fmt: 'FASTA', unit: 'seqs' },
+  sft_jsonl: { title: 'Mutation SFT', fmt: 'JSONL', unit: 'rows' },
+};
 
 function downloadFile(name: string, content: string, mime = 'text/plain;charset=utf-8') {
   const blob = new Blob([content], { type: mime });
@@ -44,45 +73,108 @@ function downloadFile(name: string, content: string, mime = 'text/plain;charset=
   URL.revokeObjectURL(url);
 }
 
+function formatViolationTitle(rule: string): string {
+  switch (rule) {
+    case 'preserve_all_ids':
+      return 'Record IDs disappeared';
+    case 'no_duplicate_ids':
+      return 'Duplicate record IDs';
+    case 'preserve_sequence_lengths':
+      return 'Sequence lengths changed';
+    case 'immutable_columns':
+      return 'Locked column modified';
+    case 'claim_vs_diff_contradiction':
+      return 'Claim contradicts verified diff';
+    case 'allowed_alphabet':
+      return 'Disallowed sequence characters';
+    default: {
+      const text = rule.replace(/_/g, ' ');
+      return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+    }
+  }
+}
+
+function formatHeadline(report: VerificationReport): string {
+  if (report.passed) return `0 violations. All ${report.row_count_after} records verified.`;
+  const parts: string[] = [];
+  if (report.row_delta < 0) {
+    const n = Math.abs(report.row_delta);
+    parts.push(`${n} protected ${report.dataset_format === 'fasta' ? 'sequence' : 'record'}${n === 1 ? '' : 's'} disappeared`);
+  }
+  const hasLabelFlip = report.violations.some((v) => v.rule === 'immutable_columns');
+  if (hasLabelFlip) {
+    parts.push('a locked label changed');
+  }
+  const hasSeqTrim = report.violations.some((v) => v.rule === 'preserve_sequence_lengths');
+  if (hasSeqTrim) {
+    parts.push('sequence lengths changed');
+  }
+  if (parts.length === 0) {
+    return `${report.blocking_count} blocking check${report.blocking_count === 1 ? '' : 's'} failed.`;
+  }
+  const joined = parts.length === 1 ? parts[0] : `${parts[0]}, and ${parts.slice(1).join(', ')}`;
+  return `${joined.charAt(0).toUpperCase()}${joined.slice(1)}.`;
+}
+
 export default function App() {
   const workerRef = useRef<Worker | null>(null);
   const reqIdRef = useRef(0);
   const pendingRef = useRef<Map<number, WorkerRequest>>(new Map());
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const autoRanRef = useRef(false);
 
   const [pyReady, setPyReady] = useState(false);
-  const [pyStatus, setPyStatus] = useState('Loading Pyodide WASM...');
+  const [pyStatus, setPyStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [activeScenarioId, setActiveScenarioId] = useState<string>(DEMO_SCENARIOS[0].id);
+  const [demoPreset, setDemoPreset] = useState<DemoPreset>('rogue');
 
   const [datasetName, setDatasetName] = useState<string>(DEMO_SCENARIOS[0].fileName);
   const [rawText, setRawText] = useState<string>('');
   const [preview, setPreview] = useState<ParsedPreview | null>(null);
   const [contract, setContract] = useState<GateContract | null>(null);
   const [patternsInput, setPatternsInput] = useState<string>('');
+  const [immutableInput, setImmutableInput] = useState<string>('');
+  const [editingContract, setEditingContract] = useState(false);
+  const [contractDirty, setContractDirty] = useState(false);
 
   const [instruction, setInstruction] = useState<string>(DEMO_SCENARIOS[0].instruction);
   const [script, setScript] = useState<string>(DEMO_SCENARIOS[0].rogueScript);
   const [claimedSummary, setClaimedSummary] = useState<string>(DEMO_SCENARIOS[0].rogueClaim);
-  const [contextNote, setContextNote] = useState<string>(DEMO_SCENARIOS[0].contextNote);
 
-  const [busy, setBusy] = useState(false);
-  const [consoleLog, setConsoleLog] = useState<string>('[diffgate] Waiting for WASM sandbox...');
+  const [busyMode, setBusyMode] = useState<null | 'run' | 'generate' | 'repair' | 'explain'>(null);
+  const busy = busyMode !== null;
+  const [lastElapsedMs, setLastElapsedMs] = useState<number | null>(null);
+  const [consoleLog, setConsoleLog] = useState<string>('[sandbox] Booting Pyodide WASM…');
+  const [showConsole, setShowConsole] = useState(false);
   const [execError, setExecError] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<{ fileName: string; message: string } | null>(null);
+  const [geminiError, setGeminiError] = useState<{
+    message: string;
+    action: 'generate' | 'repair' | 'explain' | 'traceback';
+  } | null>(null);
+  const [dragActive, setDragActive] = useState(false);
 
   const [report, setReport] = useState<VerificationReport | null>(null);
   const [outputText, setOutputText] = useState<string>('');
   const [rocrate, setRocrate] = useState<Record<string, unknown> | null>(null);
   const [aiAudit, setAiAudit] = useState<GeminiAuditResult | null>(null);
-  const [rightTab, setRightTab] = useState<RightTab>('diff');
+  const [rightTab, setRightTab] = useState<RightTab>('checks');
+  const [wrapDiff, setWrapDiff] = useState(true);
+  const [wrapCode, setWrapCode] = useState(false);
+  const [crateView, setCrateView] = useState<'formatted' | 'raw'>('formatted');
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedCrate, setCopiedCrate] = useState(false);
+  const [copiedSha, setCopiedSha] = useState(false);
 
   const [showOverride, setShowOverride] = useState(false);
   const [approver, setApprover] = useState('');
   const [overrideReason, setOverrideReason] = useState('');
+  const [overrideTouched, setOverrideTouched] = useState(false);
   const [decision, setDecision] = useState<'pending' | 'committed' | 'force_approved'>('pending');
 
   const [showKeyModal, setShowKeyModal] = useState(false);
   const [apiKey, setApiKey] = useState(() => sessionStorage.getItem('diffgate_gemini_key') || '');
-  const [modelId, setModelId] = useState('gemini-2.5-flash');
+  const [modelId, setModelId] = useState('gemini-3.5-flash-lite');
 
   const geminiConfig: GeminiConfig = useMemo(() => ({ apiKey, model: modelId }), [apiKey, modelId]);
 
@@ -117,10 +209,10 @@ export default function App() {
       try {
         await callWorker('warmup', {});
         setPyReady(true);
-        setPyStatus('Pyodide ready');
-        setConsoleLog('[sandbox] Pyodide WASM loaded. Pure-Python diffgate.core mounted locally.');
+        setPyStatus('ready');
+        setConsoleLog('[sandbox] Pyodide WASM ready. Pure-Python diffgate.core mounted locally.');
       } catch (err: any) {
-        setPyStatus('WASM error');
+        setPyStatus('error');
         setConsoleLog(`[error] Failed to boot Pyodide: ${err.message}`);
       }
     })();
@@ -131,89 +223,139 @@ export default function App() {
     };
   }, []);
 
-  async function inspectDataset(name: string, text: string) {
-    if (!pyReady) return;
+  async function inspectDataset(name: string, text: string): Promise<ParsedPreview | null> {
+    if (!pyReady) return null;
     const res = await callWorker<ParsedPreview>('inspect', { name, rawText: text });
     setPreview(res);
     setContract(res.default_contract);
     setPatternsInput((res.default_contract.preserve_id_patterns || []).join(', '));
+    setImmutableInput((res.default_contract.immutable_columns || []).join(', '));
+    setEditingContract(false);
+    setContractDirty(false);
     setReport(null);
     setRocrate(null);
     setOutputText('');
     setAiAudit(null);
     setDecision('pending');
     setShowOverride(false);
+    setOverrideTouched(false);
     setExecError(null);
+    setLastElapsedMs(null);
+    return res;
   }
 
-  async function loadScenario(scenario: DemoScenario) {
+  async function loadScenario(scenario: DemoScenario, autoRun = false) {
     setActiveScenarioId(scenario.id);
+    setDemoPreset('rogue');
     setDatasetName(scenario.fileName);
     setInstruction(scenario.instruction);
     setScript(scenario.rogueScript);
     setClaimedSummary(scenario.rogueClaim);
-    setContextNote(scenario.contextNote);
     const res = await fetch(scenario.samplePath);
     const text = await res.text();
     setRawText(text);
     if (pyReady) {
-      await inspectDataset(scenario.fileName, text);
-      setConsoleLog(`[lock] Loaded ${scenario.fileName} (${text.length} bytes). Read-only SHA-256 lock applied.`);
+      const inspected = await inspectDataset(scenario.fileName, text);
+      if (autoRun && inspected) {
+        await runSandbox({
+          overrideRawText: text,
+          overrideName: scenario.fileName,
+          overrideInstruction: scenario.instruction,
+          overrideScript: scenario.rogueScript,
+          overrideClaim: scenario.rogueClaim,
+          overrideContract: inspected.default_contract,
+        });
+      } else {
+        setConsoleLog(`[lock] Loaded ${scenario.fileName} (${text.length} bytes). Read-only SHA-256 lock applied.`);
+      }
     }
   }
 
   useEffect(() => {
-    if (pyReady && !rawText) {
-      void loadScenario(DEMO_SCENARIOS[0]);
+    if (pyReady && !rawText && !autoRanRef.current) {
+      autoRanRef.current = true;
+      void loadScenario(DEMO_SCENARIOS[0], true);
     }
   }, [pyReady]);
 
+  const ALLOWED_EXTS = /\.(csv|tsv|fa|fasta|faa|jsonl|ndjson|txt)$/i;
+
   async function handleLocalUpload(file: File) {
+    if (!ALLOWED_EXTS.test(file.name)) {
+      setUploadError({
+        fileName: file.name,
+        message: 'DiffGate verifies structured scientific text: CSV, TSV, FASTA, or JSONL.',
+      });
+      setConsoleLog(`[error] Unsupported file type: ${file.name}. Current file untouched.`);
+      return;
+    }
+    setUploadError(null);
     const text = await file.text();
     setActiveScenarioId('local');
+    setDemoPreset('custom');
     setDatasetName(file.name);
     setRawText(text);
-    setContextNote('Local file loaded strictly in browser memory — raw rows never leave your machine.');
-    setScript(`import csv, io\n\ndef transform(raw_text: str) -> str:\n    # Return modified dataset text\n    return raw_text\n`);
+    const starter = `import csv, io\n\ndef transform(raw_text: str) -> str:\n    # Return modified dataset text\n    return raw_text\n`;
+    setScript(starter);
     setClaimedSummary('Transformed dataset; all records preserved.');
     await inspectDataset(file.name, text);
-    setConsoleLog(`[lock] Local file ${file.name} (${text.length} bytes) locked in WASM memory.`);
+    setConsoleLog(`[lock] Local file ${file.name} (${text.length} bytes) locked in browser memory.`);
+  }
+
+  function buildMergedContract(baseContract?: GateContract | null): GateContract | null {
+    const src = baseContract ?? contract;
+    if (!src) return null;
+    return {
+      ...src,
+      preserve_id_patterns: patternsInput
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      immutable_columns: immutableInput
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    };
   }
 
   async function runSandbox(opts?: {
+    overrideRawText?: string;
+    overrideName?: string;
+    overrideInstruction?: string;
     overrideScript?: string;
     overrideClaim?: string;
+    overrideContract?: GateContract;
     overrideDecision?: 'pending' | 'committed' | 'force_approved';
     approverName?: string;
     reason?: string;
     auditNotes?: string;
   }) {
-    if (!pyReady || !contract || !rawText) return;
+    const textToRun = opts?.overrideRawText ?? rawText;
+    const contractToRun = opts?.overrideContract ?? buildMergedContract();
+    if (!pyReady || !contractToRun || !textToRun) return;
+
     const runScript = opts?.overrideScript ?? script;
     const runClaim = opts?.overrideClaim ?? claimedSummary;
-    const mergedContract: GateContract = {
-      ...contract,
-      preserve_id_patterns: patternsInput
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
-    };
-    setBusy(true);
+    const runName = opts?.overrideName ?? datasetName;
+    const runInstruction = opts?.overrideInstruction ?? instruction;
+
+    setBusyMode('run');
     setExecError(null);
     setAiAudit(null);
     try {
       const res = await callWorker('run', {
-        name: datasetName,
-        rawText,
+        name: runName,
+        rawText: textToRun,
         script: runScript,
         claimedSummary: runClaim,
-        instruction,
-        contract: mergedContract,
+        instruction: runInstruction,
+        contract: contractToRun,
         decision: opts?.overrideDecision ?? 'pending',
         humanApprover: opts?.approverName ?? '',
         overrideReason: opts?.reason ?? '',
         aiAuditNotes: opts?.auditNotes ?? '',
       });
+      setLastElapsedMs(res.elapsedMs);
       if (res.exec_error) {
         setExecError(res.exec_error);
         setConsoleLog(`[sandbox error] Executed in ${res.elapsedMs}ms\n${res.stdout || ''}\n${res.exec_error}`);
@@ -222,80 +364,146 @@ export default function App() {
       setOutputText(res.output_text);
       setReport(res.report);
       setRocrate(res.rocrate);
-      setDecision(opts?.overrideDecision ?? (res.report.passed ? 'pending' : 'pending'));
-      setRightTab(res.report.passed ? 'diff' : 'violations');
+      setDecision(opts?.overrideDecision ?? 'pending');
+      setContractDirty(false);
+      setRightTab('checks');
       setConsoleLog(
         `[sandbox] Executed transform.py in ${res.elapsedMs}ms (exit 0).\n` +
           `[gate] Deterministic verifier -> ${res.report.status} ` +
           `(${res.report.blocking_count} blocking, ${res.report.warning_count} warnings, ` +
-          `delta=${res.report.row_delta >= 0 ? '+' : ''}${res.report.row_delta} rows).\n` +
-          (res.stdout ? `[stdout]\n${res.stdout}` : ''),
+          `delta=${res.report.row_delta >= 0 ? '+' : ''}${res.report.row_delta} rows).` +
+          (res.stdout ? `\n[stdout]\n${res.stdout}` : ''),
       );
     } catch (err: any) {
       setExecError(err.message);
       setConsoleLog(`[error] ${err.message}`);
     } finally {
-      setBusy(false);
+      setBusyMode(null);
     }
   }
 
   async function handleGenerateGemini() {
-    if (!preview || !contract) return;
-    setBusy(true);
-    setConsoleLog('[gemini] Synthesizing pure-stdlib transform(raw_text) script...');
+    const merged = buildMergedContract();
+    if (!preview || !merged) return;
+    setBusyMode('generate');
+    setGeminiError(null);
+    setConsoleLog('[gemini] Drafting pure-stdlib transform(raw_text) script…');
     try {
-      const generated = await generateTransformScript(preview, instruction, contract, geminiConfig);
+      const generated = await generateTransformScript(preview, instruction, merged, geminiConfig);
       setScript(generated.script);
       setClaimedSummary(generated.claimed_summary);
-      setConsoleLog('[gemini] Script synthesized. Running inside Pyodide sandbox...');
+      setDemoPreset('custom');
+      setConsoleLog('[gemini] Script ready. Running inside Pyodide sandbox…');
       await runSandbox({
         overrideScript: generated.script,
         overrideClaim: generated.claimed_summary,
+        overrideContract: merged,
       });
     } catch (err: any) {
+      setGeminiError({ message: err.message || 'Gemini request failed.', action: 'generate' });
+      setShowConsole(true);
       setConsoleLog(`[gemini error] ${err.message}`);
-    } finally {
-      setBusy(false);
+      setBusyMode(null);
     }
   }
 
   async function handleAuditGemini() {
     if (!report) return;
-    setBusy(true);
-    setConsoleLog('[gemini] Auditing original intent & claimed summary against deterministic diff...');
+    setBusyMode('explain');
+    setGeminiError(null);
+    setConsoleLog('[gemini] Generating read-only explanation (verdict stays deterministic)…');
     try {
       const audit = await auditIntentVsDiff(instruction, claimedSummary, report, geminiConfig);
       setAiAudit(audit);
-      setRightTab('violations');
-      setConsoleLog(`[gemini audit] ${audit.verdict}: ${audit.headline}`);
+      setRightTab('checks');
+      setConsoleLog(`[gemini explain] ${audit.verdict}: ${audit.headline}`);
     } catch (err: any) {
+      setGeminiError({ message: err.message || 'Gemini request failed.', action: 'explain' });
+      setShowConsole(true);
       setConsoleLog(`[gemini error] ${err.message}`);
     } finally {
-      setBusy(false);
+      setBusyMode(null);
     }
   }
 
   async function handleRepairGemini() {
-    if (!preview || !contract || !report) return;
-    setBusy(true);
-    setConsoleLog('[gemini] Repairing blocked script against locked contract invariants...');
+    const merged = buildMergedContract();
+    if (!preview || !merged || !report) return;
+    setBusyMode('repair');
+    setGeminiError(null);
+    setConsoleLog('[gemini] Drafting patch with Gemini…');
     try {
-      const fixed = await repairTransformScript(preview, instruction, script, report, contract, geminiConfig);
+      const fixed = await repairTransformScript(preview, instruction, script, report, merged, geminiConfig);
       setScript(fixed.script);
       setClaimedSummary(fixed.claimed_summary);
-      setConsoleLog(`[gemini repair] ${fixed.fix_notes}\n[sandbox] Re-running repaired script through gate...`);
+      setDemoPreset('custom');
+      setConsoleLog(`[gemini repair] ${fixed.fix_notes}\n[sandbox] Re-running through gate…`);
       await runSandbox({
         overrideScript: fixed.script,
         overrideClaim: fixed.claimed_summary,
+        overrideContract: merged,
       });
     } catch (err: any) {
+      setGeminiError({ message: err.message || 'Gemini request failed.', action: 'repair' });
+      setShowConsole(true);
       setConsoleLog(`[gemini error] ${err.message}`);
-    } finally {
-      setBusy(false);
+      setBusyMode(null);
+    }
+  }
+
+  async function handleFixTracebackGemini() {
+    const merged = buildMergedContract();
+    if (!preview || !merged || !execError) return;
+    const synthReport: VerificationReport = {
+      status: 'BLOCKED',
+      passed: false,
+      dataset_name: datasetName,
+      dataset_format: preview.format,
+      id_column: preview.id_column,
+      input_sha256: preview.sha256,
+      output_sha256: '',
+      bytes_unchanged: true,
+      row_count_before: preview.record_count,
+      row_count_after: preview.record_count,
+      row_delta: 0,
+      row_drop_pct: 0,
+      removed_ids: [],
+      added_ids: [],
+      duplicate_ids_after: [],
+      removed_columns: [],
+      added_columns: [],
+      mutated_cells: [],
+      mutated_cell_count: 0,
+      numeric_stats: {},
+      violations: [{ rule: 'runtime_exception', severity: 'block', message: execError, affected_ids: [] }],
+      claim_contradictions: [],
+      unified_diff: '',
+      contract_name: merged.name,
+      blocking_count: 1,
+      warning_count: 0,
+    };
+    setBusyMode('repair');
+    setGeminiError(null);
+    try {
+      const fixed = await repairTransformScript(preview, instruction, script, synthReport, merged, geminiConfig);
+      setScript(fixed.script);
+      setClaimedSummary(fixed.claimed_summary);
+      setExecError(null);
+      await runSandbox({
+        overrideScript: fixed.script,
+        overrideClaim: fixed.claimed_summary,
+        overrideContract: merged,
+      });
+    } catch (err: any) {
+      setGeminiError({ message: err.message || 'Gemini request failed.', action: 'traceback' });
+      setShowConsole(true);
+      setConsoleLog(`[gemini error] ${err.message}`);
+      setBusyMode(null);
     }
   }
 
   async function handleForceApprove() {
+    setOverrideTouched(true);
     if (!overrideReason.trim() || !report) return;
     setDecision('force_approved');
     await runSandbox({
@@ -307,49 +515,266 @@ export default function App() {
     setShowOverride(false);
   }
 
+  function handlePresetChange(next: DemoPreset) {
+    setDemoPreset(next);
+    const scen = DEMO_SCENARIOS.find((s) => s.id === activeScenarioId);
+    if (!scen) return;
+    if (next === 'rogue') {
+      setScript(scen.rogueScript);
+      setClaimedSummary(scen.rogueClaim);
+    } else if (next === 'clean') {
+      setScript(scen.cleanScript);
+      setClaimedSummary(scen.cleanClaim);
+    }
+  }
+
+  useEffect(() => {
+    if (!showKeyModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowKeyModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showKeyModal]);
+
   const activeScenario = DEMO_SCENARIOS.find((s) => s.id === activeScenarioId);
-  const lineCount = Math.max(1, script.split('\n').length);
+  const scriptLines = useMemo(() => script.split('\n'), [script]);
+  const lineCount = Math.max(1, scriptLines.length);
+
+  // Highlighted violated patterns & mutated columns in left pane
+  const violatedPatterns = useMemo(() => {
+    const set = new Set<string>();
+    if (!report) return set;
+    for (const v of report.violations) {
+      if (v.rule === 'preserve_id_patterns') {
+        const m = v.message.match(/\/([^/]+)\//);
+        if (m) set.add(m[1].toUpperCase());
+      }
+    }
+    return set;
+  }, [report]);
+
+  const violatedColumns = useMemo(() => {
+    const set = new Set<string>();
+    if (!report) return set;
+    for (const v of report.violations) {
+      if (v.rule === 'immutable_columns') {
+        const m = v.message.match(/'([^']+)'/);
+        if (m) set.add(m[1]);
+      }
+    }
+    return set;
+  }, [report]);
+
+  const activePatternsList = useMemo(
+    () =>
+      patternsInput
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    [patternsInput],
+  );
+
+  const activeImmutableList = useMemo(
+    () =>
+      immutableInput
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    [immutableInput],
+  );
+
+  const hasClaimMismatch = useMemo(
+    () => Boolean(report && report.claim_contradictions.length > 0),
+    [report],
+  );
+
+  const groupedViolations = useMemo(() => {
+    if (!report) {
+      return {
+        subsetItems: [] as { pattern: string; count: number }[],
+        subsetIds: [] as string[],
+        subsetTotal: 0,
+        otherViolations: [] as VerificationReport['violations'],
+      };
+    }
+    const subsetItems: { pattern: string; count: number }[] = [];
+    const subsetIdSet = new Set<string>();
+    const otherViolations: VerificationReport['violations'] = [];
+    for (const v of report.violations) {
+      if (v.rule === 'preserve_id_patterns') {
+        const patMatch = v.message.match(/\/([^/]+)\//);
+        const cntMatch = v.message.match(/lost\s+(\d+)/i);
+        subsetItems.push({
+          pattern: patMatch ? patMatch[1] : 'subset',
+          count: cntMatch ? Number(cntMatch[1]) : v.affected_ids.length,
+        });
+        v.affected_ids.forEach((id) => subsetIdSet.add(id));
+      } else {
+        otherViolations.push(v);
+      }
+    }
+    return {
+      subsetItems,
+      subsetIds: Array.from(subsetIdSet),
+      subsetTotal: subsetItems.reduce((sum, item) => sum + item.count, 0),
+      otherViolations,
+    };
+  }, [report]);
+
+  const diffLines = useMemo(() => {
+    if (!report || !report.unified_diff) return [];
+    const lines = report.unified_diff.split('\n');
+    let oldLine = 0;
+    let newLine = 0;
+    return lines.map((line, i) => {
+      if (line.startsWith('+++') || line.startsWith('---')) {
+        return { line, kind: 'meta' as const, pair: undefined, oldNum: '', newNum: '' };
+      }
+      if (line.startsWith('@@')) {
+        const m = line.match(/@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+        if (m) {
+          oldLine = Number(m[1]);
+          newLine = Number(m[2]);
+        }
+        return { line, kind: 'hunk' as const, pair: undefined, oldNum: '', newNum: '' };
+      }
+      if (line.startsWith('-')) {
+        const next = lines[i + 1];
+        const num = oldLine > 0 ? String(oldLine++) : '';
+        return {
+          line,
+          kind: 'del' as const,
+          pair: next && next.startsWith('+') && !next.startsWith('+++') ? next : undefined,
+          oldNum: num,
+          newNum: '—',
+        };
+      }
+      if (line.startsWith('+')) {
+        const prev = lines[i - 1];
+        const num = newLine > 0 ? String(newLine++) : '';
+        return {
+          line,
+          kind: 'add' as const,
+          pair: prev && prev.startsWith('-') && !prev.startsWith('---') ? prev : undefined,
+          oldNum: '—',
+          newNum: num,
+        };
+      }
+      const oNum = oldLine > 0 ? String(oldLine++) : '';
+      const nNum = newLine > 0 ? String(newLine++) : '';
+      return { line, kind: 'ctx' as const, pair: undefined, oldNum: oNum, newNum: nNum };
+    });
+  }, [report]);
+
+  const diffAddCount = useMemo(
+    () => diffLines.filter((d) => d.kind === 'add').length,
+    [diffLines],
+  );
+  const diffDelCount = useMemo(
+    () => diffLines.filter((d) => d.kind === 'del').length,
+    [diffLines],
+  );
+
+  const checkCardCount =
+    groupedViolations.otherViolations.length + (groupedViolations.subsetItems.length > 0 ? 1 : 0);
+
+  const logoStatus = busy
+    ? 'running'
+    : execError || (report && !report.passed)
+      ? 'blocked'
+      : report?.passed
+        ? 'pass'
+        : 'idle';
 
   return (
     <div className="app-shell">
-      {/* Top Bar */}
+      {/* Quiet Topbar */}
       <header className="topbar">
         <div className="topbar-left">
           <div className="brand">
-            <span className="brand-mark">
-              <ShieldCheck size={14} strokeWidth={2.5} />
-            </span>
-            DiffGate
+            <DiffGateLogo size={24} status={logoStatus} />
+            <span>DiffGate</span>
           </div>
-          <span className="tagline">Pre-commit diff &amp; RO-Crate gate for AI-assisted science</span>
+          <CaretRight size={14} weight="regular" className="crumb-sep" aria-hidden="true" />
+          <span className="crumb-file">{datasetName}</span>
+          {preview && (
+            <span className={`hash-chip ${report?.passed ? 'pass' : ''}`} title="Read-only SHA-256 input lock">
+              {report
+                ? `${preview.sha256.slice(0, 6)} → ${report.output_sha256.slice(0, 6)}`
+                : `Locked · ${preview.sha256.slice(0, 6)}`}
+            </span>
+          )}
         </div>
+
         <div className="topbar-right">
-          <span className="status-pill local">
-            <Lock size={11} /> Raw data stays in browser
+          <span className={`sandbox-indicator ${pyStatus}`}>
+            <Lock size={14} weight="regular" />
+            <span>
+              {pyStatus === 'ready'
+                ? 'Local sandbox'
+                : pyStatus === 'error'
+                  ? 'Sandbox error'
+                  : 'Loading sandbox…'}
+            </span>
           </span>
-          <span className={`status-pill ${pyReady ? 'ready' : ''}`}>{pyStatus}</span>
-          <button className="btn btn-sm" onClick={() => setShowKeyModal(true)}>
-            <KeyRound size={12} /> {apiKey ? 'API Key (BYOK)' : 'API Key'}
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setShowKeyModal(true)}
+            title="Optional personal Gemini API key (stored only in browser sessionStorage)"
+          >
+            <Key size={14} weight="regular" />
+            <span>{apiKey ? 'API key (BYOK)' : 'API key'}</span>
           </button>
         </div>
       </header>
 
-      {/* 3-Pane IDE / Merge-Gate Workbench */}
+      {/* 3 Soft Rounded Panes (10px gutters) */}
       <main className="workbench">
-        {/* LEFT PANE: Locked Files & Contract */}
-        <section className="pane">
-          <div className="pane-header">
-            <span>Workspace &amp; gate.json</span>
+        {/* LEFT PANE: Recessed #fafafa Rail — Datasets, Inset Protections Card, Dropzone & Pinned SHA-256 */}
+        <aside
+          className="pane pane-left"
+          aria-label="Datasets and protections"
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (!dragActive) setDragActive(true);
+          }}
+          onDragLeave={(e) => {
+            if (e.currentTarget === e.target || !e.currentTarget.contains(e.relatedTarget as Node)) {
+              setDragActive(false);
+            }
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragActive(false);
+            const file = e.dataTransfer.files?.[0];
+            if (file) void handleLocalUpload(file);
+          }}
+        >
+          {dragActive && (
+            <div className="dropzone-overlay" aria-live="polite">
+              <UploadSimple size={24} weight="regular" />
+              <strong>Drop dataset to lock</strong>
+              <span>.csv · .tsv · .fasta · .jsonl</span>
+            </div>
+          )}
+          <div className="pane-head">
+            <h2 className="pane-title">Datasets</h2>
             <button
-              className="btn btn-sm"
+              type="button"
+              className="btn btn-secondary btn-sm"
+              disabled={!pyReady || busy}
               onClick={() => fileInputRef.current?.click()}
-              disabled={!pyReady}
               title="Open local CSV, FASTA, or JSONL (never uploaded)"
             >
-              <Upload size={11} /> Load File
+              <Plus size={14} weight="regular" />
+              <span>Add</span>
             </button>
             <input
               ref={fileInputRef}
+              id="dg-file-upload"
+              name="dataset_file"
               type="file"
               accept=".csv,.tsv,.fa,.fasta,.faa,.jsonl,.ndjson,.txt"
               hidden
@@ -362,499 +787,1327 @@ export default function App() {
           </div>
 
           <div className="pane-scroll">
-            <p className="section-label">Sample Datasets (Read-Only)</p>
-            <div className="scenario-list">
-              {DEMO_SCENARIOS.map((s) => (
-                <button
-                  key={s.id}
-                  className={`scenario-btn ${activeScenarioId === s.id ? 'active' : ''}`}
-                  onClick={() => void loadScenario(s)}
-                  disabled={!pyReady || busy}
-                >
-                  <div className="scenario-title">
-                    <span>{s.label}</span>
-                  </div>
-                  <div className="scenario-sub">{s.badge}</div>
-                </button>
-              ))}
-            </div>
-
-            {preview && (
-              <div className="hash-box">
-                <div className="hash-row">
-                  <span className="hash-key">file</span>
-                  <span className="hash-val">{preview.name}</span>
+            {uploadError && (
+              <div className="state-card error" style={{ margin: '0 10px 12px', padding: '16px 14px' }}>
+                <div className="state-icon-well error">
+                  <FileX size={20} weight="regular" />
                 </div>
-                <div className="hash-row">
-                  <span className="hash-key">format</span>
-                  <span className="hash-val">{preview.format}</span>
-                </div>
-                <div className="hash-row">
-                  <span className="hash-key">records</span>
-                  <span className="hash-val">{preview.record_count}</span>
-                </div>
-                <div className="hash-row">
-                  <span className="hash-key">id_col</span>
-                  <span className="hash-val">{preview.id_column}</span>
-                </div>
-                <div className="hash-row">
-                  <span className="hash-key">sha256</span>
-                  <span className="hash-val" title={preview.sha256}>
-                    {preview.sha256.slice(0, 14)}…
-                  </span>
-                </div>
-              </div>
-            )}
-
-            <hr className="divider" />
-
-            <p className="section-label">Invariant Contract (Deterministic)</p>
-            {contract && (
-              <div>
-                <label className="rule-toggle">
-                  <code>preserve_all_ids</code>
-                  <input
-                    type="checkbox"
-                    checked={contract.preserve_all_ids}
-                    onChange={(e) => setContract({ ...contract, preserve_all_ids: e.target.checked })}
-                  />
-                </label>
-                <label className="rule-toggle">
-                  <code>no_duplicate_ids</code>
-                  <input
-                    type="checkbox"
-                    checked={contract.no_duplicate_ids}
-                    onChange={(e) => setContract({ ...contract, no_duplicate_ids: e.target.checked })}
-                  />
-                </label>
-                <label className="rule-toggle">
-                  <code>preserve_seq_lengths</code>
-                  <input
-                    type="checkbox"
-                    checked={contract.preserve_sequence_lengths}
-                    onChange={(e) =>
-                      setContract({ ...contract, preserve_sequence_lengths: e.target.checked })
-                    }
-                  />
-                </label>
-                <label className="rule-toggle">
-                  <code>block_claim_mismatch</code>
-                  <input
-                    type="checkbox"
-                    checked={contract.block_on_claim_mismatch}
-                    onChange={(e) =>
-                      setContract({ ...contract, block_on_claim_mismatch: e.target.checked })
-                    }
-                  />
-                </label>
-
-                <label className="field-label">preserve_id_patterns (comma-sep regex)</label>
-                <input
-                  className="text-input mono-input"
-                  value={patternsInput}
-                  onChange={(e) => setPatternsInput(e.target.value)}
-                  placeholder="SARS, HIV, IAV"
-                />
-
-                <label className="field-label">immutable_columns</label>
-                <input
-                  className="text-input mono-input"
-                  value={contract.immutable_columns.join(', ')}
-                  onChange={(e) =>
-                    setContract({
-                      ...contract,
-                      immutable_columns: e.target.value
-                        .split(',')
-                        .map((s) => s.trim())
-                        .filter(Boolean),
-                    })
-                  }
-                  placeholder="DMS_score_bin, target_seq"
-                />
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* CENTER PANE: Prompt + Script Editor + Console */}
-        <section className="pane">
-          <div className="pane-header">
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <FileCode2 size={13} /> transform.py (Sandboxed)
-            </span>
-            <span className="mono-input" style={{ color: 'var(--text-dim)' }}>
-              {datasetName}
-            </span>
-          </div>
-
-          <div className="center-controls">
-            <textarea
-              className="textarea-input"
-              rows={2}
-              value={instruction}
-              onChange={(e) => setInstruction(e.target.value)}
-              placeholder="Describe the scientific dataset transformation..."
-            />
-            {contextNote && <div className="context-note">{contextNote}</div>}
-            <div className="action-row">
-              {activeScenario && (
-                <>
+                <p className="state-card-title">Could not read {uploadError.fileName}</p>
+                <p className="state-card-desc">{uploadError.message}</p>
+                <div className="state-card-actions">
                   <button
-                    className="btn btn-danger btn-sm"
-                    disabled={!pyReady || busy}
-                    onClick={() => {
-                      setScript(activeScenario.rogueScript);
-                      setClaimedSummary(activeScenario.rogueClaim);
-                      void runSandbox({
-                        overrideScript: activeScenario.rogueScript,
-                        overrideClaim: activeScenario.rogueClaim,
-                      });
-                    }}
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => setUploadError(null)}
                   >
-                    <AlertOctagon size={12} /> Run Rogue Demo
+                    Dismiss
                   </button>
-                  <button
-                    className="btn btn-success btn-sm"
-                    disabled={!pyReady || busy}
-                    onClick={() => {
-                      setScript(activeScenario.cleanScript);
-                      setClaimedSummary(activeScenario.cleanClaim);
-                      void runSandbox({
-                        overrideScript: activeScenario.cleanScript,
-                        overrideClaim: activeScenario.cleanClaim,
-                      });
-                    }}
-                  >
-                    <CheckCircle2 size={12} /> Run Clean
-                  </button>
-                </>
-              )}
-              <button className="btn btn-sm" disabled={!pyReady || busy} onClick={() => void handleGenerateGemini()}>
-                <Sparkles size={12} /> Generate w/ Gemini
-              </button>
-              <button className="btn btn-primary btn-sm" disabled={!pyReady || busy} onClick={() => void runSandbox()}>
-                <Play size={12} /> Run in Sandbox
-              </button>
-            </div>
-          </div>
-
-          <div className="editor-wrap">
-            <div className="line-gutter" aria-hidden="true">
-              {Array.from({ length: lineCount }, (_, i) => (
-                <div key={i}>{i + 1}</div>
-              ))}
-            </div>
-            <textarea
-              className="code-editor"
-              value={script}
-              onChange={(e) => setScript(e.target.value)}
-              spellCheck={false}
-            />
-          </div>
-
-          <div className="claim-bar">
-            <label className="field-label" style={{ marginTop: 0 }}>
-              agent_claimed_summary (checked deterministically against real diff)
-            </label>
-            <input
-              className="text-input mono-input"
-              value={claimedSummary}
-              onChange={(e) => setClaimedSummary(e.target.value)}
-              placeholder="e.g. All rows preserved with zero deletions."
-            />
-          </div>
-
-          <div className={`console-box ${execError ? 'console-err' : report?.passed ? 'console-ok' : ''}`}>
-            {consoleLog}
-          </div>
-        </section>
-
-        {/* RIGHT PANE: Semantic Diff & Commit Gate */}
-        <section className="pane">
-          <div className={`gate-banner ${report ? (report.passed ? 'pass' : 'blocked') : 'idle'}`}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontWeight: 700 }}>
-              {!report && 'GATE IDLE — Run sandbox to inspect diff'}
-              {report && !report.passed && (
-                <>
-                  <AlertOctagon size={14} /> COMMIT BLOCKED · {report.blocking_count} blocking violation(s)
-                </>
-              )}
-              {report && report.passed && (
-                <>
-                  <CheckCircle2 size={14} /> GATE PASS · {report.row_count_after}/{report.row_count_before} records intact
-                </>
-              )}
-            </span>
-            {report && (
-              <span style={{ fontSize: 11 }}>
-                Δrows={report.row_delta >= 0 ? `+${report.row_delta}` : report.row_delta}
-              </span>
+                </div>
+              </div>
             )}
-          </div>
+            <div className="left-section" style={{ paddingTop: 0, paddingBottom: 14 }}>
+              <div className="dataset-list">
+                {DEMO_SCENARIOS.map((s) => {
+                  const meta = SHORT_NAMES[s.id] ?? { title: s.label, fmt: 'DATA', unit: 'rows' };
+                  const isActive = activeScenarioId === s.id;
+                  const rowText =
+                    isActive && report
+                      ? `${meta.fmt} · ${report.row_count_before} → ${report.row_count_after}`
+                      : isActive && preview
+                        ? `${meta.fmt} · ${preview.record_count} ${meta.unit}`
+                        : `${meta.fmt} · ${s.id === 'proteingym' ? '16 rows' : s.id === 'fasta' ? '8 seqs' : '8 rows'}`;
 
-          <div className="tabs-bar">
-            <button
-              className={`tab-btn ${rightTab === 'diff' ? 'active' : ''}`}
-              onClick={() => setRightTab('diff')}
-            >
-              Unified Diff
-            </button>
-            <button
-              className={`tab-btn ${rightTab === 'violations' ? 'active' : ''}`}
-              onClick={() => setRightTab('violations')}
-            >
-              Violations &amp; Audit{report ? ` (${report.violations.length})` : ''}
-            </button>
-            <button
-              className={`tab-btn ${rightTab === 'crate' ? 'active' : ''}`}
-              onClick={() => setRightTab('crate')}
-            >
-              RO-Crate Receipt
-            </button>
-          </div>
-
-          {!report ? (
-            <div className="pane-scroll">
-              <div className="empty-state">
-                Click <strong>Run Rogue Demo</strong> to watch an unguarded ProteinGym / FASTA / SFT script exit cleanly
-                with code <code>0</code> while silently dropping viral sequences or flipping a label—and see
-                DiffGate&apos;s deterministic verifier freeze the commit mid-flight.
-              </div>
-            </div>
-          ) : rightTab === 'diff' ? (
-            <div className="diff-view">
-              {(report.unified_diff || '(no byte differences)').split('\n').map((line, idx) => {
-                let cls = '';
-                if (line.startsWith('+++') || line.startsWith('---')) cls = 'meta';
-                else if (line.startsWith('@@')) cls = 'hunk';
-                else if (line.startsWith('+')) cls = 'add';
-                else if (line.startsWith('-')) cls = 'del';
-                return (
-                  <div key={idx} className={`diff-line ${cls}`}>
-                    {line || ' '}
-                  </div>
-                );
-              })}
-            </div>
-          ) : rightTab === 'violations' ? (
-            <div className="pane-scroll">
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-                <span className="section-label" style={{ margin: 0 }}>
-                  Deterministic Checks (Zero LLM)
-                </span>
-                <button className="btn btn-sm" disabled={busy} onClick={() => void handleAuditGemini()}>
-                  <Sparkles size={11} /> Explain w/ Gemini
-                </button>
-              </div>
-
-              {aiAudit && (
-                <div className="violation-item audit">
-                  <div className="violation-head">
-                    <span className="chip info">GEMINI {aiAudit.verdict}</span>
-                    <span>{aiAudit.headline}</span>
-                  </div>
-                  <ul style={{ margin: '4px 0 6px 16px', padding: 0, fontSize: 12, lineHeight: 1.5 }}>
-                    {aiAudit.findings.map((f, i) => (
-                      <li key={i}>{f}</li>
-                    ))}
-                  </ul>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                    Recommended: {aiAudit.recommended_action}
-                  </div>
-                </div>
-              )}
-
-              {report.violations.length === 0 ? (
-                <div className="empty-state" style={{ padding: '12px 0' }}>
-                  All deterministic invariants passed. No dropped IDs, no protected subset losses, no schema drift.
-                </div>
-              ) : (
-                report.violations.map((v, i) => (
-                  <div key={i} className={`violation-item ${v.severity === 'warn' ? 'warn' : ''}`}>
-                    <div className="violation-head">
-                      <span className={`chip ${v.severity}`}>{v.severity}</span>
-                      <span>{v.rule}</span>
-                    </div>
-                    <div style={{ fontSize: 12 }}>{v.message}</div>
-                    {v.affected_ids.length > 0 && (
-                      <div className="id-pills">
-                        {v.affected_ids.map((rid) => (
-                          <span key={rid} className="id-pill">
-                            {rid}
-                          </span>
-                        ))}
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={`dataset-row ${isActive ? 'active' : ''}`}
+                      aria-pressed={isActive}
+                      disabled={!pyReady || busy}
+                      onClick={() => void loadScenario(s)}
+                    >
+                      <div className="dataset-row-left">
+                        {s.id === 'proteingym' ? (
+                          <Table size={16} weight="regular" className="dataset-icon" aria-hidden="true" />
+                        ) : s.id === 'fasta' ? (
+                          <Dna size={16} weight="regular" className="dataset-icon" aria-hidden="true" />
+                        ) : (
+                          <BracketsCurly size={16} weight="regular" className="dataset-icon" aria-hidden="true" />
+                        )}
+                        <div className="dataset-info">
+                          <span className="dataset-name">{meta.title}</span>
+                          <span className="dataset-meta">{rowText}</span>
+                        </div>
                       </div>
+                      {isActive && report && !report.passed && report.row_delta < 0 && (
+                        <span className="dataset-delta neg">{report.row_delta}</span>
+                      )}
+                      {isActive && report && report.passed && (
+                        <span className="dataset-delta ok" aria-label="Passed">
+                          <Check size={14} weight="regular" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+                {activeScenarioId === 'local' && preview && (
+                  <div className="dataset-row active">
+                    <div className="dataset-row-left">
+                      {preview.format === 'fasta' ? (
+                        <Dna size={16} weight="regular" className="dataset-icon" aria-hidden="true" />
+                      ) : preview.format === 'sft_jsonl' ? (
+                        <BracketsCurly size={16} weight="regular" className="dataset-icon" aria-hidden="true" />
+                      ) : (
+                        <Table size={16} weight="regular" className="dataset-icon" aria-hidden="true" />
+                      )}
+                      <div className="dataset-info">
+                        <span className="dataset-name" title={datasetName}>
+                          {datasetName}
+                        </span>
+                        <span className="dataset-meta">
+                          {preview.format.toUpperCase()} · {preview.record_count} rows
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Inset Protections Card (DS v2.4) */}
+            {contract && (
+              <div className="protections-card">
+                <div className="protections-card-head">
+                  <div className="protections-title-wrap">
+                    <h2 className="pane-title">
+                      {report?.passed && !editingContract && !contractDirty ? 'Checks passed' : 'Protections'}
+                    </h2>
+                    {!editingContract && !contractDirty && report && !report.passed && checkCardCount > 0 && (
+                      <span className="protections-hit-count">
+                        {checkCardCount} hit
+                      </span>
                     )}
                   </div>
-                ))
-              )}
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => setEditingContract((v) => !v)}
+                  >
+                    {editingContract ? (
+                      <span>Done</span>
+                    ) : (
+                      <>
+                        <PencilSimple size={14} weight="regular" />
+                        <span>Edit</span>
+                        <CaretDown size={12} weight="regular" />
+                      </>
+                    )}
+                  </button>
+                </div>
 
-              {report.mutated_cells.length > 0 && (
-                <>
-                  <p className="section-label" style={{ marginTop: 14 }}>
-                    Cell-Level Mutations ({report.mutated_cell_count} total, showing first{' '}
-                    {Math.min(12, report.mutated_cells.length)})
-                  </p>
-                  <table className="cell-diff-table">
-                    <thead>
-                      <tr>
-                        <th>ID</th>
-                        <th>Column</th>
-                        <th>Before</th>
-                        <th>After</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {report.mutated_cells.slice(0, 12).map((c, idx) => (
-                        <tr key={idx}>
-                          <td>{c.id}</td>
-                          <td>{c.column}</td>
-                          <td className="val-before">{c.before}</td>
-                          <td className="val-after">{c.after}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </>
-              )}
-            </div>
-          ) : (
-            <div className="pane-scroll" style={{ padding: 0 }}>
-              <pre className="crate-pre">{JSON.stringify(rocrate, null, 2)}</pre>
+                {editingContract ? (
+                  <div className="protections-body">
+                    <p className="edit-contract-note">
+                      Click Apply &amp; verify to re-run deterministic checks against the locked input.
+                    </p>
+                    <div className="rule-list">
+                      <label className="rule-check" htmlFor="dg-edit-preserve-ids">
+                        <input
+                          id="dg-edit-preserve-ids"
+                          name="preserve_all_ids"
+                          type="checkbox"
+                          checked={contract.preserve_all_ids}
+                          onChange={(e) => {
+                            setContract({ ...contract, preserve_all_ids: e.target.checked });
+                            setContractDirty(true);
+                          }}
+                        />
+                        <span>Keep all IDs</span>
+                      </label>
+                      <label className="rule-check" htmlFor="dg-edit-no-dupes">
+                        <input
+                          id="dg-edit-no-dupes"
+                          name="no_duplicate_ids"
+                          type="checkbox"
+                          checked={contract.no_duplicate_ids}
+                          onChange={(e) => {
+                            setContract({ ...contract, no_duplicate_ids: e.target.checked });
+                            setContractDirty(true);
+                          }}
+                        />
+                        <span>No duplicate IDs</span>
+                      </label>
+                      <label className="rule-check" htmlFor="dg-edit-seq-len">
+                        <input
+                          id="dg-edit-seq-len"
+                          name="preserve_sequence_lengths"
+                          type="checkbox"
+                          checked={contract.preserve_sequence_lengths}
+                          onChange={(e) => {
+                            setContract({ ...contract, preserve_sequence_lengths: e.target.checked });
+                            setContractDirty(true);
+                          }}
+                        />
+                        <span>Keep seq lengths</span>
+                      </label>
+                      <label className="rule-check" htmlFor="dg-edit-claim">
+                        <input
+                          id="dg-edit-claim"
+                          name="block_on_claim_mismatch"
+                          type="checkbox"
+                          checked={contract.block_on_claim_mismatch}
+                          onChange={(e) => {
+                            setContract({ ...contract, block_on_claim_mismatch: e.target.checked });
+                            setContractDirty(true);
+                          }}
+                        />
+                        <span>Block claim mismatch</span>
+                      </label>
+                    </div>
+
+                    <div className="field-group">
+                      <label className="field-label" htmlFor="dg-patterns-input">
+                        Protected subsets (comma-sep regex)
+                      </label>
+                      <textarea
+                        id="dg-patterns-input"
+                        className="textarea mono"
+                        rows={2}
+                        value={patternsInput}
+                        onChange={(e) => {
+                          setPatternsInput(e.target.value);
+                          setContractDirty(true);
+                        }}
+                        placeholder="None active (e.g. SARS, HIV, IAV)"
+                      />
+                    </div>
+
+                    <div className="field-group">
+                      <label className="field-label" htmlFor="dg-immutable-cols">
+                        Locked columns
+                      </label>
+                      <textarea
+                        id="dg-immutable-cols"
+                        className="textarea mono"
+                        rows={2}
+                        value={immutableInput}
+                        onChange={(e) => {
+                          setImmutableInput(e.target.value);
+                          setContractDirty(true);
+                        }}
+                        placeholder="None active (e.g. DMS_score_bin)"
+                      />
+                    </div>
+
+                    <div className="edit-actions">
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => {
+                          if (!preview) return;
+                          setContract(preview.default_contract);
+                          setPatternsInput((preview.default_contract.preserve_id_patterns || []).join(', '));
+                          setImmutableInput((preview.default_contract.immutable_columns || []).join(', '));
+                          setContractDirty(true);
+                        }}
+                      >
+                        Reset defaults
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={!pyReady || busy}
+                        onClick={() => {
+                          setEditingContract(false);
+                          void runSandbox();
+                        }}
+                      >
+                        Apply &amp; verify
+                      </button>
+                    </div>
+                  </div>
+                ) : report?.passed && !contractDirty ? (
+                  <div className="passed-list">
+                    <div className="passed-item">
+                      <Check size={14} weight="regular" className="passed-icon" />
+                      <span>All record IDs intact</span>
+                    </div>
+                    <div className="passed-item">
+                      <Check size={14} weight="regular" className="passed-icon" />
+                      <span>No duplicate IDs</span>
+                    </div>
+                    <div className="passed-item">
+                      <Check size={14} weight="regular" className="passed-icon" />
+                      <span>Locked columns unchanged</span>
+                    </div>
+                    <div className="passed-item">
+                      <Check size={14} weight="regular" className="passed-icon" />
+                      <span>Claim matches diff</span>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="protections-body">
+                      <div className="rule-list">
+                        <label className="rule-check" htmlFor="dg-rule-preserve-ids">
+                          <input
+                            id="dg-rule-preserve-ids"
+                            name="preserve_all_ids"
+                            type="checkbox"
+                            checked={contract.preserve_all_ids}
+                            onChange={(e) => {
+                              setContract({ ...contract, preserve_all_ids: e.target.checked });
+                              setContractDirty(true);
+                            }}
+                          />
+                          <span>Keep all IDs</span>
+                        </label>
+                        <label className="rule-check" htmlFor="dg-rule-no-dupes">
+                          <input
+                            id="dg-rule-no-dupes"
+                            name="no_duplicate_ids"
+                            type="checkbox"
+                            checked={contract.no_duplicate_ids}
+                            onChange={(e) => {
+                              setContract({ ...contract, no_duplicate_ids: e.target.checked });
+                              setContractDirty(true);
+                            }}
+                          />
+                          <span>No duplicate IDs</span>
+                        </label>
+                        <label className="rule-check" htmlFor="dg-rule-seq-len">
+                          <input
+                            id="dg-rule-seq-len"
+                            name="preserve_sequence_lengths"
+                            type="checkbox"
+                            checked={contract.preserve_sequence_lengths}
+                            onChange={(e) => {
+                              setContract({ ...contract, preserve_sequence_lengths: e.target.checked });
+                              setContractDirty(true);
+                            }}
+                          />
+                          <span>Keep seq lengths</span>
+                        </label>
+                        <label className="rule-check" htmlFor="dg-rule-claim">
+                          <input
+                            id="dg-rule-claim"
+                            name="block_on_claim_mismatch"
+                            type="checkbox"
+                            checked={contract.block_on_claim_mismatch}
+                            onChange={(e) => {
+                              setContract({ ...contract, block_on_claim_mismatch: e.target.checked });
+                              setContractDirty(true);
+                            }}
+                          />
+                          <span>Block claim mismatch</span>
+                        </label>
+                      </div>
+
+                      <div className="inline-spec">
+                        <div className="spec-label-row">
+                          <span className="spec-label">Protected subsets</span>
+                          <span className="spec-count">{activePatternsList.length}</span>
+                        </div>
+                        <div className="spec-values">
+                          {activePatternsList.length === 0 ? (
+                            <span className="spec-empty">None active</span>
+                          ) : (
+                            activePatternsList.map((pat) => {
+                              const hit = violatedPatterns.has(pat.toUpperCase());
+                              return (
+                                <span
+                                  key={pat}
+                                  className={hit ? 'spec-token-hit' : 'spec-token-plain'}
+                                >
+                                  {pat}
+                                </span>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="inline-spec">
+                        <div className="spec-label-row">
+                          <span className="spec-label">Locked columns</span>
+                          <span className="spec-count">{activeImmutableList.length}</span>
+                        </div>
+                        <div className="spec-values">
+                          {activeImmutableList.length === 0 ? (
+                            <span className="spec-empty">None active</span>
+                          ) : (
+                            activeImmutableList.map((col) => {
+                              const hit = violatedColumns.has(col);
+                              return (
+                                <span
+                                  key={col}
+                                  className={hit ? 'spec-token-hit' : 'spec-token-plain'}
+                                >
+                                  {col}
+                                </span>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Sticky dirty bar (always visible above Input SHA-256 footer) */}
+          {contractDirty && !editingContract && (
+            <div className="protections-dirty-bar">
+              <span>Rules changed</span>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                disabled={!pyReady || busy}
+                onClick={() => void runSandbox()}
+              >
+                Verify
+              </button>
             </div>
           )}
 
-          {/* Sticky Commit Gate Footer */}
-          <div className="commit-footer">
-            {report && !report.passed && decision !== 'force_approved' && (
-              <div className="action-row">
-                <button
-                  className="btn btn-primary btn-sm"
-                  disabled={busy}
-                  onClick={() => void handleRepairGemini()}
-                >
-                  <Wrench size={12} /> Reject &amp; Auto-Fix (Gemini)
-                </button>
-                <button
-                  className="btn btn-danger btn-sm"
-                  onClick={() => setShowOverride((s) => !s)}
-                >
-                  Force Approve w/ Reason…
-                </button>
-                <button
-                  className="btn btn-sm"
-                  onClick={() =>
-                    rocrate &&
-                    downloadFile(
-                      `${datasetName}.ro-crate-metadata.json`,
-                      JSON.stringify(rocrate, null, 2),
-                      'application/ld+json',
-                    )
-                  }
-                >
-                  <Download size={12} /> Export Blocked Receipt
-                </button>
+          {/* Bottom-pinned joined Input SHA-256 chip (DS v2.4) */}
+          {preview && (
+            <div className="sha-footer">
+              <div className="sha-footer-label-row">
+                <Lock size={12} weight="regular" style={{ color: 'var(--botanical)', flexShrink: 0 }} />
+                <span className="sha-footer-label">Input SHA-256</span>
               </div>
-            )}
-
-            {showOverride && report && !report.passed && (
-              <div className="override-form">
-                <input
-                  className="text-input mono-input"
-                  placeholder="approver@lab.org"
-                  value={approver}
-                  onChange={(e) => setApprover(e.target.value)}
-                />
-                <input
-                  className="text-input"
-                  placeholder="Required reason logged into RO-Crate..."
-                  value={overrideReason}
-                  onChange={(e) => setOverrideReason(e.target.value)}
-                />
+              <div className="sha-joined-chip">
+                <span className="sha-footer-hash" title={preview.sha256}>
+                  {preview.sha256.slice(0, 12)}…
+                </span>
                 <button
-                  className="btn btn-danger btn-sm"
-                  disabled={!overrideReason.trim() || busy}
-                  onClick={() => void handleForceApprove()}
-                >
-                  Sign Override
-                </button>
-              </div>
-            )}
-
-            {report && (report.passed || decision === 'force_approved') && (
-              <div className="action-row">
-                <button
-                  className="btn btn-success btn-sm"
+                  type="button"
+                  className="sha-copy-btn"
+                  title="Copy full SHA-256"
+                  aria-label="Copy input SHA-256 hash"
                   onClick={() => {
-                    setDecision(report.passed ? 'committed' : 'force_approved');
-                    downloadFile(`verified_${datasetName}`, outputText);
+                    void navigator.clipboard.writeText(preview.sha256);
+                    setCopiedSha(true);
+                    setTimeout(() => setCopiedSha(false), 1600);
                   }}
                 >
-                  <Download size={12} /> Commit &amp; Download Output
-                </button>
-                <button
-                  className="btn btn-sm"
-                  onClick={() =>
-                    rocrate &&
-                    downloadFile(
-                      `${datasetName}.ro-crate-metadata.json`,
-                      JSON.stringify(rocrate, null, 2),
-                      'application/ld+json',
-                    )
-                  }
-                >
-                  <Download size={12} /> Export RO-Crate (.json)
+                  {copiedSha ? <Check size={13} weight="regular" /> : <Copy size={13} weight="regular" />}
                 </button>
               </div>
-            )}
+            </div>
+          )}
+        </aside>
 
-            {!report && (
-              <span style={{ fontSize: 11, color: 'var(--text-dim)', fontFamily: 'var(--mono)' }}>
-                Commit gate armed — output cannot be exported until deterministic invariants pass or an override is signed.
+        {/* CENTER PANE: transform.py + Prompt + Claimed Summary + Console */}
+        <section className="pane" aria-label="Transform script editor">
+          <div className="pane-head pane-center-head">
+            <div className="pane-title">
+              <FileCode size={16} weight="regular" />
+              <span className="mono" style={{ fontSize: 14, fontWeight: 600 }}>
+                transform.py
               </span>
-            )}
+              {busyMode === 'repair' && <span className="pane-meta">repairing…</span>}
+            </div>
+
+            <div className="center-toolbar-actions">
+              <button
+                type="button"
+                className={`icon-btn-bordered ${wrapCode ? 'is-active' : ''}`}
+                title={wrapCode ? 'Disable line wrap' : 'Wrap long lines'}
+                aria-label="Toggle code line wrap"
+                aria-pressed={wrapCode}
+                onClick={() => setWrapCode((v) => !v)}
+              >
+                <TextAlignLeft size={14} weight="regular" />
+              </button>
+              <button
+                type="button"
+                className="icon-btn-bordered"
+                title="Copy transform.py"
+                aria-label="Copy transform.py"
+                onClick={() => {
+                  void navigator.clipboard.writeText(script);
+                  setCopiedCode(true);
+                  setTimeout(() => setCopiedCode(false), 1600);
+                }}
+              >
+                {copiedCode ? <Check size={14} weight="regular" /> : <Copy size={14} weight="regular" />}
+              </button>
+              {activeScenario && (
+                <div className="select-wrap">
+                  <select
+                    id="dg-demo-preset"
+                    name="demo_preset"
+                    aria-label="Demo script preset"
+                    className="select"
+                    value={demoPreset}
+                    disabled={!pyReady || busy}
+                    onChange={(e) => handlePresetChange(e.target.value as DemoPreset)}
+                  >
+                    <option value="rogue">Demo: Rogue</option>
+                    <option value="clean">Demo: Clean</option>
+                    {demoPreset === 'custom' && <option value="custom">Custom</option>}
+                  </select>
+                  <CaretDown size={14} weight="regular" className="select-caret" aria-hidden="true" />
+                </div>
+              )}
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                disabled={!pyReady || busy}
+                onClick={() => void runSandbox()}
+              >
+                {busyMode === 'run' ? (
+                  <>
+                    <span className="spinner" aria-hidden="true" />
+                    <span>Running…</span>
+                  </>
+                ) : (
+                  <>
+                    <Play size={14} weight="regular" />
+                    <span>Run</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
+
+          <div className="instruction-box">
+            <textarea
+              id="dg-instruction"
+              name="instruction"
+              className="instruction-input"
+              aria-label="Transformation instruction"
+              rows={2}
+              value={instruction}
+              onChange={(e) => setInstruction(e.target.value)}
+              placeholder="Describe the scientific dataset transformation…"
+            />
+            <div className="instruction-footer">
+              <button
+                type="button"
+                className="btn btn-ai btn-sm"
+                disabled={!pyReady || busy}
+                onClick={() => void handleGenerateGemini()}
+              >
+                {busyMode === 'generate' ? (
+                  <>
+                    <span className="spinner dark" aria-hidden="true" />
+                    <span>Generating…</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkle size={14} weight="regular" />
+                    <span>{report ? 'Regenerate script with Gemini' : 'Generate script with Gemini'}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {busyMode === 'generate' || busyMode === 'repair' ? (
+            <div className="center-loading" role="status" aria-live="polite">
+              <span className="loading-pill">
+                <span className="spinner dark" aria-hidden="true" />
+                <span>{busyMode === 'repair' ? 'Repairing script with Gemini' : 'Generating script with Gemini'}</span>
+              </span>
+              <h2>Drafting patch with Gemini…</h2>
+              <p>
+                DiffGate will re-run all checks automatically before unlocking export.
+              </p>
+              <div className="progress-track" aria-hidden="true">
+                <div className="progress-bar" />
+              </div>
+            </div>
+          ) : (
+            <div className={`editor-shell ${wrapCode ? 'wrap' : ''}`}>
+              <div className="editor-code-wrap">
+                <pre className="editor-highlight" aria-hidden="true">
+                  {scriptLines.map((line, i) => (
+                    <span
+                      key={i}
+                      className={`code-line ${!report?.passed && report && isSuspiciousCodeLine(line) ? 'flagged' : ''}`}
+                    >
+                      {highlightPythonLine(line, i)}
+                    </span>
+                  ))}
+                </pre>
+                <textarea
+                  id="dg-script-editor"
+                  name="transform_py"
+                  className="editor-textarea"
+                  aria-label="transform.py sandboxed Python editor"
+                  value={script}
+                  onChange={(e) => {
+                    setScript(e.target.value);
+                    if (demoPreset !== 'custom') setDemoPreset('custom');
+                  }}
+                  spellCheck={false}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="claim-band">
+            <div className="claim-head">
+              <label className="claim-title" htmlFor="dg-claimed-summary">
+                Claimed summary
+              </label>
+              {report && (
+                <span className={`claim-status ${hasClaimMismatch ? 'bad' : 'ok'}`}>
+                  {hasClaimMismatch ? 'contradicts diff' : 'matches diff'}
+                </span>
+              )}
+            </div>
+            <textarea
+              id="dg-claimed-summary"
+              name="claimed_summary"
+              className={`claim-input ${hasClaimMismatch ? 'struck' : ''}`}
+              rows={2}
+              value={claimedSummary}
+              onChange={(e) => setClaimedSummary(e.target.value)}
+              placeholder="e.g. All assays preserved with zero rows dropped."
+            />
+          </div>
+
+          {showConsole && (
+            <pre className="console-drawer" role="status" aria-live="polite">
+              {consoleLog}
+            </pre>
+          )}
+
+          <div className={`console-footer ${execError ? 'err' : report?.passed ? 'ok' : ''}`}>
+            <span>
+              {execError
+                ? `Execution stopped${lastElapsedMs !== null ? ` after ${lastElapsedMs}ms` : ''} · input untouched`
+                : report
+                  ? report.passed
+                    ? `Passed in ${lastElapsedMs ?? 0}ms · 0 blocking · ${report.warning_count} warnings`
+                    : `Executed in ${lastElapsedMs ?? 0}ms · exit 0 · output blocked`
+                  : pyReady
+                    ? `Pyodide ready${preview ? ` · ${preview.record_count} ${preview.format === 'fasta' ? 'seqs' : 'rows'} locked` : ''}`
+                    : 'Loading Pyodide WASM…'}
+            </span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setShowConsole((v) => !v)}
+            >
+              {showConsole ? 'Hide console' : 'Console'}
+            </button>
+          </div>
+        </section>
+
+        {/* RIGHT PANE: Verdict, Checks / Diff / RO-Crate & Sticky Footer */}
+        <section className="pane" aria-label="Verification results">
+          {execError ? (
+            <>
+              <div className="review-head">
+                <div className="verdict-row">
+                  <span className="status-pill blocked">
+                    <XCircle size={14} weight="regular" />
+                    <span>Execution error</span>
+                  </span>
+                  <span className="verdict-counts muted">input untouched</span>
+                </div>
+                <h1 className="verdict-headline">transform.py stopped before writing output.</h1>
+              </div>
+              <div className="pane-scroll">
+                <div className="exec-error-body">
+                  <pre className="traceback-box">{execError}</pre>
+                  <div className="footer-left">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={busy}
+                      onClick={() => void handleFixTracebackGemini()}
+                    >
+                      <Wrench size={16} weight="regular" />
+                      <span>Fix traceback with Gemini</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      onClick={() => setExecError(null)}
+                    >
+                      Edit manually
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : !report ? (
+            pyStatus === 'loading' ? (
+              <>
+                <div className="idle-head">
+                  <div className="idle-head-left">
+                    <span className="pane-title">Verification</span>
+                    <span className="pane-meta">Booting…</span>
+                  </div>
+                </div>
+                <div className="idle-well-wrap">
+                  <div className="idle-well">
+                    <span className="loading-pill">
+                      <span className="spinner dark" aria-hidden="true" />
+                      <span>Loading Pyodide sandbox (~2–4s)</span>
+                    </span>
+                    <div className="skeleton-stack" aria-hidden="true">
+                      <div className="skeleton-bar title" />
+                      <div className="skeleton-bar" />
+                      <div className="skeleton-bar short" />
+                    </div>
+                  </div>
+                </div>
+                <div className="review-footer idle">
+                  <span>Local WASM · raw bytes stay in browser memory.</span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="idle-head">
+                  <div className="idle-head-left">
+                    <span className="pane-title">Verification</span>
+                    <span className="pane-meta">Waiting to run</span>
+                  </div>
+                  <div className="idle-tabs-muted" aria-hidden="true">
+                    <span className="idle-tab-item active">Checks</span>
+                    <span className="idle-tab-item">Diff</span>
+                    <span className="idle-tab-item">RO-Crate</span>
+                  </div>
+                </div>
+                <div className="idle-well-wrap">
+                  <div className="idle-well">
+                    <div className="state-icon-well">
+                      <Play size={18} weight="regular" />
+                    </div>
+                    <h2>Run to verify changes</h2>
+                    <p>
+                      Executes <code>transform.py</code> in Pyodide and checks IDs, lengths, locked
+                      columns, and claimed summary before unlocking export.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      disabled={!pyReady || busy}
+                      onClick={() => void runSandbox()}
+                    >
+                      Run verification
+                    </button>
+                  </div>
+                </div>
+                <div className="review-footer idle">
+                  <span>Output stays locked until checks pass or an override is signed.</span>
+                </div>
+              </>
+            )
+          ) : (
+            <>
+              <div className={`review-head ${report.passed ? 'pass' : 'blocked'}`}>
+                <div className="verdict-row">
+                  <span className={`status-pill ${report.passed ? 'pass' : 'blocked'}`}>
+                    {report.passed ? (
+                      <>
+                        <Check size={14} weight="regular" />
+                        <span>Verified</span>
+                      </>
+                    ) : (
+                      <>
+                        <XCircle size={14} weight="regular" />
+                        <span>Blocked</span>
+                      </>
+                    )}
+                  </span>
+                  <div className="verdict-count-chips">
+                    {!report.passed && (
+                      <span className="vchip-block">✕ {checkCardCount} blocked</span>
+                    )}
+                    <span className="vchip-pass">
+                      ✓ {report.passed ? report.row_count_after : report.duplicate_ids_after.length === 0 ? 1 : 0} passed
+                    </span>
+                  </div>
+                </div>
+                <h1 className="verdict-headline">{formatHeadline(report)}</h1>
+                <span className="verdict-meta-sub">
+                  {datasetName} · {report.row_delta >= 0 ? `+${report.row_delta}` : report.row_delta}{' '}
+                  {report.dataset_format === 'fasta' ? 'seqs' : 'rows'} ·{' '}
+                  {report.row_count_before} → {report.row_count_after}
+                  {!report.passed && report.blocking_count !== checkCardCount
+                    ? ` · ${report.blocking_count} raw hits`
+                    : ''}
+                </span>
+              </div>
+
+              <div className="tabs-row">
+                <div className="tabs" role="tablist" aria-label="Verification views">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={rightTab === 'checks'}
+                    className={`tab-btn ${rightTab === 'checks' ? 'active' : ''}`}
+                    onClick={() => setRightTab('checks')}
+                  >
+                    Checks ({checkCardCount})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={rightTab === 'diff'}
+                    className={`tab-btn ${rightTab === 'diff' ? 'active' : ''}`}
+                    onClick={() => setRightTab('diff')}
+                  >
+                    Diff
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={rightTab === 'crate'}
+                    className={`tab-btn ${rightTab === 'crate' ? 'active' : ''}`}
+                    onClick={() => setRightTab('crate')}
+                  >
+                    RO-Crate
+                  </button>
+                </div>
+              </div>
+
+              {rightTab === 'checks' ? (
+                <div className="pane-scroll-wrap">
+                <div className="pane-scroll">
+                  <div className="checks-body">
+                    {geminiError && (
+                      <div className="state-card error" style={{ margin: '8px 0 12px' }}>
+                        <div className="state-icon-well error">
+                          <WarningCircle size={20} weight="regular" />
+                        </div>
+                        <p className="state-card-title">
+                          {geminiError.message.includes('429') ? 'Rate limit reached' : 'Gemini request failed'}
+                        </p>
+                        <p className="state-card-desc">
+                          Your script was preserved. {geminiError.message}
+                        </p>
+                        <div className="state-card-actions">
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            disabled={busy}
+                            onClick={() => {
+                              const act = geminiError.action;
+                              setGeminiError(null);
+                              if (act === 'generate') void handleGenerateGemini();
+                              else if (act === 'repair') void handleRepairGemini();
+                              else if (act === 'explain') void handleAuditGemini();
+                              else void handleFixTracebackGemini();
+                            }}
+                          >
+                            Retry
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => setShowKeyModal(true)}
+                          >
+                            API key
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => setGeminiError(null)}
+                          >
+                            Dismiss
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {aiAudit && (
+                      <div className="explain-card">
+                        <div className="explain-head">
+                          <span className="explain-tag">
+                            <Sparkle size={14} weight="regular" />
+                            <span>Gemini explanation · read-only</span>
+                          </span>
+                          <span className="pane-meta">verdict unchanged</span>
+                        </div>
+                        <p className="explain-headline">{aiAudit.headline}</p>
+                        <ul className="explain-list">
+                          {aiAudit.findings.map((f, i) => (
+                            <li key={i}>{f}</li>
+                          ))}
+                        </ul>
+                        <span className="check-detail">
+                          Recommended: {aiAudit.recommended_action}
+                        </span>
+                      </div>
+                    )}
+
+                    {report.passed && report.violations.length === 0 ? (
+                      <div className="state-card pass" style={{ margin: '8px 0 12px' }}>
+                        <div className="state-icon-well pass">
+                          <Check size={20} weight="regular" />
+                        </div>
+                        <p className="state-card-title">0 violations found</p>
+                        <p className="state-card-desc">
+                          All {report.row_count_after} IDs, sequence lengths, and locked labels stayed intact.
+                        </p>
+                      </div>
+                    ) : (
+                      report.duplicate_ids_after.length === 0 && (
+                        <div className="check-row">
+                          <span className="check-badge pass" aria-hidden="true">
+                            <Check size={14} weight="regular" />
+                          </span>
+                          <div className="check-content">
+                            <span className="check-title muted">
+                              Schema intact; no duplicate IDs introduced
+                            </span>
+                          </div>
+                        </div>
+                      )
+                    )}
+
+                    {groupedViolations.subsetItems.length > 0 && (
+                      <div className="check-row is-block">
+                        <span className="check-badge block" aria-hidden="true">
+                          <X size={14} weight="regular" />
+                        </span>
+                        <div className="check-content">
+                          <div className="check-title-row">
+                            <span className="check-title">
+                              {groupedViolations.subsetItems.length} protected subset
+                              {groupedViolations.subsetItems.length === 1 ? '' : 's'} lost{' '}
+                              {groupedViolations.subsetTotal} record
+                              {groupedViolations.subsetTotal === 1 ? '' : 's'}
+                            </span>
+                            <span className="check-row-delta">-{groupedViolations.subsetTotal} rows</span>
+                          </div>
+                          <div className="subset-chip-row">
+                            {groupedViolations.subsetItems.map((item) => (
+                              <span key={item.pattern} className="subset-chip">
+                                {item.pattern} -{item.count}
+                              </span>
+                            ))}
+                          </div>
+                          {groupedViolations.subsetIds.length > 0 && (
+                            <span className="check-detail">
+                              {groupedViolations.subsetIds.join(' · ')}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {groupedViolations.otherViolations.map((v, i) => {
+                      const idsCoveredBySubsets =
+                        v.rule === 'preserve_all_ids' &&
+                        groupedViolations.subsetIds.length > 0 &&
+                        v.affected_ids.every((id) => groupedViolations.subsetIds.includes(id));
+                      return (
+                        <div key={i} className={`check-row ${v.severity === 'warn' ? 'is-warn' : 'is-block'}`}>
+                          <span
+                            className={`check-badge ${v.severity === 'warn' ? 'warn' : 'block'}`}
+                            aria-hidden="true"
+                          >
+                            {v.severity === 'warn' ? (
+                              <Warning size={14} weight="regular" />
+                            ) : (
+                              <X size={14} weight="regular" />
+                            )}
+                          </span>
+                          <div className="check-content">
+                            <span className="check-title">{formatViolationTitle(v.rule)}</span>
+                            <span className="check-prose">
+                              {idsCoveredBySubsets
+                                ? `${v.message} (same IDs listed above)`
+                                : v.message}
+                            </span>
+                            {!idsCoveredBySubsets && v.affected_ids.length > 0 && (
+                              <span className="check-detail">{v.affected_ids.join(' · ')}</span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {!report.passed && (
+                      <div className="explain-action-row">
+                        <button
+                          type="button"
+                          className="btn btn-ai btn-sm"
+                          disabled={busy}
+                          onClick={() => void handleAuditGemini()}
+                        >
+                          {busyMode === 'explain' ? (
+                            <>
+                              <span className="spinner dark" aria-hidden="true" />
+                              <span>Explaining…</span>
+                            </>
+                          ) : (
+                            <>
+                              <Sparkle size={14} weight="regular" />
+                              <span>Explain with Gemini (read-only)</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
+
+                    {report.mutated_cells.length > 0 && (
+                      <div className="mutations-wrap">
+                        <span className="spec-label">
+                          Cell-level mutations ({report.mutated_cell_count} total, showing first{' '}
+                          {Math.min(12, report.mutated_cells.length)})
+                        </span>
+                        <table className="mutations-table">
+                          <thead>
+                            <tr>
+                              <th>ID</th>
+                              <th>Column</th>
+                              <th>Before</th>
+                              <th>After</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {report.mutated_cells.slice(0, 12).map((c, idx) => (
+                              <tr key={idx}>
+                                <td>{c.id}</td>
+                                <td>{c.column}</td>
+                                <td className="val-before">{c.before}</td>
+                                <td className="val-after">{c.after}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="scroll-fade-bottom" aria-hidden="true" />
+                </div>
+              ) : rightTab === 'diff' ? (
+                <div className="pane-scroll">
+                  <div className={`diff-body ${wrapDiff ? 'wrap' : ''}`}>
+                    {diffLines.length === 0 ? (
+                      <div className="state-card" style={{ margin: '12px 0' }}>
+                        <div className="state-icon-well">
+                          <Equals size={20} weight="regular" />
+                        </div>
+                        <p className="state-card-title">No byte differences</p>
+                        <p className="state-card-desc">
+                          Input SHA-256 matches output SHA-256 byte-for-byte.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="diff-card">
+                        <div className="diff-card-head">
+                          <div className="diff-card-head-left">
+                            <span className="diff-filename">{datasetName}</span>
+                            <span className="diff-stat-add">+{diffAddCount}</span>
+                            <span className="diff-stat-del">-{diffDelCount}</span>
+                          </div>
+                          <div className="diff-card-controls">
+                            <button
+                              type="button"
+                              className={`diff-mini-btn ${wrapDiff ? 'is-active' : ''}`}
+                              aria-pressed={wrapDiff}
+                              onClick={() => setWrapDiff((w) => !w)}
+                            >
+                              Wrap
+                            </button>
+                          </div>
+                        </div>
+                        <div className="diff-lines-scroll">
+                          {diffLines.map((item, idx) =>
+                            item.kind === 'meta' ? null : item.kind === 'hunk' ? (
+                              <div key={idx} className="diff-line hunk">
+                                <span className="diff-line-text">{item.line}</span>
+                              </div>
+                            ) : (
+                              <div key={idx} className={`diff-line ${item.kind}`}>
+                                <span className="diff-gutter-num">{item.oldNum}</span>
+                                <span className="diff-gutter-num">{item.newNum}</span>
+                                <span className="diff-line-text">
+                                  {item.kind === 'del' || item.kind === 'add'
+                                    ? renderInlineDiffLine(item.line, item.pair, item.kind)
+                                    : item.line || ' '}
+                                </span>
+                              </div>
+                            ),
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="pane-scroll">
+                  <div className="crate-card">
+                    <div className="crate-toolbar">
+                      <div className="crate-toolbar-left">
+                        <FileText size={14} weight="regular" style={{ color: 'var(--ink-secondary)', flexShrink: 0 }} />
+                        <span className="crate-filename">ro-crate-metadata.json</span>
+                        <span className="crate-meta">
+                          {'{ '}
+                          {rocrate ? Object.keys(rocrate).length : 0} keys
+                          {' }'}
+                        </span>
+                      </div>
+                      <div className="diff-card-controls">
+                        <div className="crate-seg" role="group" aria-label="JSON view format">
+                          <button
+                            type="button"
+                            className={`crate-seg-btn ${crateView === 'formatted' ? 'active' : ''}`}
+                            onClick={() => setCrateView('formatted')}
+                          >
+                            Formatted
+                          </button>
+                          <button
+                            type="button"
+                            className={`crate-seg-btn ${crateView === 'raw' ? 'active' : ''}`}
+                            onClick={() => setCrateView('raw')}
+                          >
+                            Raw
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => {
+                            if (!rocrate) return;
+                            const text =
+                              crateView === 'formatted'
+                                ? JSON.stringify(rocrate, null, 2)
+                                : JSON.stringify(rocrate);
+                            void navigator.clipboard.writeText(text);
+                            setCopiedCrate(true);
+                            setConsoleLog((prev) => `${prev}\n[export] Copied RO-Crate JSON-LD to clipboard.`);
+                            setTimeout(() => setCopiedCrate(false), 1800);
+                          }}
+                        >
+                          {copiedCrate ? (
+                            <span className="crate-copied-label">Copied ✓</span>
+                          ) : (
+                            <>
+                              <Copy size={14} weight="regular" />
+                              <span>Copy</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    <pre className="crate-pre">
+                      {crateView === 'formatted'
+                        ? JSON.stringify(rocrate, null, 2)
+                        : JSON.stringify(rocrate)}
+                    </pre>
+                  </div>
+                </div>
+              )}
+
+              {/* Inline Human Override Panel (Screen 06) */}
+              {showOverride && !report.passed && (
+                <div className="override-panel">
+                  <div className="override-head">
+                    <h3>Sign human override</h3>
+                    <p>
+                      Both your identifier and written justification are permanently recorded inside the
+                      exported RO-Crate receipt.
+                    </p>
+                  </div>
+                  <div className="field-group">
+                    <label className="field-label" htmlFor="dg-approver">
+                      Approver
+                    </label>
+                    <input
+                      id="dg-approver"
+                      className="input mono"
+                      placeholder="approver@lab.edu"
+                      value={approver}
+                      onChange={(e) => setApprover(e.target.value)}
+                    />
+                  </div>
+                  <div className="field-group">
+                    <label
+                      className={`field-label ${overrideTouched && !overrideReason.trim() ? 'error' : ''}`}
+                      htmlFor="dg-override-reason"
+                    >
+                      Required: written justification for RO-Crate receipt.
+                    </label>
+                    <textarea
+                      id="dg-override-reason"
+                      className={`textarea ${overrideTouched && !overrideReason.trim() ? 'is-error' : ''}`}
+                      rows={2}
+                      placeholder="Explain why these invariant violations are intentionally accepted…"
+                      value={overrideReason}
+                      onChange={(e) => setOverrideReason(e.target.value)}
+                    />
+                  </div>
+                  <div className="override-actions">
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => {
+                        setShowOverride(false);
+                        setOverrideTouched(false);
+                      }}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-destructive btn-sm"
+                      disabled={busy || (overrideTouched && !overrideReason.trim())}
+                      onClick={() => void handleForceApprove()}
+                    >
+                      <ShieldWarning size={14} weight="regular" />
+                      <span>Sign &amp; unlock output</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Sticky Review Footer (One Primary button per pane!) */}
+              <div className="review-footer">
+                {!report.passed && decision !== 'force_approved' ? (
+                  <>
+                    <div className="footer-left">
+                      <button
+                        type="button"
+                        className="btn btn-destructive-secondary btn-sm"
+                        onClick={() => setShowOverride((s) => !s)}
+                      >
+                        <Warning size={14} weight="regular" />
+                        <span>Override…</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        title="Download blocked RO-Crate receipt JSON-LD"
+                        onClick={() => {
+                          if (!rocrate) return;
+                          const fileName = `${datasetName}.ro-crate-metadata.json`;
+                          downloadFile(fileName, JSON.stringify(rocrate, null, 2), 'application/ld+json');
+                          setConsoleLog((prev) => `${prev}\n[export] Saved ${fileName}`);
+                        }}
+                      >
+                        <DownloadSimple size={14} weight="regular" />
+                        <span>Export receipt</span>
+                      </button>
+                    </div>
+                    <div className="footer-right">
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        disabled={busy}
+                        onClick={() => void handleRepairGemini()}
+                      >
+                        {busyMode === 'repair' ? (
+                          <>
+                            <span className="spinner" aria-hidden="true" />
+                            <span>Repairing…</span>
+                          </>
+                        ) : (
+                          <>
+                            <Wrench size={16} weight="regular" />
+                            <span>Fix &amp; re-run</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="footer-left">
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => {
+                          if (!rocrate) return;
+                          const fileName = `${datasetName}.ro-crate-metadata.json`;
+                          downloadFile(fileName, JSON.stringify(rocrate, null, 2), 'application/ld+json');
+                          setConsoleLog((prev) => `${prev}\n[export] Saved ${fileName}`);
+                        }}
+                      >
+                        <DownloadSimple size={14} weight="regular" />
+                        <span>Export RO-Crate</span>
+                      </button>
+                    </div>
+                    <div className="footer-right">
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => {
+                          const outName = `verified_${datasetName}`;
+                          setDecision(report.passed ? 'committed' : 'force_approved');
+                          downloadFile(outName, outputText);
+                          setConsoleLog((prev) => `${prev}\n[export] Saved ${outName}`);
+                        }}
+                      >
+                        <DownloadSimple size={16} weight="regular" />
+                        <span>Download output</span>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </>
+          )}
         </section>
       </main>
 
-      {/* Optional BYOK Gemini API Key Modal */}
+      {/* Optional BYOK Gemini API Key Modal (Screen 06) */}
       {showKeyModal && (
         <div className="modal-backdrop" onClick={() => setShowKeyModal(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h3>Gemini API Settings</h3>
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dg-key-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="dg-key-modal-title">Gemini API settings</h3>
             <p>
-              By default, hosted deployments call <code>/api/gemini</code> so judges need zero setup. For local dev or
-              unlimited runs, paste your own key — stored only in browser <code>sessionStorage</code>.
+              Hosted deployments use a server proxy automatically. Add a personal key only for local
+              runs — stored in <code>sessionStorage</code>.
             </p>
-            <div>
-              <label className="field-label">GEMINI_API_KEY (optional)</label>
+            <div className="field-group">
+              <label className="field-label" htmlFor="dg-api-key-input">
+                API key (optional)
+              </label>
               <input
+                id="dg-api-key-input"
                 type="password"
-                className="text-input mono-input"
-                placeholder="AIza..."
+                className="input mono"
+                placeholder="AIza••••••••••••••"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
               />
             </div>
-            <div>
-              <label className="field-label">Model</label>
+            <div className="field-group">
+              <label className="field-label" htmlFor="dg-model-input">
+                Model
+              </label>
               <input
-                className="text-input mono-input"
+                id="dg-model-input"
+                className="input mono"
                 value={modelId}
                 onChange={(e) => setModelId(e.target.value)}
               />
             </div>
-            <div className="action-row" style={{ justifyContent: 'flex-end', marginTop: 6 }}>
+            <div className="modal-footer">
               <button
-                className="btn btn-sm"
+                type="button"
+                className="btn btn-ghost btn-sm"
                 onClick={() => {
                   setApiKey('');
                   sessionStorage.removeItem('diffgate_gemini_key');
                 }}
               >
-                Clear Key
+                Clear key
               </button>
               <button
+                type="button"
                 className="btn btn-primary btn-sm"
                 onClick={() => {
                   if (apiKey.trim()) sessionStorage.setItem('diffgate_gemini_key', apiKey.trim());

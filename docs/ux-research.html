@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DiffGate — UX Research &amp; Usability Blueprint</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --surface: #f7f9fc;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0369a1;
+        --p0-bg: #fee2e2;
+        --p0-fg: #991b1b;
+        --p1-bg: #fef3c7;
+        --p1-fg: #92400e;
+        --p2-bg: #e0f2fe;
+        --p2-fg: #075985;
+        --ok-bg: #dcfce7;
+        --ok-fg: #166534;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0d11;
+          --surface: #121620;
+          --border: #232a3a;
+          --text: #e6ebf2;
+          --muted: #9ba5b7;
+          --accent: #38bdf8;
+          --p0-bg: rgba(239, 68, 68, 0.16);
+          --p0-fg: #fca5a5;
+          --p1-bg: rgba(245, 158, 11, 0.16);
+          --p1-fg: #fcd34d;
+          --p2-bg: rgba(56, 189, 248, 0.16);
+          --p2-fg: #7dd3fc;
+          --ok-bg: rgba(34, 197, 94, 0.15);
+          --ok-fg: #86efac;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+        font-size: 15px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      .page {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 40px 28px 72px;
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 20px;
+        margin-bottom: 28px;
+      }
+      h1 {
+        font-size: 28px;
+        letter-spacing: -0.02em;
+        margin: 0 0 10px;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .meta a { color: var(--accent); text-decoration: none; }
+      .meta a:hover { text-decoration: underline; }
+      h2 {
+        font-size: 19px;
+        margin: 34px 0 12px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border);
+      }
+      h3 {
+        font-size: 15px;
+        margin: 20px 0 8px;
+      }
+      p { margin: 8px 0; }
+      ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+      li { margin: 4px 0; }
+      blockquote {
+        margin: 16px 0;
+        padding: 12px 16px;
+        border-left: 3px solid var(--accent);
+        background: var(--surface);
+        border-radius: 0 6px 6px 0;
+        font-style: italic;
+      }
+      code {
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.88em;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 14px 0 20px;
+        font-size: 13.5px;
+      }
+      th, td {
+        border: 1px solid var(--border);
+        padding: 9px 11px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: var(--surface);
+        font-weight: 600;
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .p0 { background: var(--p0-bg); color: var(--p0-fg); }
+      .p1 { background: var(--p1-bg); color: var(--p1-fg); }
+      .p2 { background: var(--p2-bg); color: var(--p2-fg); }
+      .ok-box {
+        background: var(--ok-bg);
+        color: var(--ok-fg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin: 12px 0;
+      }
+      .ok-box ul { margin: 6px 0 0; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px 18px;
+        margin: 12px 0;
+      }
+      .card h3 { margin-top: 0; }
+      @media print {
+        body { background: #fff; color: #000; }
+        .page { padding: 0; max-width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <h1>DiffGate — UX Research &amp; Usability Blueprint</h1>
+        <div class="meta">
+          <span><strong>Date:</strong> Jan 1, 2027</span>
+          <span><strong>Build:</strong> <code>main @ cec6416</code> + uncommitted WCAG/ARIA polish</span>
+          <span><strong>Ref:</strong> <a href="./DiffGate_Session_Export.pdf">DiffGate_Session_Export.pdf</a></span>
+          <span><strong>Source:</strong> Non-dashboard IDE / merge-gate UX only</span>
+        </div>
+      </header>
+
+      <section>
+        <h2>1. Research Goals</h2>
+        <ol>
+          <li><strong>First-15-seconds comprehension:</strong> Can an async hackathon judge or new researcher immediately see <em>what went wrong</em> and <em>why DiffGate blocked the commit</em> without reading a README?</li>
+          <li><strong>Researcher trust model:</strong> What concrete evidence makes a computational biologist or ML-for-science engineer trust a pre-commit gate—especially with Gemini in the loop?</li>
+          <li><strong>Friction audit:</strong> Where does the current 3-pane Pyodide workbench slow users down, hide critical diff context, or require insider knowledge?</li>
+          <li><strong>Validation plan:</strong> Define a repeatable 5-task usability test protocol to run before final submission (Jan 11, 2027).</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>2. Target Users &amp; Mental Models</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Segment</th>
+              <th>Share</th>
+              <th>Tools &amp; Formats</th>
+              <th>Core Fear</th>
+              <th>What Builds Trust</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Bio/protein &amp; comp-bio researchers</strong></td>
+              <td>90%</td>
+              <td>Python, Snakemake/Nextflow, Git, ProteinGym DMS CSV, FASTA, SFT JSONL</td>
+              <td>AI coding agent silently drops viral assays/sequences, truncates residues, or flips labels</td>
+              <td>Exact removed IDs, cell-level before/after values, SHA-256 lock, zero data leaving browser</td>
+            </tr>
+            <tr>
+              <td><strong>Applied ML engineers</strong></td>
+              <td>Secondary</td>
+              <td>JSONL, Python scripts, CI gates</td>
+              <td>Duplicate IDs, silent row loss, NaN drift, schema changes slipping into training runs</td>
+              <td>Deterministic exit codes (<code>EXIT=2</code>), diffable <code>gate.json</code>, one-click repair</td>
+            </tr>
+            <tr>
+              <td><strong>PIs &amp; peer reviewers</strong></td>
+              <td>Secondary</td>
+              <td>Papers, supplementary zip / JSON-LD</td>
+              <td>Unverifiable claims (&ldquo;all assays preserved&rdquo;) vs. actual output</td>
+              <td>Tamper-evident Workflow Run RO-Crate receipt with signed override reason</td>
+            </tr>
+            <tr>
+              <td><strong>Hackathon judges</strong> (async)</td>
+              <td>Demo lens</td>
+              <td>Browser link + ~2-min video</td>
+              <td>Generic wrapper / chatbot / dashboard</td>
+              <td>Unmistakable silent-deletion catch &rarr; Gemini auto-fix &rarr; <code>PASS</code> &rarr; RO-Crate in &lt; 30s</td>
+            </tr>
+          </tbody>
+        </table>
+        <blockquote>
+          &ldquo;Containment tells us what an agent could not do. Proof tells us what it actually did.&rdquo;
+        </blockquote>
+        <p>Users already trust <strong>GitHub PR diffs</strong> and <strong>CI merge gates</strong> (red = blocked, green = pass). They do <em>not</em> trust an LLM declaring &ldquo;all checks passed&rdquo; without deterministic receipts.</p>
+      </section>
+
+      <section>
+        <h2>3. Competitive &amp; Pattern Benchmarking</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Reference Tool</th>
+              <th>Pattern to Borrow</th>
+              <th>Anti-Pattern to Avoid</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>GitHub PR Review</strong></td>
+              <td>Sticky merge-gate status bar, red/green unified diff, blocking checklist, override with mandatory reason</td>
+              <td>Hiding important mutations inside collapsed giant diffs</td>
+            </tr>
+            <tr>
+              <td><strong>VS Code / Cursor Diff</strong></td>
+              <td>Dark monospace editor, line numbers, keyboard focus, literal non-ligature operators (<code>-&gt;</code>, <code>!=</code>)</td>
+              <td>Dense menus competing with code + diff</td>
+            </tr>
+            <tr>
+              <td><strong>pytest / Pre-commit CLI</strong></td>
+              <td>Deterministic <code>PASS</code>/<code>BLOCKED</code>, concise stdout, exact rule IDs, reproducible exit codes</td>
+              <td>Vague &ldquo;AI warning&rdquo; prose without concrete IDs or row deltas</td>
+            </tr>
+            <tr>
+              <td><strong>Workflow Run RO-Crate 1.1</strong></td>
+              <td>Machine-readable JSON-LD provenance receipt downloadable from the gate</td>
+              <td>Dumping raw JSON-LD with no plain-language summary line</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>4. Heuristic &amp; Walkthrough Findings (Current Build)</h2>
+        <div class="ok-box">
+          <strong>What Already Works Strongly</strong>
+          <ul>
+            <li><strong>Instant zero-setup proof:</strong> Pyodide boots in-browser and runs rogue/clean scripts in <strong>6&ndash;34ms</strong> with zero RCE risk.</li>
+            <li><strong>Unmistakable <code>BLOCKED</code> verdict:</strong> Red banner (<code>COMMIT BLOCKED · 6 blocking violation(s)</code> · <code>&Delta;rows=-6</code>), concrete ID pills, and exact rule names.</li>
+            <li><strong>Clear role separation:</strong> <code>DETERMINISTIC CHECKS (ZERO LLM)</code> cleanly separated from Gemini audit &amp; repair buttons.</li>
+            <li><strong>Non-dashboard purity:</strong> Zero KPI cards, charts, or vanity scores.</li>
+          </ul>
+        </div>
+
+        <h3>Friction Points Identified</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Priority</th>
+              <th>Area</th>
+              <th>Finding</th>
+              <th>Why It Matters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><span class="badge p0">P0</span></td>
+              <td>First-load / Onboarding</td>
+              <td>Idle right pane requires clicking <strong>Run Rogue Demo</strong> before any diff or violation appears.</td>
+              <td>Async judges scanning for 5 seconds may miss the core value proposition.</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><span class="badge p0">P0</span></td>
+              <td><code>Unified Diff</code> Readability</td>
+              <td>Long CSV/JSONL lines clip horizontally past <code>mutated_sequence</code> &mdash; the actual changed values (<code>DMS_score</code>, <code>DMS_score_bin</code>, <code>seq_length</code>) sit off-screen right.</td>
+              <td>Users must scroll horizontally on every row just to see <em>what changed</em>.</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><span class="badge p1">P1</span></td>
+              <td>Contract Inputs (Left Rail)</td>
+              <td><code>preserve_id_patterns</code> and <code>immutable_columns</code> truncate visually in single-line inputs.</td>
+              <td>Researchers can&rsquo;t verify the full active protection list at a glance.</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><span class="badge p1">P1</span></td>
+              <td>Placeholder Ambiguity</td>
+              <td>In FASTA, <code>SARS, HIV, IAV</code> shows as a dim placeholder even though the active list is empty (<code>[]</code>).</td>
+              <td>Easy to misread as active protection.</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><span class="badge p1">P1</span></td>
+              <td><code>RO-Crate Receipt</code> Scannability</td>
+              <td>Shows raw JSON-LD immediately with no quick metadata header above it.</td>
+              <td>PIs/judges want a 2-line human-readable header confirming what is signed.</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td><span class="badge p2">P2</span></td>
+              <td><code>agent_claimed_summary</code></td>
+              <td>Single-line input below <code>transform.py</code> truncates the claim mid-word.</td>
+              <td>Signature contradiction check loses impact if the claim is clipped.</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td><span class="badge p2">P2</span></td>
+              <td>Export Feedback</td>
+              <td>File downloads trigger with no confirmation line in the sandbox console.</td>
+              <td>Researchers want explicit confirmation that the receipt was saved.</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td><span class="badge p2">P2</span></td>
+              <td>Terminology</td>
+              <td><code>BYOK</code> and <code>RO-Crate</code> lack 1-line inline tooltips for newcomers.</td>
+              <td>Helps onboard non-specialists without cluttering the UI.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>5. Prioritized Recommendations (Non-Dashboard)</h2>
+        <div class="card">
+          <h3><span class="badge p0">P0</span> High Impact for Researchers &amp; Judges</h3>
+          <ol>
+            <li><strong>Wrap / Inline diff visibility:</strong> Add a <strong>Wrap lines</strong> toggle inside <code>Unified Diff</code> (or highlight changed tokens inline so <code>DMS_score_bin: 0 &rarr; 1</code> and <code>&quot;seq_length&quot;: 60</code> stand out immediately).</li>
+            <li><strong>Pre-run cue on idle state:</strong> Keep the idle state clean and add a crisp 3-step hint: <code>1. Run Rogue Demo &rarr; 2. Inspect Violation &rarr; 3. Reject &amp; Auto-Fix</code>.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3><span class="badge p1">P1</span> Trust &amp; Clarity Fixes</h3>
+          <ol>
+            <li><strong>Eliminate truncated contract inputs:</strong> Use auto-wrapping 2-row inputs or compact chips for <code>preserve_id_patterns</code> and <code>immutable_columns</code>.</li>
+            <li><strong>Unambiguous FASTA placeholder:</strong> Change placeholder to <code>&quot;None active (e.g. SARS, HIV, IAV)&quot;</code>.</li>
+            <li><strong>Receipt summary header:</strong> Add a single monospace line above raw JSON-LD (<code>input_sha256 · output_sha256 · decision · approver</code>) + <strong>Copy JSON</strong> button.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3><span class="badge p2">P2</span> Polish</h3>
+          <ol>
+            <li>Expand <code>agent_claimed_summary</code> to a 2-row input so claims don&rsquo;t clip.</li>
+            <li>Log download exports to the sandbox console.</li>
+            <li>Add inline tooltips on <code>RO-Crate</code>, <code>BYOK</code>, and <code>SHA-256 lock</code>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section>
+        <h2>6. 5-Task Usability Test Protocol</h2>
+        <p>Recruit <strong>3&ndash;5 participants</strong> (mix of comp-bio/ML researchers + 1&ndash;2 non-bio engineers mimicking judges). Observe silently; record time-on-task and confusion points.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Prompt</th>
+              <th>Success Metric</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>T1 &mdash; 15s First Impression</strong></td>
+              <td>&ldquo;Open the app and tell me in one sentence what it does and what happens if you click Run Rogue Demo.&rdquo;</td>
+              <td>Names dataset tampering / diff gate within 15s</td>
+            </tr>
+            <tr>
+              <td><strong>T2 &mdash; Diagnose Silent Failure</strong></td>
+              <td>&ldquo;Run Rogue Demo on ProteinGym. Without reading code, what changed vs. what was claimed?&rdquo;</td>
+              <td>Spots dropped viral assays + <code>V157F</code> flip + contradiction within 45s</td>
+            </tr>
+            <tr>
+              <td><strong>T3 &mdash; Check Contract</strong></td>
+              <td>&ldquo;Which columns and viral assays are protected here? Switch to FASTA and compare.&rdquo;</td>
+              <td>Distinguishes active rules from empty FASTA state</td>
+            </tr>
+            <tr>
+              <td><strong>T4 &mdash; Repair &amp; Verify</strong></td>
+              <td>&ldquo;Fix the blocked script using Gemini (or Run Clean) and verify it&rsquo;s safe to export.&rdquo;</td>
+              <td>Reaches <code>GATE PASS</code>, confirms <code>16/16 intact</code>, downloads</td>
+            </tr>
+            <tr>
+              <td><strong>T5 &mdash; Provenance / Override</strong></td>
+              <td>&ldquo;Force-approve a blocked run with a reason and locate it inside the receipt.&rdquo;</td>
+              <td>Sees <code>approver</code> + <code>reason</code> inside <code>RO-Crate Receipt</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>7. Open Research Questions</h2>
+        <ul>
+          <li>For wide ProteinGym/SFT files, is a <strong>Wrap lines</strong> toggle enough, or should <code>Unified Diff</code> offer a <em>changed columns only</em> mode?</li>
+          <li>Should FASTA enable default viral <code>preserve_id_patterns</code> (<code>SARS, HIV, IAV</code>) or keep <code>[]</code> until opted in?</li>
+          <li>On first visit to the public hackathon URL, should the app stay <strong>idle</strong> or <strong>auto-run the ProteinGym Rogue Demo</strong> so judges immediately land on <code>BLOCKED</code>?</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,27 +1,114 @@
-# DiffGate
+<h1>
+  <img src="./web/public/favicon.svg" alt="DiffGate — Linked Hex Gate logo" width="38" align="absmiddle" />
+  &nbsp;DiffGate
+</h1>
 
-**Tamper-evident pre-commit diff & provenance gate for AI-assisted scientific datasets.**
+### Catch silent dataset corruption before you commit.
 
-AI coding agents can silently drop protein sequences, filter out benchmark assays, flip labels, or truncate records—and still exit `0` claiming *"all rows preserved."* DiffGate sits between any AI agent and your raw data as a **deterministic commit gate** (no dashboards, no black-box risk scores):
+**A pre-commit diff & Workflow Run RO-Crate 1.1 gate for AI-assisted science — not a dashboard.**  
+AI coding agents can silently drop viral protein assays, truncate FASTA sequences, or flip labels — and still exit `0` claiming *"all rows preserved."* DiffGate locks your raw data with **SHA-256**, executes `transform.py` inside a **local Pyodide WASM sandbox**, verifies every invariant deterministically (**zero LLM**), uses **Gemini** strictly for synthesis/diagnosis/repair, and exports a tamper-evident **RO-Crate 1.1** receipt.
 
-* **Lock raw inputs** with SHA-256 content hashes before an agent touches them.
-* **Verify deterministically (zero LLM):** exact record/ID diffs, protected subset regexes (e.g., viral ProteinGym panels `SARS`/`HIV`/`IAV`), immutable columns (`DMS_score_bin`, `target_seq`), FASTA sequence length & IUPAC alphabet checks, duplicate ID detection, and claim-vs-diff contradiction catching.
-* **Use Gemini API where reasoning belongs:** script synthesis, Intent-vs-Diff explanation, domain contract drafting, and one-click auto-repair against the quarantined diff.
-* **Export standards-aligned provenance:** emits a **Workflow Run RO-Crate 1.1** (`ro-crate-metadata.json`) recording input/output SHA-256 hashes, `transform.py`, violations, agent claims, and any human override reason.
+**Repo:** [Ashutos1997/diffgate](https://github.com/Ashutos1997/diffgate) *(flipping Public before judging)* · **Design:** [Paper (DS v2.4)](https://app.paper.design/file/01MB8D02B73AVKPJ5T6SZN98RR/Pa1)  
+Built for the **Google DeepMind × Cerebral Valley — Build the future with the Gemini API** hackathon · Deadline **Jan 10, 2027** · MIT License  
+*(Live URL & 2-min demo video link will be added on deploy day.)*
+
+<p align="center">
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#try-it-in-15-seconds">Built-in demos</a> ·
+  <a href="#gemini--deterministic-split">Gemini + Python</a> ·
+  <a href="#cli--mcp-server">CLI &amp; MCP</a> ·
+  <a href="#design-system--research">Design</a> ·
+  <a href="#trust-ledger--honest-limits">Trust &amp; limits</a> ·
+  <a href="#local-setup">Setup</a>
+</p>
 
 ---
 
-## Two Frontends, One Pure-Python Core
+## At a Glance
 
-| Component | Path | Why |
+| Track / Constraint | AI & Sandbox Stack | Supported Formats | Web Footprint |
+|---|---|---|---|
+| **Gemini API Hackathon** · Zero dashboards | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **FASTA** · **Mutation SFT JSONL** · Generic CSV | **`76.65 KB`** JS gz · **`6.65 KB`** CSS gz · `4.21 KB` worker |
+
+---
+
+## Try It in 15 Seconds
+
+Open the workbench locally (`http://localhost:5173/`) — it **auto-runs the ProteinGym Rogue demo** on load so you see a real silent failure caught mid-flight within seconds.
+
+| Demo Dataset | Hidden Bug Caught (Exit Code `0`!) | What DiffGate Surfaces |
 |---|---|---|
-| **Core Engine** | `diffgate/core/` | Pure Python stdlib (zero required deps). Runs identically locally **and** inside Pyodide WASM. |
-| **Web Workbench** | `web/` | 3-pane IDE / merge-gate UI (`React + Vite + Pyodide Worker`). **Raw datasets never leave the browser.** |
-| **CLI & MCP Server** | `diffgate/cli/` | Local workflows on large FASTA/CSV/JSONL files + drop-in MCP server for AI coding agents. |
+| **ProteinGym DMS CSV** *(default)* | Silently drops 6 viral assays (`SARS`, `HIV`, `IAV`) & flips `DMS_score_bin` `0 → 1` on `TP53_HUMAN_2018::V157F` | `Blocked` (`16 → 10`), grouped `SARS -2 / HIV -2 / IAV -2` chips, struck-through `Claimed summary` |
+| **Protein Panel (FASTA)** | Drops a viral motif sequence & silently truncates sequences past 65 aa | Sequence length mismatch, missing ID, claim contradiction |
+| **Mutation SFT (JSONL)** | Omits viral training records while claiming *"no records dropped"* | Removed record IDs, subset loss, IUPAC alphabet validation |
+
+Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** file onto the left rail — **raw bytes stay strictly inside browser memory**.
 
 ---
 
-## Quick Start (Local Python CLI)
+## How It Works
+
+```text
+1. Lock Input           →  SHA-256 hash + starter invariant contract (Protections)
+2. Generate / Edit      →  Write transform.py manually, pick a demo, or draft with Gemini
+3. Sandboxed Execution  →  Runs transform(raw_text) locally inside Pyodide WASM (no upload)
+4. Deterministic Gate   →  Zero-LLM pure Python checks IDs, subsets, lengths, labels & claim
+5. Verdict & Provenance →  BLOCKED (fix / override / receipt) or VERIFIED (output + RO-Crate 1.1)
+```
+
+- **Containment ≠ proof:** Running an agent in a container protects your host OS, not the integrity of your scientific dataset inside `/workspace`.
+- **Never ask an LLM to approve itself:** Python decides `Blocked` vs. `Verified`. Gemini only proposes scripts, explains diffs read-only, or drafts repair patches — and every repair **always re-runs through the deterministic verifier**.
+
+---
+
+## Gemini + Deterministic Split
+
+| Capability | Owner | Behavior |
+|---|---|---|
+| **Record IDs, subset regexes, seq lengths, locked columns** | **Pure Python** (`diffgate/core/`) | 100% deterministic, zero LLM, identical in CLI & Pyodide WASM |
+| **Claim-vs-diff contradiction check** | **Pure Python** (`diffgate/core/`) | Compares agent's claimed summary against actual byte/row deltas |
+| **`Generate script with Gemini`** | **Gemini API** (`gemini-3.5-flash-lite`) | Synthesizes stdlib-only `transform(raw_text) -> str` from schema + prompt |
+| **`Explain with Gemini (read-only)`** | **Gemini API** (`gemini-3.5-flash-lite`) | Explains *why* the script failed (`verdict unchanged` — cannot unlock export) |
+| **`Fix & re-run`** | **Gemini API → Pyodide → Gate** | Drafts a patch, auto-re-runs in browser WASM, re-verifies every rule |
+
+- **Server-side proxy (`api/gemini.js`):** Keeps `GEMINI_API_KEY` off the client with rate limiting (`20 req/min/IP`), optional key rotation (`GEMINI_API_KEY`..`_9`), and fast model fallback (`gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-flash-lite-latest`).
+- **Optional BYOK:** Visitors can click **API key** in the top bar to supply a personal key stored strictly in `sessionStorage`.
+
+---
+
+## Trust Ledger & Honest Limits
+
+| Mode | What DiffGate Does |
+|---|---|
+| **● Always** | Locks raw input with SHA-256, executes `transform.py` locally in Pyodide WASM, and runs zero-LLM deterministic checks. |
+| **◐ When you approve** | Calls Gemini to generate, explain, or patch scripts; signs a human override (`approver` + required justification) permanently into the RO-Crate receipt. |
+| **◌ Never** | Uploads raw datasets from the web workbench, lets Gemini override a `Blocked` verdict, or silently exports a file with blocking violations. |
+
+- **Live verification status (Day 1 — Jan 1, 2027):** All **3 live Gemini flows** (`Explain`, `Fix & re-run`, `Generate` on FASTA) passed end-to-end in Chrome with `0` DiffGate runtime errors, and **`6/6`** core Python tests pass.
+- **Known limits:** Very large datasets (>tens of MB) belong on the local Python CLI rather than browser WASM; custom uploads with messy edge-case schemas and signed end-to-end override exports are next up on our test list.
+
+---
+
+## Design System & Research
+
+Built from scratch as a calm **light-mode scientific instrument** (Pure Neutral Zinc **DS v2.4** — zero dark-mode clichés, zero dashboard KPI cards, zero thick left-border stripes):
+
+- **Palette & WCAG:** `#f4f4f5` canvas · `#fafafa` recessed left rail & code headers · `#ffffff` forward panes · Botanical `#234d39` (primary / verified) · Oxblood `#8e2420` (blocked / overrides) · Raw Umber `#7f430b` (warnings) — all inks **AAA** (`7.03:1 – 17.74:1`), solid `#52525b` disabled states (zero opacity fade).
+- **Typography:** `Plus Jakarta Sans` (`13–22px` balanced workbench scale) + `IBM Plex Mono` (`12px/18px`, `tabular-nums`, ligatures off). Strict `12px` floor.
+- **Brand Mark & Icons:** Custom geometric **`1A · Linked Hex Gate`** SVG (zero genAI, uniform `16u` stroke) paired with `@phosphor-icons/react` (`weight="regular"`).
+- **Motion:** Crisp `120–160ms` CSS transitions + `prefers-reduced-motion: reduce`; Rive state-machine spec documented in [`docs/design-system.md`](./docs/design-system.md).
+- **Docs & Research:**
+  - [`docs/design-system.md`](./docs/design-system.md) — DS v2.4 token, button & motion spec
+  - [`docs/ux-flow.md`](./docs/ux-flow.md) — End-to-end Mermaid UX flow & state inventory
+  - [`docs/ux-writing.md`](./docs/ux-writing.md) — Dev-tool & scientific microcopy guide
+  - [`docs/mobbin-ui-research.md`](./docs/mobbin-ui-research.md) — **16** Mobbin research log entries
+  - [`docs/progress-log.md`](./docs/progress-log.md) — 10-day hackathon progress log
+
+---
+
+## CLI & MCP Server
+
+Run DiffGate locally on large FASTA, CSV, or JSONL files or expose it to any AI coding agent via MCP:
 
 ```bash
 pip install -e .
@@ -37,64 +124,60 @@ diffgate run \
   --out /tmp/out.csv
 # -> BLOCKED (exit code 2); /tmp/out.csv is NOT written.
 
-# 3. Run the clean script & export a Workflow Run RO-Crate receipt
+# 3. Run the clean script & export a Workflow Run RO-Crate 1.1 receipt
 diffgate run \
   --data examples/proteingym_dms_sample.csv \
   --script examples/clean_proteingym_transform.py \
   --claim "Normalized DMS_score to z-scores across all 16 records." \
   --out /tmp/verified_proteingym.csv \
   --export-crate /tmp/ro-crate-metadata.json
-```
 
-### Optional Gemini API & MCP Support
-
-Keep your API key in `.env` (never commit it):
-
-```bash
-cp .env.example .env
-# Edit .env with GEMINI_API_KEY=...
-export GEMINI_API_KEY=$(grep GEMINI_API_KEY .env | cut -d= -f2)
-
-# Draft invariants, audit contradictions, or auto-repair blocked scripts
-diffgate run --data examples/proteingym_dms_sample.csv \
-  --script examples/rogue_proteingym_transform.py \
-  --audit-gemini --repair-gemini
-
-# Expose DiffGate as an MCP server for AI coding agents
+# Optional: expose as an MCP server for AI coding agents
 pip install -e ".[mcp]"
 diffgate mcp
 ```
 
 ---
 
-## Quick Start (Web Workbench)
+## Tech Stack & Project Structure
 
-```bash
-cd web
-npm install
-npm run dev
+- **Web Workbench (`web/`):** React + TypeScript + Vite + Pyodide Web Worker + `@phosphor-icons/react`
+- **Core Engine (`diffgate/core/`):** Pure Python stdlib (zero required deps — shared identically by CLI & browser WASM)
+- **Serverless Proxy (`api/gemini.js`):** Stateless Node/Vercel handler with rate limiting, key rotation & fast model fallback
+
+```text
+├── api/gemini.js                 # Stateless Gemini API proxy (rate-limited + key rotation)
+├── diffgate/
+│   ├── core/                     # Pure-Python parsers, diff, verifier & RO-Crate 1.1 builder
+│   └── cli/                      # Local CLI & MCP server
+├── docs/                         # DS v2.4 spec, UX flow, UX writing, Mobbin log & progress log
+├── examples/                     # ProteinGym DMS CSV, FASTA, SFT JSONL + rogue/clean scripts
+├── tests/test_core.py            # 6 core invariant & RO-Crate tests
+├── web/                          # Vite + React + TypeScript + Pyodide WASM workbench
+│   ├── public/favicon.svg        # 1A · Linked Hex Gate vector mark
+│   ├── src/components/           # DiffGateLogo (status-aware SVG / Rive slot)
+│   ├── src/lib/                  # geminiClient.ts + Python/diff highlighter
+│   └── src/workers/              # Pyodide WASM Web Worker
+├── .env.example                  # GEMINI_API_KEY + GEMINI_MODEL=gemini-3.5-flash-lite
+└── README.md
 ```
 
-`npm run dev` / `npm run build` automatically copies `diffgate/core/*.py` and `examples/*` into `web/public/` so there is a single source of truth.
-
-For hosted deployment, `api/gemini.js` provides a stateless serverless proxy holding `GEMINI_API_KEY` server-side so visitors never have to supply their own key. Users can also click **API Key** in the top bar to supply a BYOK key stored strictly in browser `sessionStorage`.
-
 ---
 
-## Supported Formats
+## Local Setup
 
-* **ProteinGym DMS CSV** (`DMS_id`, `mutant`, `mutated_sequence`, `DMS_score`, `DMS_score_bin`)
-* **FASTA** (`.fa`, `.fasta`, `.faa`, `.fna`) — header IDs, full sequence length, IUPAC alphabet
-* **Mutation SFT JSONL** (`.jsonl`, `.ndjson`) — record IDs, sequence fields, metadata subset patterns
-* **Generic CSV** — row/ID preservation, schema freeze, numeric NaN delta
+```bash
+# 1. Configure environment (optional — enables live Gemini via local /api/gemini proxy)
+cp .env.example .env          # add your GEMINI_API_KEY
 
----
+# 2. Run the Web Workbench (automatically syncs diffgate/core & examples into web/public)
+cd web
+npm install
+npm run dev                   # http://localhost:5173/
 
-## Why This Architecture?
-
-1. **Containment ≠ Proof:** Running an agent in a container stops host damage, but doesn't stop silent row deletions inside `/workspace`. DiffGate verifies *what actually changed*.
-2. **Never ask an LLM to approve itself:** The block/pass decision is 100% deterministic pure Python. Gemini only drafts contracts, generates/repairs scripts, and explains diffs.
-3. **Privacy by design:** In the web workbench, datasets execute inside a local Pyodide WASM Web Worker.
+# 3. Run production build check
+npm run build
+```
 
 ---
 
