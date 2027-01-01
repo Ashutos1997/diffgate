@@ -2447,12 +2447,17 @@ export default function App() {
       {/* Optional BYOK Gemini API Key Modal (Screen 06) */}
       {showKeyModal && (
         <div className="modal-backdrop" onClick={() => setShowKeyModal(false)}>
-          <div
+          <form
             className="modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="dg-key-modal-title"
             onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (apiKey.trim()) sessionStorage.setItem('diffgate_gemini_key', apiKey.trim());
+              setShowKeyModal(false);
+            }}
           >
             <div className="modal-body">
               <div className="modal-head">
@@ -2488,6 +2493,7 @@ export default function App() {
                   <input
                     id="dg-api-key-input"
                     type={showApiKey ? 'text' : 'password'}
+                    autoComplete="off"
                     className="input mono"
                     placeholder="AIza••••••••••••••"
                     value={apiKey}
@@ -2534,19 +2540,12 @@ export default function App() {
                 >
                   Cancel
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => {
-                    if (apiKey.trim()) sessionStorage.setItem('diffgate_gemini_key', apiKey.trim());
-                    setShowKeyModal(false);
-                  }}
-                >
+                <button type="submit" className="btn btn-primary btn-sm">
                   Save
                 </button>
               </div>
             </div>
-          </div>
+          </form>
         </div>
       )}
     </div>
