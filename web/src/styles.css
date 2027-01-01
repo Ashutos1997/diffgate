@@ -326,6 +326,11 @@ pre,
   overflow-x: hidden;
 }
 
+.pane-scroll.is-flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
 .pane-head {
   display: flex;
   align-items: center;
@@ -2575,14 +2580,25 @@ pre,
 
 /* Left-pane cold-boot skeleton (Protections card + bottom SHA chip) */
 .protections-card.is-skeleton {
+  flex: 1;
+  min-height: 0;
   pointer-events: none;
 }
 
 .protections-skeleton-body {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 12px 14px 14px;
+}
+
+.protections-skeleton-footer {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .protections-skeleton-rules {

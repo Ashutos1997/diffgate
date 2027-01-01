@@ -872,7 +872,7 @@ export default function App() {
             />
           </div>
 
-          <div className="pane-scroll">
+          <div className={contract ? 'pane-scroll' : 'pane-scroll is-flex-col'}>
             {uploadError && (
               <div className="state-card error" style={{ margin: '0 10px 12px', padding: '16px 14px' }}>
                 <div className="state-icon-well error">
@@ -1313,6 +1313,10 @@ export default function App() {
                       <div className="skeleton-pill" style={{ width: 64 }} />
                       <div className="skeleton-pill" style={{ width: 88 }} />
                     </div>
+                  </div>
+                  <div className="protections-skeleton-footer">
+                    <div className="skeleton-bar" style={{ flex: 1, height: 28, borderRadius: 6 }} />
+                    <div className="skeleton-bar" style={{ flex: 1, height: 28, borderRadius: 6 }} />
                   </div>
                 </div>
               </div>
