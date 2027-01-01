@@ -66,6 +66,14 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 
 ---
 
+## Desktop (`S1–S4`)
+
+| S1 · Landing Desk | S2 · Scanning State |
+|---|---|
+| ![Desktop S1 Landing Desk](./assets/screens/desktop-s1-landing-v2.jpg) | ![Desktop S2 Scanning State](./assets/screens/desktop-s2-scanning.jpg) |
+| **S3 · Verdict & Closure** | **S4 · Share with Parents** |
+| ![Desktop S3 Verdict & Closure](./assets/screens/desktop-s3-verdict-v3.jpg) | ![Desktop S4 Share with Parents](./assets/screens/desktop-s4-parents-v2.jpg) |
+
 ## Gemini + Deterministic Split
 
 | Capability | Owner | Behavior |
