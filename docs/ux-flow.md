@@ -2,7 +2,7 @@
 
 **Date:** January 1, 2027 (Day 1 of 10)  
 **Scope:** Browser workbench (Pyodide WASM) — covers every screen state, decision branch, error path, and provenance export.  
-**Layout:** Single **3-pane workspace** (no multi-screen wizard) — see [Paper UX Flow (DS v2.4)](https://app.paper.design/file/01MB8KFKTA1SJ6HRVDTNMW3NVS/Pa1).
+**Layout:** Single **3-pane workspace** (no multi-screen wizard) — see Paper UX Flow (DS v2.4).
 
 ![DiffGate — How DiffGate Works (5-Step UX Flow, DS v2.4)](../assets/ux-flow.jpg)
 

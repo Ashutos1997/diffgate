@@ -58,7 +58,7 @@ Squeezing *files*, *code editor*, *diff*, and *violations* into 3 narrow vertica
 ---
 
 ### Paper Canvas Log
-- **Active file:** [`Diffgate — Base UI`](https://app.paper.design/file/01MB852V5VFNA0SK6FYQ2W05A1/Pa1)
+- **Active file:** `Diffgate — Base UI`
 - **Artboard 1 (`a1`):** `DiffGate — Blocked (Railway + Graphite + Devin)` — `1440×900` dark 3-pane evolution with `Base → Sandbox` header chip, chip-based contract tags, red-flagged `AGENT CLAIMED SUMMARY`, `SANDBOX CONSOLE` header strip, and **Railway-style Verification Timeline**.
   - *Note:* Left code gutter numbers (`1–17`) sit slightly tighter vertically than the code's line height; fix when porting or iterating.
 - **Next step:** Pick **Direction A**, **B**, or **C** to build as Artboard 2 on Paper and compare side-by-side against `a1`.
@@ -74,7 +74,7 @@ Squeezing *files*, *code editor*, *diff*, and *violations* into 3 narrow vertica
 - **Layout:** **Direction A — Hero Review + Right Gate Rail** (anchored on PlanetScale Branches + GitHub PR + Devin PR + Railway vertical diagnosis timeline).
 - **Theme:** Crisp light mode (`#f7f8fa` canvas, `#ffffff` cards, `#e2e6ee` borders, `#0f172a` primary text, `#475569` secondary, semantic red `#b91c1c` / green `#15803d` / blue `#1d4ed8`).
 - **Plain-language copy:** Lead with *what actually happened* (`6 viral assay rows disappeared`, `TP53 V157F label changed 0 → 1`) rather than raw rule IDs alone; keep exact rule IDs as subtle monospace tags for power users.
-- **Paper Artboard 2:** `DiffGate — Light Mode (Direction A)` (`1440×900`) on [`Diffgate — Base UI`](https://app.paper.design/file/01MB852V5VFNA0SK6FYQ2W05A1/Pa1).
+- **Paper Artboard 2:** `DiffGate — Light Mode (Direction A)` (`1440×900`) on `Diffgate — Base UI`.
 
 ---
 
@@ -83,7 +83,7 @@ Squeezing *files*, *code editor*, *diff*, and *violations* into 3 narrow vertica
 ### Locked Approach
 - **Sequence:** `01 · Flow & Foundations` → `02 · Landing / Upload State` → core review screens one by one.
 - **Visual Tone:** Light mode, minimal clean (Linear / PlanetScale / Vercel light inspiration — `#f8f9fb` canvas, `#ffffff` surfaces, `#e5e7eb` hairlines, `#111827` primary ink, `#4b5563` secondary, `#6b7280` muted, semantic red `#b91c1c` / green `#15803d` / blue `#1d4ed8`).
-- **Artboards created on [`Diffgate — Base UI`](https://app.paper.design/file/01MB852V5VFNA0SK6FYQ2W05A1/Pa1):**
+- **Artboards created on `Diffgate — Base UI`:**
   - `01 · Flow & Foundations` (`1440×900`)
   - `02 · Landing / Upload State` (`1440×900`)
 
@@ -119,7 +119,7 @@ Squeezing *files*, *code editor*, *diff*, and *violations* into 3 narrow vertica
 
 ## Log Entry 5 — Jan 1, 2027 · `03 · Proof Sheet (Warm Lab Paper)`
 
-- **Artboard:** `03 · Proof Sheet (Warm Lab Paper)` on [`Diffgate — Base UI`](https://app.paper.design/file/01MB852V5VFNA0SK6FYQ2W05A1/Pa1).
+- **Artboard:** `03 · Proof Sheet (Warm Lab Paper)` on `Diffgate — Base UI`.
 - **Typeface pairing:** `Newsreader` (verdict/editorial headlines) + `IBM Plex Sans` (UI/prose) + `IBM Plex Mono` (hashes, Python, diffs, IDs).
 - **Palette:** Warm paper `#faf9f6`, subtle band `#f2f0eb`, ink `#18181b`, muted `#52525b`, steel blue `#1e3a5f`, crimson `#991b1b`, pine `#166534`, hairline `#e4e0d8`.
 - **Structure:** Zero floating cards, zero right sidebar of KPI tiles — one centered `920px` scientific manuscript flow: Verdict + struck-through Claim vs. Verified Diff → `01 · Automatic Checks` → `02 · Redline Diff` → `03 · Executed Script` → `Resolve before exporting`.
@@ -152,7 +152,7 @@ Squeezing *files*, *code editor*, *diff*, and *violations* into 3 narrow vertica
 ## Log Entry 7 — Jan 1, 2027 · Final 3-Pane Pi × Spellbook Remake on Paper
 
 - **Decision:** Keep the **3-pane layout** (zero wizard waiting for researchers/judges) styled completely in **Pi × Spellbook** (`Parchment #f7f4ee`, `Sheet #fdfcfa`, `Code Band #ede8de`, `Hairline #e2ddd3`, `Ink #1c1917`, `Botanical #2d5a43`, `Redline #991b1b`, `Amber #92400e`, `Source Serif 4` + `IBM Plex Mono`).
-- **Artboards rebuilt from scratch on [`UI` (`Pa4`)](https://app.paper.design/file/01MB852V5VFNA0SK6FYQ2W05A1/Pa4):**
+- **Artboards rebuilt from scratch on `UI` (`Pa4`):**
   1. `01 · 3-Pane Idle (Locked)`
   2. `02 · 3-Pane BLOCKED (Proof & Checks)`
   3. `03 · 3-Pane BLOCKED (Redline Diff)`
@@ -194,7 +194,7 @@ Squeezing *files*, *code editor*, *diff*, and *violations* into 3 narrow vertica
 
 ## Log Entry 9 — Jan 1, 2027 · Design System v2.0 (Warm Archival Palette & WCAG 2.2 Audit)
 
-- **Artboard:** `DiffGate — Design System v2.0 (WCAG Verified)` on [`Design System` (`Pa3`)](https://app.paper.design/file/01MB852V5VFNA0SK6FYQ2W05A1/Pa3).
+- **Artboard:** `DiffGate — Design System v2.0 (WCAG Verified)` on `Design System` (`Pa3`).
 - **WCAG Bugs Caught & Fixed:**
   - `#a8a29e` on `#fdfcfa` / `#f7f4ee` was **2.30:1 – 2.46:1 (`FAIL`)** → replaced with **`#686058` (`5.15:1 – 6.07:1 AA`)**.
   - `#78716c` on `#f2eee6` / `#f7f4ee` was **4.15:1 – 4.37:1 (`AA-LG` only)** → replaced with **`#686058` (`AA`)** and **`#575049` (`6.61:1 – 7.80:1 AAA`)**.
@@ -209,7 +209,7 @@ Squeezing *files*, *code editor*, *diff*, and *violations* into 3 narrow vertica
 
 ## Log Entry 10 — Jan 1, 2027 · DS v2.1 (Even-Number Spacing & ≥12px Type Scale)
 
-- **Applied across all 10 artboards** in [`UI` (`Pa1`)](https://app.paper.design/file/01MB87DJPJYZ3YVFCVM3YV9AE3/Pa1) (1 UX Flow + 3 DS sheets + 6 UI screens).
+- **Applied across all 10 artboards** in `UI` (`Pa1`) (1 UX Flow + 3 DS sheets + 6 UI screens).
 - **Typeface Lock:** **`Plus Jakarta Sans`** (headings, reading & UI) + **`IBM Plex Mono`** (code, diffs, IDs, SHA-256, technical specs). Replaced all `Source Serif 4` and `Inter` nodes (228 nodes; verified `fontFamilies: ["IBM Plex Mono", "Plus Jakarta Sans"]`).
 - **Buttons & Interactive States:** Added 6 variants (**Primary**, **Secondary**, **Ghost / Text**, **Destructive**, **Destructive Text**, **AI Helper**) × 6 states (**Normal**, **Hover**, **Pressed**, **Focus-visible**, **Disabled**, **Loading**). All enabled states AAA (`7.80:1 – 17.57:1`), disabled AA (`4.87:1 – 5.53:1`).
 - **Font Size System (even integers, strict `12px` floor, 4px line-height grid):**
