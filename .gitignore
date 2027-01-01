@@ -1,0 +1,29 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Node / Web
+web/node_modules/
+web/dist/
+node_modules/
+
+# Local DiffGate artifacts
+.diffgate/
+*.ro-crate.zip
+*.receipt.json
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
