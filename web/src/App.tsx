@@ -240,6 +240,9 @@ export default function App() {
     setRocrate(null);
     setOutputText('');
     setAiAudit(null);
+    setShowExplainPayload(false);
+    setPreviousPatch(null);
+    setRepairedBy(null);
     setDecision('pending');
     setShowOverride(false);
     setOverrideTouched(false);
