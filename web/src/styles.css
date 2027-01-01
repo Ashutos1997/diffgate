@@ -106,20 +106,24 @@ pre,
   font-variant-ligatures: none;
 }
 
-/* Custom subtle warm scrollbars */
+/* Custom subtle slim scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(161, 161, 170, 0.35) transparent;
+}
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
+  background: rgba(161, 161, 170, 0.35);
   border-radius: 99px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a1a1aa;
+  background: rgba(113, 113, 122, 0.6);
 }
 
 /* Signature logo state-machine fallback motion (DS v2.4) */
@@ -626,7 +630,11 @@ pre,
   text-align: left;
   cursor: pointer;
   color: var(--ink-secondary);
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui), box-shadow 140ms var(--ease-ui), transform 100ms var(--ease-ui);
+}
+
+.dataset-row:active:not(:disabled) {
+  transform: scale(0.99);
 }
 
 .dataset-row:hover:not(:disabled) {
@@ -1043,6 +1051,7 @@ pre,
   border: 1px solid #e5b8b3;
   color: var(--oxblood);
   font-weight: 600;
+  transition: background-color 200ms var(--ease-ui), border-color 200ms var(--ease-ui), color 200ms var(--ease-ui);
 }
 
 .spec-token-plain {
@@ -1053,6 +1062,7 @@ pre,
   background: var(--bg-code);
   border: 1px solid transparent;
   color: var(--ink-muted);
+  transition: background-color 200ms var(--ease-ui), border-color 200ms var(--ease-ui), color 200ms var(--ease-ui);
 }
 
 .spec-empty {
@@ -1577,6 +1587,7 @@ pre,
   border: 1px solid var(--border-hairline);
   background: var(--bg-sheet);
   flex-shrink: 0;
+  transition: background-color 220ms var(--ease-ui), border-color 220ms var(--ease-ui);
 }
 
 .review-head.blocked {
@@ -1704,7 +1715,11 @@ pre,
   font-weight: 500;
   color: var(--ink-secondary);
   cursor: pointer;
-  transition: background-color 140ms var(--ease-ui), color 140ms var(--ease-ui), box-shadow 140ms var(--ease-ui);
+  transition: background-color 140ms var(--ease-ui), color 140ms var(--ease-ui), box-shadow 140ms var(--ease-ui), transform 100ms var(--ease-ui);
+}
+
+.tab-btn:active {
+  transform: scale(0.98);
 }
 
 .tab-btn:hover:not(.active) {
@@ -1890,7 +1905,13 @@ pre,
   margin-bottom: 6px;
   border-radius: var(--radius-sm);
   border-bottom: 1px solid var(--border-subtle);
+  animation: dg-enter 180ms var(--ease-ui) both;
 }
+
+.check-row:nth-child(2) { animation-delay: 30ms; }
+.check-row:nth-child(3) { animation-delay: 60ms; }
+.check-row:nth-child(4) { animation-delay: 90ms; }
+.check-row:nth-child(5) { animation-delay: 120ms; }
 
 .check-row.is-pass {
   align-items: center;
@@ -2126,6 +2147,7 @@ pre,
   line-height: 16px;
   overflow-x: auto;
   max-height: 180px;
+  animation: dg-enter 160ms var(--ease-ui);
 }
 
 .verdict-provenance {
@@ -2491,6 +2513,17 @@ pre,
   flex-shrink: 0;
   background: var(--bg-canvas);
   color: var(--ink-secondary);
+  animation: dg-icon-pop 180ms var(--ease-ui);
+}
+
+@keyframes dg-icon-pop {
+  from { opacity: 0.6; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.sha-copy-btn:active,
+.contract-export-btn:active {
+  transform: scale(0.96);
 }
 
 .state-icon-well.pass {
@@ -2689,6 +2722,12 @@ pre,
   .passed-list,
   .passed-icon,
   .checks-body,
+  .check-row,
+  .explain-payload-pre,
+  .state-icon-well,
+  .review-head,
+  .spec-token-hit,
+  .spec-token-plain,
   .diff-body,
   .crate-card,
   .console-drawer,
