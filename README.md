@@ -66,13 +66,15 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 
 ---
 
-## Desktop (`S1–S4`)
+## Desktop UI
 
-| S1 · Landing Desk | S2 · Scanning State |
+| 01 · Entry & Locked Contract | 02 · Edit, Loading & Explain |
 |---|---|
-| ![Desktop S1 Landing Desk](./assets/screens/desktop-s1-landing-v2.jpg) | ![Desktop S2 Scanning State](./assets/screens/desktop-s2-scanning.jpg) |
-| **S3 · Verdict & Closure** | **S4 · Share with Parents** |
-| ![Desktop S3 Verdict & Closure](./assets/screens/desktop-s3-verdict-v3.jpg) | ![Desktop S4 Share with Parents](./assets/screens/desktop-s4-parents-v2.jpg) |
+| ![01 · Entry & Locked Contract](./assets/01%20%C2%B7%20Entry%20%26%20Locked%20Contract%402x.jpg) | ![02 · Edit, Loading & Explain](./assets/02%20·%20Edit%2C%20Loading%20%26%20Explain%402x.jpg) |
+| **03 · BLOCKED · Checks** | **04 · BLOCKED · Redline Diff** |
+| ![03 · BLOCKED · Checks](./assets/03%20·%20BLOCKED%20·%20Checks%402x.jpg) | ![04 · BLOCKED · Redline Diff](./assets/04%20·%20BLOCKED%20·%20Redline%20Diff%402x.jpg) |
+| **05 · PASS & RO-Crate Receipt** |
+| ![05 · PASS & RO-Crate Receipt](./assets/05%20·%20PASS%20%26%20RO-Crate%20Receipt%402x.jpg) |
 
 ## Gemini + Deterministic Split
 
