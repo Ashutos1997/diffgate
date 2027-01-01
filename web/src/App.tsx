@@ -97,6 +97,29 @@ function formatViolationTitle(rule: string): string {
   }
 }
 
+function renderInlineCode(text: string) {
+  const tokenRe = /(`[^`]+`|\bLine\s+\d+\b|\b(?:DMS_score_bin|DMS_score|DMS_id|mutated_sequence|transform\.py|ro-crate-metadata\.json|taxon)\b)/g;
+  const parts = text.split(tokenRe);
+  return parts.map((part, idx) => {
+    if (!part) return null;
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code key={idx} className="explain-code">
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (/^(Line\s+\d+|DMS_score_bin|DMS_score|DMS_id|mutated_sequence|transform\.py|ro-crate-metadata\.json|taxon)$/.test(part)) {
+      return (
+        <code key={idx} className="explain-code">
+          {part}
+        </code>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 function formatHeadline(report: VerificationReport): string {
   if (report.passed) return `0 violations. All ${report.row_count_after} records verified.`;
   const parts: string[] = [];
@@ -1386,6 +1409,7 @@ export default function App() {
                   <>
                     <Play size={14} weight="regular" />
                     <span>Run</span>
+                    <kbd className="kbd-hint" aria-hidden="true">⌘↵</kbd>
                   </>
                 )}
               </button>
@@ -1778,11 +1802,11 @@ export default function App() {
                         <p className="explain-headline">{aiAudit.headline}</p>
                         <ul className="explain-list">
                           {aiAudit.findings.map((f, i) => (
-                            <li key={i}>{f}</li>
+                            <li key={i}>{renderInlineCode(f)}</li>
                           ))}
                         </ul>
                         <span className="check-detail">
-                          Recommended: {aiAudit.recommended_action}
+                          Recommended: {renderInlineCode(aiAudit.recommended_action)}
                         </span>
                         <div className="explain-payload-bar">
                           <button
