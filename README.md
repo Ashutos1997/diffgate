@@ -1,5 +1,5 @@
 <h1>
-  <img src="./web/public/favicon.svg" alt="DiffGate — Linked Hex Gate logo" width="38" align="absmiddle" />
+  <img src="./web/public/favicon.svg" alt="DiffGate Linked Hex Gate logo" width="38" align="absmiddle" />
   &nbsp;DiffGate
 </h1>
 
@@ -9,7 +9,7 @@
 Say your AI coding agent normalizes a ProteinGym CSV, exits `0`, and claims *"all rows preserved."* Actually it dropped 6 viral assays and flipped a label. No manual spec is required to start: DiffGate auto-generates safe defaults from your input file (keep IDs, no duplicates, preserve columns, sequence lengths, NaN limits), runs `transform.py` locally with **SHA-256** locking and **zero LLM** in the verdict, uses **Gemini** strictly for synthesis, read-only diagnosis, and repair patches, and exports a tamper-evident **RO-Crate 1.1** receipt with before/after stats.
 
 **Repo:** [Ashutos1997/diffgate](https://github.com/Ashutos1997/diffgate) *(flipping Public before judging)* · **Design:** Paper (DS v2.4)  
-Built for the **Google DeepMind × Cerebral Valley — Build the future with the Gemini API** hackathon · Deadline **Jan 10, 2027** · MIT License  
+Built for the **Google DeepMind × Cerebral Valley: Build the future with the Gemini API** hackathon · Deadline **Jan 10, 2027** · MIT License  
 *(Live URL & 2-min demo video link will be added on deploy day.)*
 
 <p align="left">
@@ -17,7 +17,7 @@ Built for the **Google DeepMind × Cerebral Valley — Build the future with the
   <img src="./assets/tools/pyodide.svg" alt="Pyodide WASM" height="32" />&nbsp;
   <img src="./assets/tools/paper.svg" alt="Paper" height="32" />&nbsp;
   <img src="./assets/tools/antigravity.svg" alt="Antigravity" height="32" />&nbsp;
-  <img src="./assets/tools/mobbin.svg" alt="Mobbin — MCP for research" height="32" />&nbsp;
+  <img src="./assets/tools/mobbin.svg" alt="Mobbin MCP for research" height="32" />&nbsp;
   <img src="./assets/tools/rive.svg" alt="Rive" height="32" />&nbsp;
   <img src="./assets/tools/github.svg" alt="GitHub" height="32" />
 </p>
@@ -44,25 +44,25 @@ Built for the **Google DeepMind × Cerebral Valley — Build the future with the
 
 ## Try It in 15 Seconds
 
-Open the workbench locally (`http://localhost:5173/`) — it **auto-runs the ProteinGym Rogue demo** on load so you see a real silent failure caught mid-flight within seconds.
+Open the workbench locally (`http://localhost:5173/`). It **auto-runs the ProteinGym Rogue demo** on load so you see a real silent failure caught within seconds.
 
 | Demo Dataset | Hidden Bug Caught (Exit Code `0`!) | What DiffGate Surfaces |
 |---|---|---|
-| **ProteinGym DMS CSV** *(default — real ProteinGym + UniProtKB)* | Silently drops 6 viral assays (`SARS`, `HIV`, `IAV`) & flips `DMS_score_bin` on `TP53_HUMAN_2018::V157F` | `Blocked` (`16 → 10`), grouped `SARS -2 / HIV -2 / IAV -2` chips, struck-through `Claimed summary` |
+| **ProteinGym DMS CSV** *(default, real ProteinGym + UniProtKB)* | Silently drops 6 viral assays (`SARS`, `HIV`, `IAV`) & flips `DMS_score_bin` on `TP53_HUMAN_2018::V157F` | `Blocked` (`16 → 10`), grouped `SARS -2 / HIV -2 / IAV -2` chips, struck-through `Claimed summary` |
 | **Protein Panel (FASTA)** *(real UniProtKB/Swiss-Prot)* | Drops a viral motif sequence & silently truncates sequences past 65 aa | Sequence length mismatch, missing ID, claim contradiction |
 | **Mutation SFT (JSONL)** *(real UniProtKB/Swiss-Prot)* | Omits viral training records while claiming *"no records dropped"* | Removed record IDs, subset loss, IUPAC alphabet validation |
 
-Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** file onto the left rail — **raw bytes stay strictly inside browser memory**. Data provenance & licenses are documented in [`examples/SOURCES.md`](./examples/SOURCES.md).
+Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** file onto the left rail: **raw bytes stay strictly inside browser memory**. Data provenance & licenses are documented in [`examples/SOURCES.md`](./examples/SOURCES.md).
 
 ---
 
 ## How It Works
 
-![DiffGate — How DiffGate Works (5-Step UX Flow, DS v2.4)](./assets/ux-flow.jpg)
+![DiffGate: How DiffGate Works (5-Step UX Flow, DS v2.4)](./assets/ux-flow.jpg)
 <sub>5-step pre-commit gate (`Load dataset` → `Set protections` → `Prepare transform.py` → `Run in sandbox` → `Verify & diff`). Every AI-generated or repaired script always re-enters the deterministic pure-Python gate before export can unlock.</sub>
 
 - **Containment ≠ proof:** Running an agent in a container protects your host OS, not the integrity of your scientific dataset inside `/workspace`.
-- **Never ask an LLM to approve itself:** Python decides `Blocked` vs. `Verified`. Gemini only proposes scripts, explains diffs read-only, or drafts repair patches — and every repair **always re-runs through the deterministic verifier**.
+- **Never ask an LLM to approve itself:** Python decides `Blocked` vs. `Verified`. Gemini only proposes scripts, explains diffs read-only, or drafts repair patches, and every repair **always re-runs through the deterministic verifier**.
 
 ---
 
@@ -87,7 +87,7 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 | **Record IDs, subset regexes, seq lengths, locked columns** | **Pure Python** (`diffgate/core/`) | 100% deterministic, zero LLM, identical in CLI & Pyodide WASM |
 | **Claim-vs-diff contradiction check** | **Pure Python** (`diffgate/core/`) | Compares agent's claimed summary against actual byte/row deltas |
 | **`Generate script with Gemini`** | **Gemini API** (`gemini-3.5-flash-lite`) | Synthesizes stdlib-only `transform(raw_text) -> str` from schema + prompt |
-| **`Explain with Gemini (read-only)`** | **Gemini API** (`gemini-3.5-flash-lite`) | Explains *why* the script failed (`verdict unchanged` — cannot unlock export) |
+| **`Explain with Gemini (read-only)`** | **Gemini API** (`gemini-3.5-flash-lite`) | Explains *why* the script failed (`verdict unchanged`, cannot unlock export) |
 | **`Fix & re-run`** | **Gemini API → Pyodide → Gate** | Drafts a patch, auto-re-runs in browser WASM, re-verifies every rule |
 
 - **Server-side proxy (`api/gemini.js`):** Keeps `GEMINI_API_KEY` off the client with rate limiting (`20 req/min/IP`), optional key rotation (`GEMINI_API_KEY`..`_9`), and fast model fallback (`gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-flash-lite-latest`).
@@ -103,27 +103,27 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 | **◐ When you approve** | Calls Gemini to generate, explain, or patch scripts; signs a human override (`approver` + required justification) permanently into the RO-Crate receipt. |
 | **◌ Never** | Uploads raw datasets from the web workbench, lets Gemini override a `Blocked` verdict, or silently exports a file with blocking violations. |
 
-- **Live verification status (Day 2 — Jan 2, 2027):** All **3 live Gemini flows** (`Explain`, `Fix & re-run`, `Generate` on FASTA), **`View payload sent to Gemini`** (`raw_dataset_bytes_sent: 0`), **`↺ Revert patch`**, signed **`Override…` → RO-Crate**, 3-persona live QA, and **`diffgate` CLI smoke test (`exit code 2` on rogue script)** passed with `0` DiffGate runtime errors, and **`13/13`** core & edge-case Python tests pass. Exported RO-Crate 1.1 receipts now include **`evaluatedRules`** (all 12 rules: `pass` / `fail` / `warn`), **`numericStats`** (`count`, `nan_count`, `null_rate`, `mean`, `median`, `p25`, `p75`, `std`, `min`, `max`), and **`categoricalStats`** (`top_k` counts).
-- **Known limits:** **Desktop-only web UI** (`≥ 1024px`; mobile/narrow viewports show a calm desktop-only gate with a one-tap link copy) — auditing multi-column diffs belongs on a laptop or monitor. Very large datasets (>tens of MB) belong on the local Python CLI rather than browser WASM. User-declared statistical tolerance bands (blocking custom distribution shifts without false alarms on valid z-scores) are planned for v2.
+- **Live verification status (Day 2, Jan 2, 2027):** All **3 live Gemini flows** (`Explain`, `Fix & re-run`, `Generate` on FASTA), **`View payload sent to Gemini`** (`raw_dataset_bytes_sent: 0`), **`↺ Revert patch`**, signed **`Override…` → RO-Crate**, 3-persona live QA, and **`diffgate` CLI smoke test (`exit code 2` on rogue script)** passed with `0` DiffGate runtime errors, and **`13/13`** core & edge-case Python tests pass. Exported RO-Crate 1.1 receipts now include **`evaluatedRules`** (all 12 rules: `pass` / `fail` / `warn`), **`numericStats`** (`count`, `nan_count`, `null_rate`, `mean`, `median`, `p25`, `p75`, `std`, `min`, `max`), and **`categoricalStats`** (`top_k` counts).
+- **Known limits:** **Desktop-only web UI** (`≥ 1024px`; mobile/narrow viewports show a calm desktop-only gate with a one-tap link copy), since auditing multi-column diffs belongs on a laptop or monitor. Very large datasets (>tens of MB) belong on the local Python CLI rather than browser WASM. User-declared statistical tolerance bands (blocking custom distribution shifts without false alarms on valid z-scores) are planned for v2.
 
 ---
 
 ## Design System & Research
 
-Built from scratch as a calm **light-mode scientific instrument** (Pure Neutral Zinc **DS v2.4** — zero dark-mode clichés, zero dashboard KPI cards, zero thick left-border stripes):
+Built from scratch as a calm **light-mode scientific instrument** (Pure Neutral Zinc **DS v2.4**: zero dark-mode clichés, zero dashboard KPI cards, zero thick left-border stripes):
 
 - **Desktop UI:** 3-pane rounded workbench (`≥ 1024px`, fixed `260px` left rail + delta-based center ↔ right resizer, `min 460px` each), unified `16px` pane padding & `56px` headers, `⌘+Enter` / `Ctrl+Enter` `Run` shortcut, pinned `Reset` / `Apply & verify` bar in `Edit` mode, and `Dropped (N)` diff filter. Narrow/mobile viewports (`< 1024px`) render a calm **Desktop only** gate with one-tap link copy.
-- **Palette & WCAG:** `#f4f4f5` canvas · `#fafafa` recessed left rail & code headers · `#ffffff` forward panes · Botanical `#234d39` (primary / verified) · Oxblood `#8e2420` (blocked / overrides) · Raw Umber `#7f430b` (warnings) — all inks **AAA** (`7.03:1 – 17.74:1`), solid `#52525b` disabled states (zero opacity fade).
+- **Palette & WCAG:** `#f4f4f5` canvas · `#fafafa` recessed left rail & code headers · `#ffffff` forward panes · Botanical `#234d39` (primary / verified) · Oxblood `#8e2420` (blocked / overrides) · Raw Umber `#7f430b` (warnings). All inks are **AAA** (`7.03:1 – 17.74:1`), with solid `#52525b` disabled states (zero opacity fade).
 - **Typography:** `IBM Plex Sans` (`600`, `-0.025em` wordmark) + `Plus Jakarta Sans` (`13–22px` balanced workbench scale) + `IBM Plex Mono` (`12px/18px`, `tabular-nums`, ligatures off). Strict `12px` floor.
 - **Brand Mark & Icons:** Custom geometric **`1A · Linked Hex Gate`** SVG (zero genAI, uniform `16u` stroke) paired with `@phosphor-icons/react` (`weight="regular"`).
 - **Motion:** Crisp `120–160ms` CSS transitions + `prefers-reduced-motion: reduce`; Rive state-machine spec documented in [`docs/design-system.md`](./docs/design-system.md).
 - **Docs & Research:**
-  - [`docs/design-system.md`](./docs/design-system.md) — DS v2.4 token, button & motion spec
-  - [`docs/ux-flow.md`](./docs/ux-flow.md) — End-to-end Mermaid UX flow & state inventory
-  - [`docs/ux-testing.md`](./docs/ux-testing.md) — Live QA & 3-persona target-audience UX test log
-  - [`docs/ux-writing.md`](./docs/ux-writing.md) — Dev-tool & scientific microcopy guide
-  - [`docs/mobbin-ui-research.md`](./docs/mobbin-ui-research.md) — **17** Mobbin research log entries
-  - [`docs/progress-log.md`](./docs/progress-log.md) — 10-day hackathon progress log
+  - [`docs/design-system.md`](./docs/design-system.md): DS v2.4 token, button & motion spec
+  - [`docs/ux-flow.md`](./docs/ux-flow.md): End-to-end Mermaid UX flow & state inventory
+  - [`docs/ux-testing.md`](./docs/ux-testing.md): Live QA & 3-persona target-audience UX test log
+  - [`docs/ux-writing.md`](./docs/ux-writing.md): Dev-tool & scientific microcopy guide
+  - [`docs/mobbin-ui-research.md`](./docs/mobbin-ui-research.md): **17** Mobbin research log entries
+  - [`docs/progress-log.md`](./docs/progress-log.md): 10-day hackathon progress log
 
 ---
 
@@ -163,7 +163,7 @@ diffgate mcp
 ## Tech Stack & Project Structure
 
 - **Web Workbench (`web/`):** React + TypeScript + Vite + Pyodide Web Worker + `@phosphor-icons/react`
-- **Core Engine (`diffgate/core/`):** Pure Python stdlib (zero required deps — shared identically by CLI & browser WASM)
+- **Core Engine (`diffgate/core/`):** Pure Python stdlib (zero required deps, shared identically by CLI & browser WASM)
 - **Serverless Proxy (`api/gemini.js`):** Stateless Node/Vercel handler with rate limiting, key rotation & fast model fallback
 
 ```text
@@ -188,7 +188,7 @@ diffgate mcp
 ## Local Setup
 
 ```bash
-# 1. Configure environment (optional — enables live Gemini via local /api/gemini proxy)
+# 1. Configure environment (optional, enables live Gemini via local /api/gemini proxy)
 cp .env.example .env          # add your GEMINI_API_KEY
 
 # 2. Run the Web Workbench (automatically syncs diffgate/core & examples into web/public)
@@ -204,4 +204,4 @@ npm run build
 
 ## License
 
-MIT — built for the **Build the future with the Gemini API** hackathon (Google DeepMind × Cerebral Valley).
+MIT, built for the **Build the future with the Gemini API** hackathon (Google DeepMind × Cerebral Valley).
