@@ -64,10 +64,14 @@ Live browser verification against the production workbench (`1440×900`, Chrome)
 ### dev.to — Production Verification & Data Engineering Feedback (Jan 2, 2027)
 - **Validated:** *"The agent grades its own homework"* matches real production AI data corruption; keeping execution browser-local is essential for private scientific data.
 - **Gap #1 (Fixed in `006d6df`):** Exported `ro-crate-metadata.json` listed only `violations` (what failed), not every rule evaluated (including passing ones) or before/after numeric stats. Added **`evaluatedRules`** (all 12 core rules with `pass` / `fail` / `warn` + `violationCount`) and **`numericStats`** straight into `#transform-action` (`13/13` tests passing).
-- **Gap #2 (Roadmap / v2):** Schema invariants catch structural corruption but not subtle semantic drift (e.g. normalizing with the wrong denominator). Candidate v2 upgrade: per-column distribution fingerprints (`count`, `mean`, `std`, quantiles, null-rate, top-k categorical frequencies) with user-declared tolerance bands.
+- **Gap #2 (Fingerprints shipped in `23605ce`; tolerance bands remain v2):** Schema invariants catch structural corruption but not subtle semantic drift (e.g. normalizing with the wrong denominator). Added pure-Python **`p25`**, **`p75`**, **`null_rate`** inside `numericStats` and **`categoricalStats`** (`top_k` counts for low-cardinality columns) inside `ro-crate-metadata.json` (`13/13` tests passing, zero UI bloat). User-declared tolerance bands remain on the v2 roadmap.
 
 ### Reddit `r/bioinformatics` — `Deto` (`PhD | Industry`) & Channel Note (Jan 2, 2027)
 - **Messaging lesson:** Leading with abstract framing (*"trust and control when AI agents edit scientific datasets"*) left a PhD bioinformatician unclear on what the tool actually does. Always lead outreach, README, and demo intros with the **concrete failure** (*"AI script exits 0 but silently drops 6 viral rows and flips a label"*).
+- **Workflow & spec feedback (2nd comment):**
+  - *CLI overhead:* "Exiting a CLI workflow to use a browser is way more overhead than anyone wants." → Positioning lesson: emphasize **`diffgate` CLI & MCP server** (`diffgate lock`, `diffgate run`, `diffgate mcp`) first; treat the browser UI as the zero-install sandbox/demo.
+  - *Spec burden:* "Pre-specifying everything you don't want an agent to do is impossible." → Clarify that DiffGate **auto-generates safe defaults** from the input (`keep IDs`, `no duplicates`, `preserve columns`, `seq lengths`, `max new NaNs`) and logs automatic before/after distribution fingerprints with zero manual rule writing.
+  - *Trust skeptic:* Noted *"if you can't trust the LLM, just write it yourself"* (uses Codex, sees less need for small scripts). Validates positioning DiffGate for **shared pipelines, large transforms, and team review** rather than quick 10-line one-offs.
 - **Channel note:** `r/bioinformatics` Rule 4 prohibits AI posts; community pointed to **`r/bioinformaticstools`** for future feedback posts.
 
 ---
