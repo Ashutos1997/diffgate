@@ -165,7 +165,8 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
 ### Completed
 - **Statistical tolerance bands (`stat_bounds`, closing `dev.to` Gap #2):** Added optional per-column `stat_bounds` (`min`, `max`, `max_null_rate_delta`, `max_mean_shift`, `max_std_ratio`) on `GateContract` (`diffgate/core/invariants.py`, `diffgate/core/verifier.py`) evaluated deterministically as blocking violations and logged inside `evaluatedRules` (`13` rules in `diffgate/core/rocrate.py`).
 - **CLI/MCP subprocess isolation & timeout:** Upgraded `_execute_script_isolated` (`diffgate/cli/main.py`) to run user/agent `transform.py` inside an isolated child subprocess with stripped environment (zero `GEMINI_API_KEY` or secret env leakage) and configurable **`--timeout`** (default `30s`).
-- **Tests & Sync:** Added unit tests for both `stat_bounds` semantic drift detection and subprocess timeout/env stripping (`15/15` passing), synced `diffgate/core/` into `web/public/py/`, and updated `README.md` + `docs/ux-testing.md`.
+- **Git pre-commit hook (`diffgate init`):** Added `diffgate init` (`--repo-dir`, `--force`) installing an executable `.git/hooks/pre-commit` script that verifies staged CSV/TSV/FASTA/JSONL files against `<file>.gate.json` contracts and blocks commits on violation (`exit 2`). Updated **Day 4** card in Paper (`GIT HOOK / CI` → `diffgate init · run`).
+- **Tests & Sync:** Added unit tests for `stat_bounds`, subprocess timeout/env stripping, and `diffgate init` (`16/16` passing), synced `diffgate/core/` into `web/public/py/`, and updated `README.md` + `docs/ux-testing.md`.
 
 ---
 

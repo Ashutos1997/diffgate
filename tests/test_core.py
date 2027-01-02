@@ -365,3 +365,29 @@ def test_cli_isolated_runner_timeout_and_stripped_env():
                 pass
     finally:
         os.environ.pop("DIFFGATE_TEST_SECRET", None)
+
+
+def test_cli_init_installs_pre_commit_hook():
+    import os
+    import stat
+    import tempfile
+    from diffgate.cli.main import main as cli_main
+
+    with tempfile.TemporaryDirectory() as td:
+        repo = Path(td)
+        hooks = repo / ".git" / "hooks"
+        hooks.mkdir(parents=True)
+
+        # Installs clean executable hook
+        rc = cli_main(["init", "--repo-dir", str(repo)])
+        assert rc == 0
+        hook = hooks / "pre-commit"
+        assert hook.exists()
+        assert "diffgate init" in hook.read_text(encoding="utf-8")
+        assert bool(os.stat(hook).st_mode & stat.S_IXUSR)
+
+        # Refuses to overwrite unrelated existing hook without --force
+        hook.write_text("#!/bin/sh\necho custom\n", encoding="utf-8")
+        assert cli_main(["init", "--repo-dir", str(repo)]) == 1
+        assert cli_main(["init", "--repo-dir", str(repo), "--force"]) == 0
+        assert "diffgate init" in hook.read_text(encoding="utf-8")

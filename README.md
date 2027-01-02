@@ -104,7 +104,7 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 | **◐ When you approve** | Calls Gemini to generate, explain, or patch scripts; signs a human override (`approver` + required justification) permanently into the RO-Crate receipt. |
 | **◌ Never** | Uploads raw datasets from the web workbench, lets Gemini override a `Blocked` verdict, or silently exports a file with blocking violations. |
 
-- **Live verification status (Day 3, Jan 3, 2027):** All **3 live Gemini flows** (`Explain`, `Fix & re-run`, `Generate` on FASTA), **`View payload sent to Gemini`** (`raw_dataset_bytes_sent: 0`), **`↺ Revert patch`**, signed **`Override…` → RO-Crate**, 3-persona live QA, **`diffgate` CLI smoke test (`exit code 2` on rogue script)**, and fresh logged-out submission check passed with `0` DiffGate runtime errors, and **`15/15`** core & edge-case Python tests pass. Exported RO-Crate 1.1 receipts log **`evaluatedRules`** (all 13 rules: `pass` / `fail` / `warn`), **`numericStats`** (`count`, `nan_count`, `null_rate`, `mean`, `median`, `p25`, `p75`, `std`, `min`, `max`), and **`categoricalStats`** (`top_k` counts). `GateContract` now supports opt-in **`stat_bounds`** (`min`, `max`, `max_null_rate_delta`, `max_mean_shift`, `max_std_ratio`), and CLI/MCP execution runs inside an **isolated subprocess with stripped env and `--timeout` (default `30s`)**.
+- **Live verification status (Day 3, Jan 3, 2027):** All **3 live Gemini flows** (`Explain`, `Fix & re-run`, `Generate` on FASTA), **`View payload sent to Gemini`** (`raw_dataset_bytes_sent: 0`), **`↺ Revert patch`**, signed **`Override…` → RO-Crate**, 3-persona live QA, **`diffgate` CLI smoke test (`exit code 2` on rogue script)**, and fresh logged-out submission check passed with `0` DiffGate runtime errors, and **`16/16`** core & edge-case Python tests pass. Exported RO-Crate 1.1 receipts log **`evaluatedRules`** (all 13 rules: `pass` / `fail` / `warn`), **`numericStats`** (`count`, `nan_count`, `null_rate`, `mean`, `median`, `p25`, `p75`, `std`, `min`, `max`), and **`categoricalStats`** (`top_k` counts). `GateContract` now supports opt-in **`stat_bounds`** (`min`, `max`, `max_null_rate_delta`, `max_mean_shift`, `max_std_ratio`), and CLI/MCP execution runs inside an **isolated subprocess with stripped env and `--timeout` (default `30s`)**.
 - **Known limits:** **Desktop-only web UI** (`≥ 1024px`; mobile/narrow viewports show a calm desktop-only gate with a one-tap link copy), since auditing multi-column diffs belongs on a laptop or monitor. Very large datasets (>tens of MB) belong on the local Python CLI rather than browser WASM.
 
 ---
@@ -134,6 +134,9 @@ Run DiffGate locally on large FASTA, CSV, or JSONL files or expose it to any AI 
 
 ```bash
 pip install -e .
+
+# 0. Optional: install a git pre-commit hook that checks staged locked datasets
+diffgate init
 
 # 1. Lock a dataset & generate starter invariant contract (gate.json)
 diffgate lock examples/proteingym_dms_sample.csv
@@ -174,7 +177,7 @@ diffgate mcp
 │   └── cli/                      # Local CLI & MCP server
 ├── docs/                         # DS v2.4 spec, UX flow, UX writing, Mobbin log & progress log
 ├── examples/                     # ProteinGym DMS CSV, FASTA, SFT JSONL + rogue/clean scripts
-├── tests/test_core.py            # 15 core invariant, edge-case, stat_bounds & isolation tests
+├── tests/test_core.py            # 16 core invariant, edge-case, stat_bounds, hook & isolation tests
 ├── web/                          # Vite + React + TypeScript + Pyodide WASM workbench
 │   ├── public/favicon.svg        # 1A · Linked Hex Gate vector mark
 │   ├── src/components/           # DiffGateLogo (status-aware SVG / Rive slot)

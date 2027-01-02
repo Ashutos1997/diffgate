@@ -250,6 +250,61 @@ def _cmd_run(args: argparse.Namespace) -> int:
     return 0 if (report.passed or args.force_reason) else 2
 
 
+_PRE_COMMIT_HOOK = """#!/usr/bin/env bash
+# Installed by `diffgate init` — blocks commits that break locked dataset contracts.
+set -euo pipefail
+
+staged_files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\\.(csv|tsv|fasta|fa|jsonl)$' || true)
+[ -z "$staged_files" ] && exit 0
+
+tmpdir=$(mktemp -d)
+trap 'rm -rf "$tmpdir"' EXIT
+
+status=0
+while IFS= read -r file; do
+  [ -z "$file" ] && continue
+  contract="${file}.gate.json"
+  if [ ! -f "$contract" ]; then
+    continue
+  fi
+  if ! git cat-file -e "HEAD:${file}" 2>/dev/null; then
+    continue
+  fi
+  before="$tmpdir/$(basename "$file").before"
+  after="$tmpdir/$(basename "$file").after"
+  git show "HEAD:${file}" > "$before"
+  git show ":${file}" > "$after"
+  if ! python3 -m diffgate.cli.main verify "$before" "$after" --contract "$contract"; then
+    echo "[DiffGate] Commit blocked: $file broke invariants in $contract" >&2
+    status=2
+  fi
+done <<< "$staged_files"
+
+exit "$status"
+"""
+
+
+def _cmd_init(args: argparse.Namespace) -> int:
+    repo_dir = Path(args.repo_dir).resolve()
+    hooks_dir = repo_dir / ".git" / "hooks"
+    if not hooks_dir.exists():
+        print(f"No .git/hooks directory found in {repo_dir}. Run `git init` first.")
+        return 1
+
+    hook_path = hooks_dir / "pre-commit"
+    if hook_path.exists() and not args.force:
+        existing = hook_path.read_text(encoding="utf-8", errors="ignore")
+        if "diffgate init" not in existing:
+            print(f"Existing pre-commit hook found at {hook_path}. Re-run with --force to replace it.")
+            return 1
+
+    hook_path.write_text(_PRE_COMMIT_HOOK, encoding="utf-8")
+    hook_path.chmod(0o755)
+    print(f"Installed DiffGate git pre-commit hook -> {hook_path}")
+    print("Tip: run `diffgate lock <dataset>` to create a <dataset>.gate.json contract.")
+    return 0
+
+
 def _cmd_mcp(_args: argparse.Namespace) -> int:
     from diffgate.cli.mcp_server import run_mcp_server
 
@@ -301,6 +356,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Max runtime in seconds for the isolated transform subprocess (default: 30).",
     )
     p_run.set_defaults(func=_cmd_run)
+
+    p_init = sub.add_parser("init", help="Install a git pre-commit hook that verifies staged datasets.")
+    p_init.add_argument("--repo-dir", default=".", help="Path to git repository root (default: .).")
+    p_init.add_argument("--force", action="store_true", help="Overwrite an existing non-DiffGate pre-commit hook.")
+    p_init.set_defaults(func=_cmd_init)
 
     p_mcp = sub.add_parser("mcp", help="Run DiffGate as an MCP stdio server (requires `pip install diffgate[mcp]`).")
     p_mcp.set_defaults(func=_cmd_mcp)
