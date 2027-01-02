@@ -6,7 +6,7 @@
 > - **Topbar (Option A1):** Equal `flex: 1` left/right tracks with true dead-center plain text window title (`dataset.csv · sha6 → sha6`), zero breadcrumb chevron, zero pill box.
 > - **Official Gemini Mark:** Monochrome filled 4-point SVG path (`web/src/components/GeminiLogo.tsx`, `#234D39` on light / `#FFFFFF` on dark primary) used **exclusively** on LLM actions (`Generate`, `Regenerate`, `Explain`, `Fix traceback`, `Gemini API settings`).
 > - **Uniform `60px` Footer Bars (`01`–`06`):** Screen `06` locks all 3 panels to a `60px` bottom footer (`Secondary left, Primary right` with bordered `#FFFFFF` secondary buttons). Left rail `SHA` footer uses a single `36px` joined copy chip (`🔒 SHA  058b2ae47018… | copy`) with `12px` even breathing room.
-> - **Control & Provenance Micro-UI:** `↺ Revert patch` button beside `exit 0` restores pre-patch `transform.py`; `View payload sent to Gemini` toggle exposes exact JSON (`schema + diff only · 0 raw rows`); `✦ Explain` sits above the fold beside `Checks | Diff | RO-Crate`; 1-line verdict provenance stamp (`Zero LLM · <sha6> · repaired by <model>`); explicit `gateStatus: BLOCKED` + `decision: force_approved` permanent override copy; quiet `↓ Export gate.json` + `>_ Copy CLI` in `Protections` card footer.
+> - **Control & Provenance Micro-UI:** `↺ Revert patch` button beside `exit 0` restores pre-patch `transform.py`; `View payload sent to Gemini` toggle exposes exact JSON (`schema + diff only · 0 raw rows`); `✦ Explain` sits above the fold beside `Checks | Diff | RO-Crate`; 1-line verdict provenance stamp (`Zero LLM · <sha6> · repaired by <model>`); explicit `gateStatus: BLOCKED` + `decision: force_approved` permanent override copy; quiet `↓ Export gate.json` + `>_ Copy CLI` in `Gate checks` card footer; quiet `?` About popover beside `API key`.
 > - **Surface Depth, Polish & Mobile Gate (Final Day 1 Pass):** Two-layer elevation on forward `#ffffff` panes; tactile primary/secondary button depth (`inset` highlight + micro-shadow); recessed `#f4f4f5` segmented tab track; subtle inset well depth on `.editor-shell`, `.diff-card`, and `.crate-card`; `Run ⌘↵` keycap; bordered diff hunk separator with chevron; inline mono code pills in `Explain`; `< 1024px` centered **`08 · Mobile — Desktop Only`** gate; **`design-skill` 19-rule audit (`94/100`, `0` blockers, `0` critical, all 4 warnings fixed)**.
 **Last Updated:** January 1, 2027 (Day 1 of 10)  
 **Mode:** Light mode — **Pure Neutral (Zinc)** (crisp scientific instrument, non-dashboard)  
@@ -65,7 +65,7 @@
 - **Left rail separation:**
   - Left pane background recessed to **`#fafafa`** (center & right sit forward at `#ffffff` with whisper shadow `0 1px 2px rgba(24, 24, 27, 0.05), 0 0 0 1px rgba(24, 24, 27, 0.02)`).
   - Active dataset row uses `#ffffff` pill + `1px solid #e4e4e7` border + `16px` Phosphor format icon (`Table` CSV, `Dna` FASTA, `BracketsCurly` JSONL).
-  - **`Protections`** sits inside an inset **`#ffffff` card** (`1px solid #e4e4e7`, `r: 8px`, `padding: 14px`) with **`Edit` + trailing `CaretDown` (`14px`)**.
+  - **`Gate checks`** sits inside an inset **`#ffffff` card** (`1px solid #e4e4e7`, `r: 8px`, `padding: 14px`) with quiet `12px` subtitle **`Post-run · blocks export`** and top-aligned **`Edit` + trailing `CaretDown` (`12px`)**.
   - **`Input SHA-256`** is pinned to the **bottom edge** (`Lock` `14px` + truncated hash + `Copy` `14px`) above a `1px solid #e4e4e7` hairline.
 - **Visual polish additions (DS v2.4 — Mobbin Entry 14):**
   - **Code editor card:** `#fafafa` header strip (`border-bottom: 1px solid #e4e4e7`) + framed `#ffffff` code card (`border: 1px solid #e4e4e7`, `r: 8px`, `margin: 12px 16px`).
@@ -127,9 +127,9 @@ Keep everyday UI motion in crisp CSS; reserve **Rive (`@rive-app/react-canvas`)*
 - **Duration / Easing:** `100–220ms` · `cubic-bezier(0.2, 0, 0, 1)` (all disabled under `prefers-reduced-motion: reduce`)
 - **Shipped motion & interaction polish:**
   - Sliding active indicator pill in `Checks | Diff | RO-Crate` (`180ms` `transform` + `width`)
-  - Directional skeleton shimmer sweep (`1.5s` linear gradient) across right pane + full-height left `Protections` & `SHA` cold-boot skeletons
+  - Directional skeleton shimmer sweep (`1.5s` linear gradient) across right pane + full-height left `Gate checks` & `SHA` cold-boot skeletons
   - Inline `Diff` token highlight settle (`420ms`) on `diff-tok-del` / `diff-tok-add`
-  - Verdict card & `Protections` hit-chip color cross-fade (`200–220ms`)
+  - Verdict card & `Gate checks` hit-chip color cross-fade (`200–220ms`)
   - Staggered `check-row` entrance (`30ms` step), `state-icon-well` pop (`180ms`), `payload` drawer reveal (`160ms`), locked-width `Copy → Copied ✓` pop (`140ms`)
   - `6px` translucent slim scrollbars, tactile `:active` press on buttons/tabs/rows, subtle top-to-bottom sheen on primary Botanical buttons (`#285540 → #234D39`), unified `16px` pane padding & `56px` pane headers, polished `Gemini API settings` modal (`Server proxy active` / `0 raw rows sent` strip, `Eye` toggle, docked `60px` footer, `2px` backdrop blur), delta-based center ↔ right pane resizer (`min 460px` each, double-click reset), and working `⌘+Enter` / `Ctrl+Enter` `Run` shortcut
 
