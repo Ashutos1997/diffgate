@@ -41,7 +41,7 @@
 
 | Concept | Use | Avoid Mixing With |
 |---|---|---|
-| Dataset rules | **Protections** *(UI)* / **contract** *(technical meta only)* | "Guardrails", "Policies", "Settings" |
+| Dataset rules | **Gate checks** *(UI, w/ `Post-run · blocks export`)* / **contract** *(technical meta only)* | "Protections", "Guardrails", "Policies", "Settings" |
 | Verifier outcome: fail | **Blocked** | "Failed", "Rejected", "Invalid" |
 | Verifier outcome: pass | **Verified** *(badge)* / **0 violations** *(empty state)* | "All good!", "Approved!", "Success!" |
 | Human bypass | **Override…** *(trigger)* → **Sign & unlock** *(confirm)* | "Force Approve", "Skip checks", "Ignore" |
