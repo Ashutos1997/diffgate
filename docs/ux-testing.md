@@ -81,6 +81,18 @@ Live browser verification against the production workbench (`1440×900`, Chrome)
   - *"offhand - my question is, why do I need this tool?"*
 - **Takeaway & pattern:** Both **Deto** (Reddit) and **Mariya** (Discord) asked *"why do I need this?"* within the first 30 seconds, even after seeing the updated description. Keep pitches free of jargon (`RO-Crate`, `DMS_score_bin`, `Pyodide WASM`, `MCP`) and lead with the plain analogy: a **pre-commit check for datasets** used *only* when you let an AI coding agent run scripts on CSV/TSV/FASTA/JSONL files. Awaiting Mariya's deeper follow-up tomorrow.
 
+### Direct Tester — `Davi` (Biological Sciences major, non-specialist, Jan 2, 2027)
+- **Context:** Tested the live workbench (`https://diffgate-sci.vercel.app/`) with no prior technical brief beyond the plain 2-line pre-commit explanation.
+- **Verbatim findings:**
+  - *10-second clarity:* *"No, it wasn't clear to me in the first 10 seconds. I thought it was ready-to-use code that I was supposed to run, and I felt a bit lost. I didn't realize that the tool had already caught a problem."*
+  - *Mental model gap (`Protections`):* *"The 'Protections' were also confusing at first. I thought they were instructions for the AI to follow, like 'do not duplicate IDs'. Later I understood that they are checks that run after the script and block the result if a rule is broken."*
+  - *Guidance:* Suggested a short sentence explaining what the app does, a quick step-by-step for the demo, or an `About` section.
+  - *Validation:* *"Once I understood it, I thought the idea was really useful."*
+- **Planned zero-bloat fixes (Paper first, then `web/`):**
+  1. Rename/clarify `Protections` → **`Gate checks`** with a quiet subtitle (`Post-run · blocks export`).
+  2. Add a calm one-line context cue on the auto-run demo (`Demo ran · exited 0, silently broke 3 checks`).
+  3. Add a quiet **`?` / `About`** popover trigger in the top bar (3-line summary, zero onboarding wizard or clutter).
+
 ---
 
 ## 5. Manual Spot-Check Remaining
