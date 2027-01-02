@@ -140,3 +140,15 @@ Keep everyday UI motion in crisp CSS; reserve **Rive (`@rive-app/react-canvas`)*
 | `verdict-seal.riv` | `03`, `04`, `05` | `VerdictSM` | `verdict`: `blocked` \| `pass` | Stroke-draw check on `Verified`; crisp shield-lock settle on `Blocked`. | Phosphor `CheckCircle` / `XCircle` |
 | `gemini-bridge.riv` | `02`, `07` | `BridgeSM` | `loading`: `boolean` | Calm pulse traveling across 3 hex nodes while Gemini generates a patch. | CSS subtle progress bar |
 | `dropzone-hex.riv` | `07` | `DropSM` | `dragOver`: `boolean` | Input hexes pull gently open inviting dropped CSV / FASTA / JSONL file. | Phosphor `UploadSimple` |
+
+---
+
+## 7. Design System Sheets (DS v2.4)
+
+| DS 01 · Palette & WCAG Audit | DS 02 · Typography & Components |
+|:---|:---|
+| ![DS 01 · Palette & WCAG Audit](../assets/ds/DS%2001%20%C2%B7%20Palette%20%26%20WCAG%20Audit%402x.jpg) | ![DS 02 · Typography & Components](../assets/ds/DS%2002%20%C2%B7%20Typography%20%26%20Components%402x.jpg) |
+| **DS 03 · Buttons, Icons & States** | **DS 04 · Motion & Rive Micro-Interactions** |
+| ![DS 03 · Buttons, Icons & States](../assets/ds/DS%2003%20%C2%B7%20Buttons%2C%20Icons%20%26%20States%402x.jpg) | ![DS 04 · Motion & Rive Micro-Interactions](../assets/ds/DS%2004%20%C2%B7%20Motion%20%26%20Rive%20Micro-Interactions%402x.jpg) |
+| **DS 05 · Error, Override & API Key** | **DS 06 · Empty, Loading & Error States** |
+| ![DS 05 · Error, Override & API Key](../assets/ds/DS%2005%20%C2%B7%20Error%2C%20Override%20%26%20API%20Key%402x.jpg) | ![DS 06 · Empty, Loading & Error States](../assets/ds/DS%2006%20%C2%B7%20Empty%2C%20Loading%20%26%20Error%20States%402x.jpg) |
