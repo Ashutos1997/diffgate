@@ -25,7 +25,7 @@ flowchart LR
     ERR -->|"Edit / Fix"| S4
 ```
 
-**Deterministic checks run in Step 5:** `Keep all IDs` · `Protected subsets` · `No duplicate IDs` · `Locked columns` · `Sequence lengths` · `New NaNs & alphabet` · `Claim vs. diff`.
+**Deterministic checks run in Step 5:** `Keep all IDs` · `Protected subsets` · `No duplicate IDs` · `Locked columns` · `Sequence lengths` · `New NaNs & alphabet` · `Stat bounds` · `Positive intent` · `Claim vs. diff`. *(Diff tab supports `Lines | Table` view — `Lines` default, `Table` key-aligned cell diff planned for v2 / Paper concept ready.)*
 
 ---
 
