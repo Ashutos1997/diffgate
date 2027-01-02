@@ -261,6 +261,8 @@ export default function App() {
   const [decision, setDecision] = useState<'pending' | 'committed' | 'force_approved'>('pending');
 
   const [showKeyModal, setShowKeyModal] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
+  const aboutRef = useRef<HTMLDivElement | null>(null);
   const [showApiKey, setShowApiKey] = useState(false);
   const [apiKey, setApiKey] = useState(() => sessionStorage.getItem('diffgate_gemini_key') || '');
   const [modelId, setModelId] = useState('gemini-3.5-flash-lite');
@@ -676,13 +678,25 @@ export default function App() {
   }, [showKeyModal, pyReady, busy]);
 
   useEffect(() => {
-    if (!showKeyModal) return;
+    if (!showKeyModal && !showAbout) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowKeyModal(false);
+      if (e.key === 'Escape') {
+        setShowKeyModal(false);
+        setShowAbout(false);
+      }
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      if (showAbout && aboutRef.current && !aboutRef.current.contains(e.target as Node)) {
+        setShowAbout(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showKeyModal]);
+    window.addEventListener('mousedown', onMouseDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('mousedown', onMouseDown);
+    };
+  }, [showKeyModal, showAbout]);
 
   const activeScenario = DEMO_SCENARIOS.find((s) => s.id === activeScenarioId);
   const scriptLines = useMemo(() => script.split('\n'), [script]);
@@ -930,6 +944,31 @@ export default function App() {
             <Key size={14} weight="regular" />
             <span>{apiKey ? 'API key (BYOK)' : 'API key'}</span>
           </button>
+          <div className="about-wrap" ref={aboutRef}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm btn-icon-sq"
+              onClick={() => setShowAbout((v) => !v)}
+              aria-label="About DiffGate"
+              aria-expanded={showAbout}
+              title="About DiffGate"
+            >
+              <span aria-hidden="true">?</span>
+            </button>
+            {showAbout && (
+              <div className="about-popover" role="dialog" aria-label="About DiffGate">
+                <p className="about-title">Pre-commit check for datasets</p>
+                <p className="about-lead">
+                  Catches silent drops, duplicates, and label flips when AI agent scripts edit CSV, TSV, FASTA, or JSONL files.
+                </p>
+                <ol className="about-steps">
+                  <li><code>transform.py</code> runs locally in your browser (0 raw rows leave this tab).</li>
+                  <li>Pure Python evaluates your <strong>Gate checks</strong> after the script exits.</li>
+                  <li>Export stays blocked if any check fails or contradicts the claimed summary.</li>
+                </ol>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -1092,15 +1131,18 @@ export default function App() {
             {contract ? (
               <div className="protections-card">
                 <div className="protections-card-head">
-                  <div className="protections-title-wrap">
-                    <h2 className="pane-title">
-                      {report?.passed && !editingContract && !contractDirty ? 'Checks passed' : 'Protections'}
-                    </h2>
-                    {!editingContract && !contractDirty && report && !report.passed && checkCardCount > 0 && (
-                      <span className="protections-hit-count">
-                        {checkCardCount} hit
-                      </span>
-                    )}
+                  <div className="protections-head-stack">
+                    <div className="protections-title-wrap">
+                      <h2 className="pane-title">
+                        {report?.passed && !editingContract && !contractDirty ? 'Checks passed' : 'Gate checks'}
+                      </h2>
+                      {!editingContract && !contractDirty && report && !report.passed && checkCardCount > 0 && (
+                        <span className="protections-hit-count">
+                          {checkCardCount} hit
+                        </span>
+                      )}
+                    </div>
+                    <span className="protections-sub">Post-run · blocks export</span>
                   </div>
                   <button
                     type="button"
@@ -1872,9 +1914,9 @@ export default function App() {
                 </div>
                 <h1 className="verdict-headline">{formatHeadline(report)}</h1>
                 <span className="verdict-meta-sub">
-                  {datasetName} · {report.row_delta >= 0 ? `+${report.row_delta}` : report.row_delta}{' '}
-                  {report.dataset_format === 'fasta' ? 'seqs' : 'rows'} ·{' '}
-                  {report.row_count_before} → {report.row_count_after}
+                  {!report.passed && demoPreset === 'rogue'
+                    ? `Demo ran · exit 0 · ${report.row_delta >= 0 ? `+${report.row_delta}` : report.row_delta} ${report.dataset_format === 'fasta' ? 'seqs' : 'rows'} (${report.row_count_before} → ${report.row_count_after})`
+                    : `${datasetName} · ${report.row_delta >= 0 ? `+${report.row_delta}` : report.row_delta} ${report.dataset_format === 'fasta' ? 'seqs' : 'rows'} · ${report.row_count_before} → ${report.row_count_after}`}
                   {!report.passed && report.blocking_count !== checkCardCount
                     ? ` · ${report.blocking_count} raw hits`
                     : ''}
