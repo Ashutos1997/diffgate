@@ -1,6 +1,7 @@
 # DiffGate — 10-Day Hackathon Progress Log
 
 **Hackathon:** Google DeepMind × Cerebral Valley — *Build the future with the Gemini API*  
+**Focus Area:** Science and discovery *(optional hackathon focus area)*  
 **Deadline:** Jan 10, 2027 11:59 PM PT / Jan 11, 2027 1:29 PM IST  
 **Repo:** `https://github.com/Ashutos1997/diffgate` *(Public as of Jan 2, 2027)*  
 **Paper Design File:** Diffgate — DS v2.4 & UI  

@@ -39,7 +39,7 @@ Deadline **Jan 10, 2027** · MIT License · Design: Paper (DS v2.4)
 
 | Track / Constraint | AI & Sandbox Stack | Supported Formats | Web Footprint |
 |---|---|---|---|
-| **Gemini API Hackathon** · Zero dashboards | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **TSV** · **FASTA** · **Mutation SFT JSONL** | **`81.99 KB`** JS gz · **`8.67 KB`** CSS gz · `4.21 KB` worker |
+| **Science and discovery** · Gemini API Hackathon | **Gemini API** (`gemini-3.5-flash-lite` + fast fallbacks) · **Pyodide WASM** · **RO-Crate 1.1** | **ProteinGym DMS CSV** · **TSV** · **FASTA** · **Mutation SFT JSONL** | **`81.99 KB`** JS gz · **`8.67 KB`** CSS gz · `4.21 KB` worker |
 
 ---
 
