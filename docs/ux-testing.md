@@ -88,10 +88,10 @@ Live browser verification against the production workbench (`1440×900`, Chrome)
   - *Mental model gap (`Protections`):* *"The 'Protections' were also confusing at first. I thought they were instructions for the AI to follow, like 'do not duplicate IDs'. Later I understood that they are checks that run after the script and block the result if a rule is broken."*
   - *Guidance:* Suggested a short sentence explaining what the app does, a quick step-by-step for the demo, or an `About` section.
   - *Validation:* *"Once I understood it, I thought the idea was really useful."*
-- **Planned zero-bloat fixes (Paper first, then `web/`):**
-  1. Rename/clarify `Protections` → **`Gate checks`** with a quiet subtitle (`Post-run · blocks export`).
-  2. Add a calm one-line context cue on the auto-run demo (`Demo ran · exited 0, silently broke 3 checks`).
-  3. Add a quiet **`?` / `About`** popover trigger in the top bar (3-line summary, zero onboarding wizard or clutter).
+- **Fixes shipped (`2950b23`, Paper `01`–`03` synced):**
+  1. Renamed `Protections` → **`Gate checks`** with a `12px` subtitle (`Post-run · blocks export`).
+  2. Added the auto-run cue on the `Blocked` verdict line (`Demo ran · exit 0 · -6 rows (16 → 10) · 6 raw hits`).
+  3. Added a quiet **`?` About** button beside `API key` opening a 3-step summary popover (closes on outside click or `Escape`, zero wizard clutter).
 
 ---
 
