@@ -17,7 +17,6 @@ import {
   Key,
   Lock,
   Monitor,
-  PencilSimple,
   Play,
   Plus,
   ShieldWarning,
@@ -1146,14 +1145,13 @@ export default function App() {
                   </div>
                   <button
                     type="button"
-                    className="btn btn-ghost btn-sm"
+                    className="btn btn-ghost btn-sm protections-edit-btn"
                     onClick={() => setEditingContract((v) => !v)}
                   >
                     {editingContract ? (
                       <span>Done</span>
                     ) : (
                       <>
-                        <PencilSimple size={14} weight="regular" />
                         <span>Edit</span>
                         <CaretDown size={12} weight="regular" />
                       </>

@@ -291,12 +291,12 @@ pre,
   color: var(--oxblood);
 }
 
-/* 3 Rounded Soft Panes (fixed 260px left rail + resizable center ↔ right split) */
+/* 3 Rounded Soft Panes (fixed 280px left rail + resizable center ↔ right split) */
 .workbench {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 260px var(--gutter) minmax(460px, var(--center-col, 1.08fr)) var(--gutter) minmax(460px, var(--right-col, 1fr));
+  grid-template-columns: 280px var(--gutter) minmax(460px, var(--center-col, 1.08fr)) var(--gutter) minmax(460px, var(--right-col, 1fr));
   gap: 0;
   padding: 0 var(--gutter) var(--gutter);
 }
@@ -780,12 +780,19 @@ pre,
 
 .protections-card-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   padding: 10px 12px;
   background: var(--bg-code);
   border-bottom: 1px solid var(--border-hairline);
+}
+
+.protections-edit-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 2px 6px;
+  min-height: 22px;
 }
 
 .protections-head-stack {
