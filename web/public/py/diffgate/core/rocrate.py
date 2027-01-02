@@ -42,6 +42,7 @@ _CORE_RULES: tuple[str, ...] = (
     "max_new_nans",
     "max_mean_shift_std",
     "stat_bounds",
+    "expected_intent",
     "claim_vs_diff_contradiction",
 )
 

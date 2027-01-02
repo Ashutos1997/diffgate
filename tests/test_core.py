@@ -289,11 +289,12 @@ def test_rocrate_includes_evaluated_rules_and_numeric_stats():
     import json
     evaluated = json.loads(props["evaluatedRules"])
     by_rule = {e["rule"]: e["status"] for e in evaluated}
-    assert len(evaluated) == 13
+    assert len(evaluated) == 14
     assert by_rule["preserve_all_ids"] == "fail"
     assert by_rule["immutable_columns"] == "fail"
     assert by_rule["no_duplicate_ids"] == "pass"
     assert by_rule["stat_bounds"] == "pass"
+    assert by_rule["expected_intent"] == "pass"
     stats = json.loads(props["numericStats"])
     assert "DMS_score.before" in stats and "DMS_score.after" in stats
     assert {"null_rate", "p25", "p75", "median", "std"}.issubset(stats["DMS_score.before"].keys())
@@ -391,3 +392,29 @@ def test_cli_init_installs_pre_commit_hook():
         assert cli_main(["init", "--repo-dir", str(repo)]) == 1
         assert cli_main(["init", "--repo-dir", str(repo), "--force"]) == 0
         assert "diffgate init" in hook.read_text(encoding="utf-8")
+
+
+def test_expected_intent_verifies_positive_edit():
+    raw = (EXAMPLES / "proteingym_dms_sample.csv").read_text(encoding="utf-8")
+    clean_out = _load_transform(EXAMPLES / "clean_proteingym_transform.py")(raw)
+
+    contract = GateContract(
+        name="zscore-intent",
+        expected_changed_columns=["DMS_score"],
+        expected_stats={"DMS_score": {"mean": 0.0, "std": 1.0, "tol": 0.05}},
+    )
+
+    # Clean z-score transform fulfills positive intent
+    r_ok = verify_transform("proteingym_dms_sample.csv", raw, clean_out, contract)
+    assert r_ok.passed is True
+
+    # No-op script breaks BOTH expected_changed_columns and expected_stats
+    r_noop = verify_transform("proteingym_dms_sample.csv", raw, raw, contract)
+    assert r_noop.passed is False
+    intent_hits = [v for v in r_noop.violations if v["rule"] == "expected_intent"]
+    assert len(intent_hits) >= 2
+
+    # Round-trip contract serialization keeps expected_* fields
+    reloaded = GateContract.from_json(contract.to_json())
+    assert reloaded.expected_changed_columns == ["DMS_score"]
+    assert reloaded.expected_stats["DMS_score"]["std"] == 1.0

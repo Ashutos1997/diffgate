@@ -511,7 +511,57 @@ def verify_transform(
                     )
                 )
 
-    # 7. Deterministic agent-claim vs actual-diff check
+    # 7. Positive intent assertions (did the intended edit actually happen?)
+    if active_contract.expected_changed_columns:
+        after_idx = _index_by_id(after_ds)
+        common_ids = sorted(before_ids & after_ids)
+        for col in active_contract.expected_changed_columns:
+            if col not in before_cols or col not in after_cols:
+                continue
+            changed_any = any(
+                (before_idx[rid].get(col) or "") != (after_idx[rid].get(col) or "")
+                for rid in common_ids
+            )
+            if not changed_any:
+                violations.append(
+                    InvariantViolation(
+                        rule="expected_intent",
+                        severity="block",
+                        message=f"Expected column '{col}' to change, but every surviving row kept its original value.",
+                        details={"column": col, "check": "expected_changed_columns"},
+                    )
+                )
+
+    for col, spec in active_contract.expected_stats.items():
+        a_stat = numeric_stats.get(f"{col}.after")
+        if not a_stat:
+            continue
+        tol = float(spec.get("tol", 0.05))
+        for metric in ("mean", "std", "min", "max", "median"):
+            if metric not in spec:
+                continue
+            actual = a_stat.get(metric)
+            target = float(spec[metric])
+            if actual is None or abs(float(actual) - target) > tol:
+                violations.append(
+                    InvariantViolation(
+                        rule="expected_intent",
+                        severity="block",
+                        message=(
+                            f"Expected '{col}' {metric} to be {target} (+/- {tol}), "
+                            f"but got {actual}."
+                        ),
+                        details={
+                            "column": col,
+                            "metric": metric,
+                            "expected": target,
+                            "actual": actual,
+                            "tol": tol,
+                        },
+                    )
+                )
+
+    # 8. Deterministic agent-claim vs actual-diff check
     claim_contradictions = _check_claim_contradictions(
         claimed_summary,
         removed_ids,

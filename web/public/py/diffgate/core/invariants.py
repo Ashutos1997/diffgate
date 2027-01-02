@@ -42,6 +42,8 @@ class GateContract:
     max_new_nans: int = 0
     max_mean_shift_std: float | None = None  # warn if |delta_mean| > k * input_std
     stat_bounds: dict[str, dict[str, float]] = field(default_factory=dict)  # per-col min/max/max_null_rate_delta/max_mean_shift/max_std_ratio
+    expected_changed_columns: list[str] = field(default_factory=list)  # positive assertion: col must actually change
+    expected_stats: dict[str, dict[str, float]] = field(default_factory=dict)  # e.g. {"DMS_score": {"mean": 0.0, "std": 1.0, "tol": 0.05}}
     block_on_claim_mismatch: bool = True
     notes: str = ""
 
@@ -77,6 +79,12 @@ class GateContract:
                 str(col): {str(k): float(v) for k, v in bounds.items() if v is not None}
                 for col, bounds in (data.get("stat_bounds") or {}).items()
                 if isinstance(bounds, dict)
+            },
+            expected_changed_columns=list(data.get("expected_changed_columns", [])),
+            expected_stats={
+                str(col): {str(k): float(v) for k, v in spec.items() if v is not None}
+                for col, spec in (data.get("expected_stats") or {}).items()
+                if isinstance(spec, dict)
             },
             block_on_claim_mismatch=bool(data.get("block_on_claim_mismatch", True)),
             notes=str(data.get("notes", "")),
