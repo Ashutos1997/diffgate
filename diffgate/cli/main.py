@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -21,22 +22,61 @@ from diffgate.core import (
 from diffgate.core.gemini import audit_intent_vs_diff, draft_contract, repair_transform_script
 
 
-def _execute_script_isolated(script_path: Path, raw_text: str) -> str:
-    """Execute a transform(raw_text) -> str script inside a temporary working directory."""
+_RUNNER_CODE = """
+import importlib.util, pathlib, sys
+script_path, in_path, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
+spec = importlib.util.spec_from_file_location("diffgate_user_transform", script_path)
+if spec is None or spec.loader is None:
+    raise RuntimeError(f"Could not load Python module from {script_path}")
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+if not hasattr(mod, "transform"):
+    raise RuntimeError("Script must define `def transform(raw_text: str) -> str:`")
+raw_text = pathlib.Path(in_path).read_text(encoding="utf-8")
+result = mod.transform(raw_text)
+if not isinstance(result, str):
+    raise RuntimeError("transform() must return a str containing the transformed dataset.")
+pathlib.Path(out_path).write_text(result, encoding="utf-8")
+"""
+
+
+def _execute_script_isolated(script_path: Path, raw_text: str, timeout_seconds: float = 30.0) -> str:
+    """Execute a transform(raw_text) -> str script in an isolated subprocess with timeout and stripped env."""
     with tempfile.TemporaryDirectory(prefix="diffgate_run_") as tmpdir:
-        tmp_script = Path(tmpdir) / script_path.name
+        tmp_path = Path(tmpdir)
+        tmp_script = tmp_path / script_path.name
+        in_file = tmp_path / "_input.txt"
+        out_file = tmp_path / "_output.txt"
         shutil.copy2(script_path, tmp_script)
-        spec = importlib.util.spec_from_file_location("diffgate_user_transform", tmp_script)
-        if spec is None or spec.loader is None:
-            raise RuntimeError(f"Could not load Python module from {script_path}")
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        if not hasattr(mod, "transform"):
-            raise RuntimeError(f"{script_path} must define `def transform(raw_text: str) -> str:`")
-        result = mod.transform(raw_text)
-        if not isinstance(result, str):
-            raise RuntimeError("transform() must return a str containing the transformed dataset.")
-        return result
+        in_file.write_text(raw_text, encoding="utf-8")
+
+        safe_env = {
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONNOUSERSITE": "1",
+            "LC_ALL": "C.UTF-8",
+            "LANG": "C.UTF-8",
+        }
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-c", _RUNNER_CODE, str(tmp_script), str(in_file), str(out_file)],
+                cwd=tmpdir,
+                env=safe_env,
+                capture_output=True,
+                text=True,
+                timeout=timeout_seconds,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise TimeoutError(
+                f"Transform script exceeded timeout of {timeout_seconds:.1f}s and was terminated."
+            ) from exc
+
+        if proc.returncode != 0:
+            err = (proc.stderr or proc.stdout or "").strip()
+            raise RuntimeError(f"Transform script failed (exit {proc.returncode}): {err}")
+        if not out_file.exists():
+            raise RuntimeError("Transform script did not produce output.")
+        return out_file.read_text(encoding="utf-8")
 
 
 def _print_report(report) -> None:
@@ -137,7 +177,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
     ds = parse_dataset(data_path.name, raw)
     contract = _load_contract(args.contract, data_path) or default_contract_for(ds)
 
-    output_text = _execute_script_isolated(script_path, raw)
+    output_text = _execute_script_isolated(script_path, raw, timeout_seconds=args.timeout)
     report = verify_transform(
         data_path.name,
         raw,
@@ -170,7 +210,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         repaired_path.write_text(repaired["script"] + "\n", encoding="utf-8")
         print(f"    Wrote repaired script -> {repaired_path}")
         print(f"    Fix notes: {repaired.get('fix_notes', '')}")
-        output_text = _execute_script_isolated(repaired_path, raw)
+        output_text = _execute_script_isolated(repaired_path, raw, timeout_seconds=args.timeout)
         script_code = repaired["script"]
         report = verify_transform(
             data_path.name,
@@ -254,6 +294,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--audit-gemini", action="store_true", help="Run Gemini Intent-vs-Diff audit.")
     p_run.add_argument("--repair-gemini", action="store_true", help="Attempt one-shot Gemini repair if blocked.")
     p_run.add_argument("--export-crate", help="Write RO-Crate 1.1 JSON-LD manifest to path.")
+    p_run.add_argument(
+        "--timeout",
+        type=float,
+        default=30.0,
+        help="Max runtime in seconds for the isolated transform subprocess (default: 30).",
+    )
     p_run.set_defaults(func=_cmd_run)
 
     p_mcp = sub.add_parser("mcp", help="Run DiffGate as an MCP stdio server (requires `pip install diffgate[mcp]`).")

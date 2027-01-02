@@ -157,13 +157,23 @@ Audit working prototype, fix sandbox/parser bugs, complete UX & Mobbin research,
 
 ---
 
-## Remaining Days (Days 3–10)
+## Day 3 of 10 — Jan 3, 2027
+
+### Goals
+- Close remaining backend rigor gaps from real-world comparisons (Great Expectations / E2B) and `dev.to` Gap #2 **without** changing UI (keeping the recorded `1:36` demo video and README screenshots 100% accurate).
+
+### Completed
+- **Statistical tolerance bands (`stat_bounds`, closing `dev.to` Gap #2):** Added optional per-column `stat_bounds` (`min`, `max`, `max_null_rate_delta`, `max_mean_shift`, `max_std_ratio`) on `GateContract` (`diffgate/core/invariants.py`, `diffgate/core/verifier.py`) evaluated deterministically as blocking violations and logged inside `evaluatedRules` (`13` rules in `diffgate/core/rocrate.py`).
+- **CLI/MCP subprocess isolation & timeout:** Upgraded `_execute_script_isolated` (`diffgate/cli/main.py`) to run user/agent `transform.py` inside an isolated child subprocess with stripped environment (zero `GEMINI_API_KEY` or secret env leakage) and configurable **`--timeout`** (default `30s`).
+- **Tests & Sync:** Added unit tests for both `stat_bounds` semantic drift detection and subprocess timeout/env stripping (`15/15` passing), synced `diffgate/core/` into `web/public/py/`, and updated `README.md` + `docs/ux-testing.md`.
+
+---
+
+## Remaining Days (Days 4–10)
 
 | Day | Date | Planned Milestone |
 |---|---|---|
-| **Day 2** | Jan 2 | Wire & test **live Gemini API flows** (`Generate`, `Explain (read-only)`, `Fix & re-run`, traceback fix) with real `.env` + BYOK key. |
-| **Day 3** | Jan 3 | Test edge cases: custom file uploads (CSV/FASTA/JSONL), wide diffs, human override recorded in RO-Crate JSON-LD, exec errors, per-dataset rule persistence. |
-| **Day 4** | Jan 4 | Optional: export & wire real Rive `.riv` assets (`gate-logo.riv`, `verdict-seal.riv`) + second Chrome usability check. |
+| **Day 4** | Jan 4 | Reminder check on AccordLive model-boundary talking points; review any new user replies (`Mariya`, `Fang Wu`, `r/bioinformaticstools`). |
 | **Day 5** | Jan 5 | Run `/design-skill` full 19-rule audit across the finished DS v2.4 web app and polish remaining details. |
 | **Day 6** | Jan 6 | Deploy `web/` + `api/gemini.js` stateless proxy to public URL (Vercel / Cloudflare / Cloud Run) with single `GEMINI_API_KEY`. Test cold load & live Gemini calls. |
 | **Day 7** | Jan 7 | Tighten README, architecture diagram, local CLI/MCP usage docs, and verify reproducibility (`pytest`, `npm run build`, smoke tests). |

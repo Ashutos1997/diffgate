@@ -428,6 +428,89 @@ def verify_transform(
                     )
                 )
 
+        col_bounds = active_contract.stat_bounds.get(col)
+        if col_bounds:
+            a_min = a_stat["min"]
+            a_max = a_stat["max"]
+            a_mean = a_stat["mean"]
+            b_mean = b_stat["mean"]
+            a_std = a_stat["std"]
+            b_std = b_stat["std"]
+            null_delta = float(a_stat["null_rate"] or 0.0) - float(b_stat["null_rate"] or 0.0)
+
+            if "min" in col_bounds and a_min is not None and float(a_min) < col_bounds["min"]:
+                violations.append(
+                    InvariantViolation(
+                        rule="stat_bounds",
+                        severity="block",
+                        message=f"Column '{col}' min ({a_min}) is below bound ({col_bounds['min']}).",
+                        details={"column": col, "metric": "min", "value": a_min, "bound": col_bounds["min"]},
+                    )
+                )
+            if "max" in col_bounds and a_max is not None and float(a_max) > col_bounds["max"]:
+                violations.append(
+                    InvariantViolation(
+                        rule="stat_bounds",
+                        severity="block",
+                        message=f"Column '{col}' max ({a_max}) exceeds bound ({col_bounds['max']}).",
+                        details={"column": col, "metric": "max", "value": a_max, "bound": col_bounds["max"]},
+                    )
+                )
+            if "max_null_rate_delta" in col_bounds and null_delta > col_bounds["max_null_rate_delta"]:
+                violations.append(
+                    InvariantViolation(
+                        rule="stat_bounds",
+                        severity="block",
+                        message=(
+                            f"Column '{col}' null_rate increased by {null_delta:.4f} "
+                            f"(limit {col_bounds['max_null_rate_delta']})."
+                        ),
+                        details={
+                            "column": col,
+                            "metric": "max_null_rate_delta",
+                            "value": round(null_delta, 4),
+                            "bound": col_bounds["max_null_rate_delta"],
+                        },
+                    )
+                )
+            if (
+                "max_mean_shift" in col_bounds
+                and a_mean is not None
+                and b_mean is not None
+                and abs(float(a_mean) - float(b_mean)) > col_bounds["max_mean_shift"]
+            ):
+                shift = round(abs(float(a_mean) - float(b_mean)), 6)
+                violations.append(
+                    InvariantViolation(
+                        rule="stat_bounds",
+                        severity="block",
+                        message=(
+                            f"Column '{col}' mean shifted by {shift} "
+                            f"(limit {col_bounds['max_mean_shift']})."
+                        ),
+                        details={"column": col, "metric": "max_mean_shift", "value": shift, "bound": col_bounds["max_mean_shift"]},
+                    )
+                )
+            if (
+                "max_std_ratio" in col_bounds
+                and a_std is not None
+                and b_std is not None
+                and float(b_std) > 0
+                and (float(a_std) / float(b_std)) > col_bounds["max_std_ratio"]
+            ):
+                ratio = round(float(a_std) / float(b_std), 4)
+                violations.append(
+                    InvariantViolation(
+                        rule="stat_bounds",
+                        severity="block",
+                        message=(
+                            f"Column '{col}' std ratio ({ratio}x) exceeds bound "
+                            f"({col_bounds['max_std_ratio']}x)."
+                        ),
+                        details={"column": col, "metric": "max_std_ratio", "value": ratio, "bound": col_bounds["max_std_ratio"]},
+                    )
+                )
+
     # 7. Deterministic agent-claim vs actual-diff check
     claim_contradictions = _check_claim_contradictions(
         claimed_summary,

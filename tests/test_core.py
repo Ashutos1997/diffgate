@@ -289,13 +289,79 @@ def test_rocrate_includes_evaluated_rules_and_numeric_stats():
     import json
     evaluated = json.loads(props["evaluatedRules"])
     by_rule = {e["rule"]: e["status"] for e in evaluated}
-    assert len(evaluated) == 12
+    assert len(evaluated) == 13
     assert by_rule["preserve_all_ids"] == "fail"
     assert by_rule["immutable_columns"] == "fail"
     assert by_rule["no_duplicate_ids"] == "pass"
+    assert by_rule["stat_bounds"] == "pass"
     stats = json.loads(props["numericStats"])
     assert "DMS_score.before" in stats and "DMS_score.after" in stats
     assert {"null_rate", "p25", "p75", "median", "std"}.issubset(stats["DMS_score.before"].keys())
     cat_stats = json.loads(props["categoricalStats"])
     assert cat_stats["taxon.before"].get("virus", 0) == 6
     assert cat_stats["taxon.after"].get("virus", 0) == 0
+
+
+def test_stat_bounds_blocks_semantic_drift():
+    raw = "id,score\nA,10\nB,20\nC,30\nD,40\n"
+    contract = GateContract(
+        name="bounds-test",
+        stat_bounds={
+            "score": {
+                "min": 0.0,
+                "max": 50.0,
+                "max_mean_shift": 5.0,
+                "max_std_ratio": 1.5,
+                "max_null_rate_delta": 0.0,
+            }
+        },
+    )
+    # Valid transform inside bounds passes
+    ok_out = "id,score\nA,12\nB,22\nC,32\nD,42\n"
+    r_ok = verify_transform("bounds.csv", raw, ok_out, contract)
+    assert r_ok.passed is True
+
+    # Wrong denominator scaling (10x) breaks max, max_mean_shift, and max_std_ratio
+    bad_scale = "id,score\nA,100\nB,200\nC,300\nD,400\n"
+    r_bad = verify_transform("bounds.csv", raw, bad_scale, contract)
+    assert r_bad.passed is False
+    bound_metrics = {v["details"]["metric"] for v in r_bad.violations if v["rule"] == "stat_bounds"}
+    assert {"max", "max_mean_shift", "max_std_ratio"}.issubset(bound_metrics)
+
+    # Round-trip contract serialization keeps stat_bounds
+    reloaded = GateContract.from_json(contract.to_json())
+    assert reloaded.stat_bounds["score"]["max"] == 50.0
+
+
+def test_cli_isolated_runner_timeout_and_stripped_env():
+    import os
+    import tempfile
+    from diffgate.cli.main import _execute_script_isolated
+
+    os.environ["DIFFGATE_TEST_SECRET"] = "must-not-leak"
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            leak_script = Path(td) / "leak.py"
+            leak_script.write_text(
+                "import os\n"
+                "def transform(raw_text: str) -> str:\n"
+                "    return os.environ.get('DIFFGATE_TEST_SECRET', 'STRIPPED')\n",
+                encoding="utf-8",
+            )
+            assert _execute_script_isolated(leak_script, "x", timeout_seconds=5.0) == "STRIPPED"
+
+            hang_script = Path(td) / "hang.py"
+            hang_script.write_text(
+                "import time\n"
+                "def transform(raw_text: str) -> str:\n"
+                "    time.sleep(5)\n"
+                "    return raw_text\n",
+                encoding="utf-8",
+            )
+            try:
+                _execute_script_isolated(hang_script, "x", timeout_seconds=0.3)
+                raise AssertionError("Expected TimeoutError")
+            except TimeoutError:
+                pass
+    finally:
+        os.environ.pop("DIFFGATE_TEST_SECRET", None)

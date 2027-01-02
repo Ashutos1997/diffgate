@@ -41,6 +41,7 @@ class GateContract:
     min_seq_length: int | None = None
     max_new_nans: int = 0
     max_mean_shift_std: float | None = None  # warn if |delta_mean| > k * input_std
+    stat_bounds: dict[str, dict[str, float]] = field(default_factory=dict)  # per-col min/max/max_null_rate_delta/max_mean_shift/max_std_ratio
     block_on_claim_mismatch: bool = True
     notes: str = ""
 
@@ -72,6 +73,11 @@ class GateContract:
                 if data.get("max_mean_shift_std") is not None
                 else None
             ),
+            stat_bounds={
+                str(col): {str(k): float(v) for k, v in bounds.items() if v is not None}
+                for col, bounds in (data.get("stat_bounds") or {}).items()
+                if isinstance(bounds, dict)
+            },
             block_on_claim_mismatch=bool(data.get("block_on_claim_mismatch", True)),
             notes=str(data.get("notes", "")),
         )
