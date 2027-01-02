@@ -72,13 +72,13 @@ Or drag & drop any local **`.csv`**, **`.tsv`**, **`.fasta`**, or **`.jsonl`** f
 
 | 01 · Entry & Locked Contract | 02 · Edit, Loading & Explain |
 |:---|:---|
-| ![01 · Entry & Locked Contract](./assets/01%20%C2%B7%20Entry%20%26%20Locked%20Contract%402x.jpg) | ![02 · Edit, Loading & Explain](./assets/02%20%C2%B7%20Edit%2C%20Loading%20%26%20Explain%402x.jpg) |
+| ![01 · Entry & Locked Contract](./assets/01%20%C2%B7%20Entry%20%26%20Locked%20Contract%402x.jpg?v=2) | ![02 · Edit, Loading & Explain](./assets/02%20%C2%B7%20Edit%2C%20Loading%20%26%20Explain%402x.jpg?v=2) |
 | **03 · BLOCKED · Checks** | **04 · BLOCKED · Redline Diff** |
-| ![03 · BLOCKED · Checks](./assets/03%20%C2%B7%20BLOCKED%20%C2%B7%20Checks%402x.jpg) | ![04 · BLOCKED · Redline Diff](./assets/04%20%C2%B7%20BLOCKED%20%C2%B7%20Redline%20Diff%402x.jpg) |
+| ![03 · BLOCKED · Checks](./assets/03%20%C2%B7%20BLOCKED%20%C2%B7%20Checks%402x.jpg?v=2) | ![04 · BLOCKED · Redline Diff](./assets/04%20%C2%B7%20BLOCKED%20%C2%B7%20Redline%20Diff%402x.jpg?v=2) |
 
 **05 · PASS & RO-Crate Receipt**
 
-![05 · PASS & RO-Crate Receipt](./assets/05%20%C2%B7%20PASS%20%26%20RO-Crate%20Receipt%402x.jpg)
+![05 · PASS & RO-Crate Receipt](./assets/05%20%C2%B7%20PASS%20%26%20RO-Crate%20Receipt%402x.jpg?v=2)
 
 ---
 
