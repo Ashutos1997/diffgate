@@ -9,10 +9,9 @@
 - **Who it's for:** Researchers and engineers letting AI coding agents (Claude Code, Codex, Cursor) edit CSV, TSV, FASTA, or JSONL files. *(If you write and check every data script by hand, you probably don't need it.)*
 - **How it runs:** Pure-Python CLI and MCP server (plus a zero-install browser sandbox) that auto-generates default checks from your input file, runs `transform.py` locally with SHA-256 locking and no LLM in the verdict, uses Gemini for script drafting, read-only diagnosis, and repair patches, and exports an RO-Crate 1.1 receipt with before/after stats.
 
-**Repo:** [Ashutos1997/diffgate](https://github.com/Ashutos1997/diffgate) · **Design:** Paper (DS v2.4)  
+**Live Sandbox:** [diffgate-sci.vercel.app](https://diffgate-sci.vercel.app/) · **Demo (1:36):** [YouTube](https://www.youtube.com/watch?v=5thfo89ZQTg) · **Repo:** [Ashutos1997/diffgate](https://github.com/Ashutos1997/diffgate)  
 Built for the **Google DeepMind × Cerebral Valley: Build the future with the Gemini API** hackathon  
-Deadline **Jan 10, 2027** · MIT License  
-*(Live URL & 2-min demo video link will be added on deploy day.)*
+Deadline **Jan 10, 2027** · MIT License · Design: Paper (DS v2.4)
 
 <p align="left">
   <img src="./assets/tools/gemini.svg" alt="Gemini API" height="32" />&nbsp;
@@ -46,7 +45,7 @@ Deadline **Jan 10, 2027** · MIT License
 
 ## Try It in 15 Seconds
 
-Open the workbench locally (`http://localhost:5173/`). It **auto-runs the ProteinGym Rogue demo** on load so you see a real silent failure caught within seconds.
+Open the **[live sandbox](https://diffgate-sci.vercel.app/)** (zero install, no login) or run it locally (`http://localhost:5173/`). It **auto-runs the ProteinGym Rogue demo** on load so you see a real silent failure caught within seconds.
 
 | Demo Dataset | Hidden Bug Caught (Exit Code `0`!) | What DiffGate Surfaces |
 |---|---|---|
