@@ -93,6 +93,13 @@ Live browser verification against the production workbench (`1440×900`, Chrome)
   2. Added the auto-run cue on the `Blocked` verdict line (`Demo ran · exit 0 · -6 rows (16 → 10) · 6 raw hits`).
   3. Added a quiet **`?` About** button beside `API key` opening a 3-step summary popover (closes on outside click or `Escape`, zero wizard clutter).
 
+### Community / Agent-Safety Builder — `hermes-plugin-passkey-gate` Author (Day 3, Jan 3, 2027)
+- **Context:** Shared DiffGate with a developer who built `hermes-plugin-passkey-gate` for gating terminal commands.
+- **Verbatim takeaways:**
+  - *Positive intent verification:* *"it would also be interesting to see if it does what I expect when I intend for it to edit data."* (Beyond catching unintended drops/flips, verify that the requested edit actually took effect, e.g. z-score mean ≈ 0, std ≈ 1.)
+  - *Stronger sandboxing:* *"a slightly better approach would be to have the agent work in a sandbox so you can validate exactly what is happening as they can be a bit tenacious and get around controls once they find them!"*
+- **Status:** Browser runs in **Pyodide WASM** (`0` raw rows leave tab); CLI now runs in a **stripped-env subprocess with `--timeout`** (`7f62ca8`). Full OS/container isolation (Docker/bubblewrap) and positive intent assertions noted as v2 roadmap.
+
 ---
 
 ## 5. Manual Spot-Check Remaining
