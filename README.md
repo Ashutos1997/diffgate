@@ -5,7 +5,7 @@
 
 ### Pre-commit check for datasets when AI agents edit your files.
 
-- **Why you need it:** An AI coding agent can write a script that exits `0` and claims *"all rows preserved"* while quietly dropping rows, duplicating IDs, truncating sequences, or flipping labels. DiffGate catches it and blocks the write before it hits disk.
+- **Why you need it:** An AI coding agent can write a script that exits `0` and claims *"all rows preserved"* while quietly dropping rows, duplicating IDs, truncating sequences, or flipping labels. DiffGate catches it and blocks the write before it hits disk. *(Inspired by real reports such as the Dec 2026 Stanford Proteo-R2 incident, where protein sequences were silently removed from mutation SFT data without an error, described by Anthropic as unintended "bad generalisation".)*
 - **Who it's for:** Researchers and engineers letting AI coding agents (Claude Code, Codex, Cursor) edit CSV, TSV, FASTA, or JSONL files. *(If you write and check every data script by hand, you probably don't need it.)*
 - **How it runs:** Pure-Python CLI and MCP server (plus a zero-install browser sandbox) that auto-generates default checks from your input file, runs `transform.py` locally with SHA-256 locking and no LLM in the verdict, uses Gemini for script drafting, read-only diagnosis, and repair patches, and exports an RO-Crate 1.1 receipt with before/after stats.
 
